@@ -47,6 +47,7 @@ import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { StudentPracticumSection } from "@/components/dashboard/student-practicum-section";
+import { StudentExamSection } from "@/components/dashboard/student-exam-section";
 import { GRADE_TIERS, getGradeLetter, getGradeBadgeStyle } from "@/lib/academic-grades";
 import {
   getStudentDashboardDataAction,
@@ -63,7 +64,7 @@ export default function StudentDashboardPage() {
   const [data, setData] = useState<StudentDashboardData | null>(null);
   const [loading, setLoading] = useState(true);
   const [filterStatus, setFilterStatus] = useState<"all" | "completed" | "needs_improvement" | "not_started">("all");
-  const [activeTrack, setActiveTrack] = useState<"theory" | "practicum">("theory");
+  const [activeTrack, setActiveTrack] = useState<"theory" | "practicum" | "exam">("theory");
   
   // Modal Ganti Password
   const [showPasswordModal, setShowPasswordModal] = useState(false);
@@ -101,6 +102,8 @@ export default function StudentDashboardPage() {
       const params = new URLSearchParams(window.location.search);
       if (params.get("tab") === "practicum") {
         setActiveTrack("practicum");
+      } else if (params.get("tab") === "exam" || params.get("tab") === "uts" || params.get("tab") === "uas") {
+        setActiveTrack("exam");
       }
     }
   }, []);
@@ -315,7 +318,7 @@ export default function StudentDashboardPage() {
         </div>
       </header>
 
-      {/* Dual-Track Main Navigation: 1. Teori & Kuis vs 2. Studio Praktikum */}
+      {/* Triple-Track Main Navigation: 1. Teori & Kuis vs 2. Studio Praktikum vs 3. Proyek UTS & UAS */}
       <section className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 p-2 rounded-2xl bg-white/90 dark:bg-zinc-900/90 border border-zinc-200/90 dark:border-zinc-800 shadow-xs relative z-10">
         <div className="flex flex-wrap items-center gap-2">
           <button
@@ -359,6 +362,27 @@ export default function StudentDashboardPage() {
               7 Modul • {data.practicumStats?.approvedCount ?? 0} Disetujui
             </span>
           </button>
+
+          <button
+            onClick={() => setActiveTrack("exam")}
+            className={`flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl font-bold text-xs transition-all cursor-pointer ${
+              activeTrack === "exam"
+                ? "bg-amber-600 text-white shadow-md shadow-amber-500/20"
+                : "text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white hover:bg-zinc-100 dark:hover:bg-zinc-800"
+            }`}
+          >
+            <Trophy className="w-4 h-4" />
+            <span>3. Proyek UTS &amp; UAS</span>
+            <span
+              className={`px-1.5 py-0.5 rounded-md text-[10px] font-mono font-bold ${
+                activeTrack === "exam"
+                  ? "bg-white/20 text-white"
+                  : "bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/25"
+              }`}
+            >
+              {data.utsEvaluation?.is_graded ? `UTS: ${data.utsEvaluation.final_score}` : "Milestone 1 & 2"}
+            </span>
+          </button>
         </div>
 
         <div className="flex items-center gap-2 self-end sm:self-auto">
@@ -373,6 +397,16 @@ export default function StudentDashboardPage() {
                 <span>Katalog Laboratorium ➔</span>
               </Button>
             </Link>
+          ) : activeTrack === "exam" ? (
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={loadDashboard}
+              className="text-xs h-9 px-3.5 border-amber-500/30 text-amber-700 dark:text-amber-300 hover:bg-amber-500/10 rounded-xl gap-1.5 font-semibold cursor-pointer"
+            >
+              <RotateCcw className="w-3.5 h-3.5" />
+              <span>Refresh Nilai Ujian</span>
+            </Button>
           ) : (
             <Link href={`/modules/${activeModuleNum}?tab=quiz`}>
               <Button
@@ -405,6 +439,13 @@ export default function StudentDashboardPage() {
               averageScore: 0,
             }
           }
+          student={data.student}
+          onRefresh={loadDashboard}
+        />
+      ) : activeTrack === "exam" ? (
+        <StudentExamSection
+          uts={data.utsEvaluation}
+          uas={data.uasEvaluation}
           student={data.student}
           onRefresh={loadDashboard}
         />
@@ -496,6 +537,43 @@ export default function StudentDashboardPage() {
             </p>
           </div>
         </div>
+      </section>
+
+      {/* Quick Link Banner to UTS & UAS Evaluasi */}
+      <section className="p-4 md:p-5 rounded-2xl bg-gradient-to-r from-amber-500/10 via-amber-500/5 to-indigo-500/10 border border-amber-500/25 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-xs relative z-10">
+        <div className="flex items-center gap-3.5">
+          <div className="w-10 h-10 rounded-xl bg-amber-500/20 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0 border border-amber-500/30">
+            <Trophy className="w-5 h-5" />
+          </div>
+          <div>
+            <div className="flex flex-wrap items-center gap-2">
+              <h4 className="text-xs md:text-sm font-bold text-zinc-900 dark:text-white">
+                Evaluasi Presentasi Proyek: UTS (Milestone 1) &amp; UAS (Milestone 2)
+              </h4>
+              {data.utsEvaluation?.is_graded && (
+                <Badge className="bg-amber-500/20 text-amber-800 dark:text-amber-300 border-amber-500/30 text-[10px] font-mono font-bold">
+                  UTS: {data.utsEvaluation.final_score}/100
+                </Badge>
+              )}
+              {data.uasEvaluation?.is_graded && (
+                <Badge className="bg-indigo-500/20 text-indigo-800 dark:text-indigo-300 border-indigo-500/30 text-[10px] font-mono font-bold">
+                  UAS: {data.uasEvaluation.final_score}/100
+                </Badge>
+              )}
+            </div>
+            <p className="text-[11px] text-zinc-500 dark:text-zinc-400 mt-0.5">
+              Pantau nilai 5 kriteria berbobot RPS, masukan perbaikan dari Dosen, dan panduan peningkatan portofolio.
+            </p>
+          </div>
+        </div>
+        <Button
+          size="sm"
+          onClick={() => setActiveTrack("exam")}
+          className="bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold rounded-xl h-9 px-4 shrink-0 gap-1.5 cursor-pointer shadow-xs"
+        >
+          <span>Buka Nilai Ujian</span>
+          <ArrowRight className="w-3.5 h-3.5" />
+        </Button>
       </section>
 
       {/* 4 Stat Metric Cards */}

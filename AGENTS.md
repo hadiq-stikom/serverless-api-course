@@ -391,10 +391,19 @@ Tab ke-4 perkuliahan (`/modules/[id]?tab=quiz`) adalah platform evaluasi kogniti
   - Autentikasi Mahasiswa berbasis NIM & Dosen berbasis NIDN dengan cookie HTTP-only Next.js 16.
   - Database PostgreSQL Supabase aktif terhubung via `.env.local` (`setup_supabase.sql`).
   - Dashboard Monitoring Dosen (`/monitoring`) dengan kontrol import roster mahasiswa massal dan reset password mahasiswa.
+- **Modul 12 (Selesai 100%)**: Keamanan Database: Row Level Security (RLS) PostgreSQL & Pragmatic RBAC.
+  - 4 Sub-CPMK Modular (`cpmkPoints`) dengan kartu grid responsif, chip kata kunci (`#RowLevelSecurity`, `#AnonKey`, `#ZeroTrust`, `#USINGClause`, `#WITHCHECK`, `#IdentitySpoofing`, `#PragmaticRBAC`, `#AdminVsMember`, `#Error42P17`, `#SecurityDefiner`, `#BTreeIndex`, `#DefenseInDepth`), dan efek interaktif **Hover Zoom 1.2x** (`hover:scale-[1.2]`, `hover:z-50`).
+  - 12 Simulator Interaktif lengkap (1:1 mapping seluruh 12 subpoin konsep pilar):
+    - **Pilar 1 (Zero-Trust Database)**: `RlsTableDefenseAnimator` (Table-Level Grants vs Row-Level Isolation), `AnonKeyRiskAnimator` (Ancaman kebocoran Anon Key publik vs PostgREST direct query dump), `KernelWhereInjectionAnimator` (Injeksi otomatis predikat WHERE pada Abstract Syntax Tree query oleh Query Rewriter kernel PostgreSQL).
+    - **Pilar 2 (CRUD Policy Mastery)**: `UsingVsWithCheckAnimator` (Pemisahan evaluasi kondisi data eksisting di disk vs data masuk di payload), `RlsReadInsertAnimator` (Isolasi baca SELECT dan pencegahan identity spoofing INSERT WITH CHECK), `RlsUpdateDeleteAnimator` (Proteksi modifikasi dan pertahanan senyap '0 rows affected' anti-enumeration).
+    - **Pilar 3 (Pragmatic RBAC)**: `PragmaticRbacFlowAnimator` (Kolom tunggal role pada public.profiles & prinsip Unified Single-Door Login /login), `SubqueryExistsPolicyAnimator` (Subquery EXISTS lintas-tabel untuk super-access Admin), `InfiniteRecursionAnimator` (Jebakan error 42P17 rekursi tak hingga dan solusi helper function SECURITY DEFINER).
+    - **Pilar 4 (Performance & Defense-in-Depth)**: `RlsPerformanceIndexAnimator` (Komparasi EXPLAIN ANALYZE: Sequential Scan O(N) 245ms vs B-Tree Index Scan O(log N) 1.2ms pada user_id), `DefenseInDepthAnimator` (Harmonisasi pertahanan 2-layer antara Zod / Server Actions Layer 1 dan RLS Kernel Layer 2), `RlsAuditImpersonationAnimator` (Playground simulasi impersonasi sesi multi-akun: Anon, Member A, Member B, Admin, dan Service Role Key).
+  - Terhubung penuh ke `MODULE_12_VISUALIZERS` dan `activeVizMap` di `src/app/modules/[id]/page.tsx`.
+  - Lab Praktek: 6 Langkah terpadu dari pemeriksaan foreign key user_id & ENABLE RLS, kebijakan CRUD dasar, migrasi role RBAC, fungsi is_admin() SECURITY DEFINER, indeks B-Tree, hingga audit Server Actions.
+  - Dual-Track Prompting AI: Formula Prompt All-in-One didampingi **6 Tahap Stepped Prompts Teruji** (Tahap 1: Migrasi SQL RLS, Tahap 2: Helper Function RBAC, Tahap 3: Server Actions Layer 1, Tahap 4: UI Role Badge, Tahap 5: Admin Panel /tasks/admin, Tahap 6: Root Navigation Rule) dengan panduan 3-langkah AI Agent IDE workflow.
+  - Misi Snowballing: Branch `feature/database-rls-security` dengan 7 kriteria DoD terukur dan progress bar interaktif.
+  - 7 Soal Esai Uji Pemahaman konsep arsitektur & keamanan database dengan passing threshold $\ge 80$.
 - **Target Prioritas Pengerjaan Berikutnya**:
-  - **Modul 10**: Manajemen Media & Aset dengan Cloudinary.
-  - **Modul 11**: Supabase Real-time (WebSocket Collaboration, Presence & Postgres Changes).
-  - **Modul 12**: Keamanan Database: Row Level Security (RLS) PostgreSQL & RBAC.
   - **Modul 13**: Deployment ke Vercel, CI/CD Pipeline & Observability (GitHub CI/CD, Preview Branches, Env Sync, Error Boundaries `error.tsx`, dan Runtime Logs).
   - **Modul 14**: Otomasi Serverless, Vercel Cron Jobs & Arsitektur Webhooks (Pola Background Jobs asinkron mengatasi timeout, proteksi token `CRON_SECRET`, verifikasi kriptografis HMAC SHA-256 payload Webhook via `node:crypto`, dan transaksi idempoten).
   - **Modul 15**: Finalisasi Proyek, Performance Audit (Lighthouse $\ge 90$) & SEO OpenGraph.

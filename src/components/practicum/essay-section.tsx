@@ -59,7 +59,9 @@ export function EssaySection({
   const [feedback, setFeedback] = useState<string | null>(initialEssay?.aiFeedback ?? null);
   const [provider, setProvider] = useState<string | null>(initialEssay?.aiProvider ?? null);
   const [attemptCount, setAttemptCount] = useState<number>(initialEssay?.attemptCount ?? 0);
-  const [isPassed, setIsPassed] = useState<boolean>(initialEssay?.isPassed ?? false);
+  const [isPassed, setIsPassed] = useState<boolean>(
+    Boolean(initialEssay?.isPassed || (typeof initialEssay?.aiScore === "number" && initialEssay.aiScore >= 70))
+  );
   const [authenticityScore, setAuthenticityScore] = useState<number | null>(initialEssay?.authenticityScore ?? null);
   const [authenticityNotes, setAuthenticityNotes] = useState<string | null>(initialEssay?.authenticityNotes ?? null);
 
@@ -94,10 +96,11 @@ export function EssaySection({
       }
 
       const r = res.result;
+      const passed = Boolean(r.isPassed || (typeof r.score === "number" && r.score >= 70));
       setScore(r.score);
       setFeedback(r.feedback);
       setProvider(r.providerUsed);
-      setIsPassed(r.isPassed);
+      setIsPassed(passed);
       setAttemptCount((prev) => prev + 1);
       setAuthenticityScore(r.authenticityScore ?? 92);
       setAuthenticityNotes(r.authenticityNotes ?? "Gaya bahasa selaras dengan penalaran mahasiswa.");
@@ -111,7 +114,7 @@ export function EssaySection({
           aiFeedback: r.feedback,
           aiProvider: r.providerUsed,
           attemptCount: attemptCount + 1,
-          isPassed: r.isPassed,
+          isPassed: passed,
           authenticityScore: r.authenticityScore ?? 92,
           authenticityNotes: r.authenticityNotes ?? "Gaya bahasa selaras dengan penalaran mahasiswa.",
         });

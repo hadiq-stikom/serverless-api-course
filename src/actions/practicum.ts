@@ -196,7 +196,7 @@ export async function getOrCreatePracticumSubmissionAction(
               aiFeedback: analysis.ai_feedback,
               aiProvider: analysis.ai_provider,
               attemptCount: analysis.attempt_count,
-              isPassed: analysis.is_passed,
+              isPassed: analysis.is_passed || (typeof analysis.ai_score === "number" && analysis.ai_score >= 70),
               authenticityScore: analysis.authenticity_score,
               authenticityNotes: analysis.authenticity_notes,
             }
@@ -209,7 +209,7 @@ export async function getOrCreatePracticumSubmissionAction(
               aiFeedback: conclusion.ai_feedback,
               aiProvider: conclusion.ai_provider,
               attemptCount: conclusion.attempt_count,
-              isPassed: conclusion.is_passed,
+              isPassed: conclusion.is_passed || (typeof conclusion.ai_score === "number" && conclusion.ai_score >= 70),
               authenticityScore: conclusion.authenticity_score,
               authenticityNotes: conclusion.authenticity_notes,
             }
@@ -584,39 +584,42 @@ ${baseline.baselineSnippets.map((s, i) => `  ${i + 1}. "${s}"`).join("\n")}`;
 
     const newAttemptCount = (existing?.attempt_count ?? 0) + 1;
 
-    try {
-      await supabase.from("practicum_essays").upsert(
-        {
-          submission_id: submissionId,
-          essay_type: essayType,
-          student_text: trimmed,
-          ai_score: result.score,
-          ai_feedback: result.feedback,
-          ai_provider: result.providerUsed,
-          attempt_count: newAttemptCount,
-          is_passed: result.isPassed,
-          authenticity_score: result.authenticityScore,
-          authenticity_notes: result.authenticityNotes,
-          updated_at: new Date().toISOString(),
-        },
-        { onConflict: "submission_id,essay_type" }
+    // Simpan ke database dengan fallback tangguh terhadap kolom yang belum ada di schema
+    const essayBase = {
+      submission_id: submissionId,
+      essay_type: essayType,
+      student_text: trimmed,
+      ai_score: result.score,
+      ai_feedback: result.feedback,
+      ai_provider: result.providerUsed,
+      attempt_count: newAttemptCount,
+      is_passed: result.isPassed || (typeof result.score === "number" && result.score >= 70),
+      updated_at: new Date().toISOString(),
+    };
+
+    // Coba simpan dengan kolom authenticity jika ada di database
+    const { error: upsertWithAuthError } = await supabase.from("practicum_essays").upsert(
+      {
+        ...essayBase,
+        authenticity_score: result.authenticityScore,
+        authenticity_notes: result.authenticityNotes,
+      },
+      { onConflict: "submission_id,essay_type" }
+    );
+
+    if (upsertWithAuthError) {
+      console.warn(
+        "Upsert dengan kolom authenticity gagal, menjalankan fallback tanpa kolom authenticity:",
+        upsertWithAuthError.message
       );
-    } catch {
-      // Fallback jika kolom authenticity belum ada di skema database practicum_essays
-      await supabase.from("practicum_essays").upsert(
-        {
-          submission_id: submissionId,
-          essay_type: essayType,
-          student_text: trimmed,
-          ai_score: result.score,
-          ai_feedback: result.feedback,
-          ai_provider: result.providerUsed,
-          attempt_count: newAttemptCount,
-          is_passed: result.isPassed,
-          updated_at: new Date().toISOString(),
-        },
-        { onConflict: "submission_id,essay_type" }
-      );
+      const { error: fallbackError } = await supabase
+        .from("practicum_essays")
+        .upsert(essayBase, { onConflict: "submission_id,essay_type" });
+
+      if (fallbackError) {
+        console.error("Critical: Fallback upsert practicum_essays gagal:", fallbackError);
+        return { success: false, error: "Gagal menyimpan hasil evaluasi esai ke database: " + fallbackError.message };
+      }
     }
 
     return { success: true, result };
@@ -672,10 +675,30 @@ export async function submitPracticumReportAction(
     const analysis = essays?.find((e) => e.essay_type === "analysis");
     const conclusion = essays?.find((e) => e.essay_type === "conclusion");
 
-    if (!analysis?.is_passed || !conclusion?.is_passed) {
+    const isAnalysisPassed = Boolean(
+      analysis && (analysis.is_passed === true || (typeof analysis.ai_score === "number" && analysis.ai_score >= 70))
+    );
+    const isConclusionPassed = Boolean(
+      conclusion && (conclusion.is_passed === true || (typeof conclusion.ai_score === "number" && conclusion.ai_score >= 70))
+    );
+
+    if (!analysis || !conclusion || !isAnalysisPassed || !isConclusionPassed) {
+      const missingDetails: string[] = [];
+      if (!analysis) {
+        missingDetails.push("Esai Analisis belum dievaluasi AI");
+      } else if (!isAnalysisPassed) {
+        missingDetails.push(`Esai Analisis belum mencapai ambang kelulusan (skor saat ini: ${analysis.ai_score ?? 0}/100)`);
+      }
+
+      if (!conclusion) {
+        missingDetails.push("Esai Kesimpulan belum dievaluasi AI");
+      } else if (!isConclusionPassed) {
+        missingDetails.push(`Esai Kesimpulan belum mencapai ambang kelulusan (skor saat ini: ${conclusion.ai_score ?? 0}/100)`);
+      }
+
       return {
         success: false,
-        error: "Analisis dan Kesimpulan harus lulus (skor ≥ 70) sebelum submit laporan.",
+        error: `Laporan belum memenuhi syarat pengiriman: ${missingDetails.join(" dan ")}. Pastikan kedua esai memperoleh nilai minimal 70.`,
       };
     }
 
@@ -779,7 +802,33 @@ export async function getLecturerPracticumDataAction(filters?: {
       query = query.eq("students.class_group", filters.classGroup);
     }
 
-    const { data, error } = await query;
+    let { data, error } = await query;
+    if (error && (error.code === "42703" || error.message?.includes("authenticity_score"))) {
+      console.warn("Query lecturer practicum_essays dengan kolom authenticity gagal, menjalankan fallback:", error.message);
+      let fallbackQuery = supabase
+        .from("practicum_submissions")
+        .select(`
+          id,
+          student_nim,
+          practicum_id,
+          status,
+          pdf_path,
+          submitted_at,
+          approved_at,
+          students!inner(full_name, class_group),
+          practicum_essays(essay_type, ai_score, student_text, ai_feedback)
+        `)
+        .order("submitted_at", { ascending: false });
+
+      if (filters?.practicumId) fallbackQuery = fallbackQuery.eq("practicum_id", filters.practicumId);
+      if (filters?.status && filters.status !== "all") fallbackQuery = fallbackQuery.eq("status", filters.status);
+      if (filters?.classGroup && filters.classGroup !== "all") {
+        fallbackQuery = fallbackQuery.eq("students.class_group", filters.classGroup);
+      }
+      const fallbackResult = await fallbackQuery;
+      data = fallbackResult.data as any;
+      error = fallbackResult.error;
+    }
     if (error) throw error;
 
     const rows: LecturerPracticumRow[] = (data ?? []).map((row) => {

@@ -123,9 +123,9 @@ export const WARMUP_PROMPTS: Record<number, WarmupPromptItem> = {
     formatType: "this_or_that",
     formatBadge: "Pilihan Berani (This or That) 🏢",
     themeTitle: "Multi-tenant RLS vs Pisah Database",
-    greeting: "Halo! Modul 12 merancang sistem SaaS Multi-tenant dengan isolasi data tingkat tinggi.",
-    initialQuestion: "Pilih mana: Seluruh perusahaan klien disimpan di 1 database yang sama dengan RLS ketat, atau tiap klien punya 1 database PostgreSQL terpisah sendiri? Apa trade-off terbesar yang paling bikin kamu berpikir keras?",
-    contextKeywords: ["multi-tenant", "saas", "database isolation", "rls", "tenant_id"],
+    greeting: "Halo! Selamat datang di evaluasi Modul 12: Keamanan Database, Row Level Security (RLS) PostgreSQL & Pragmatic RBAC.",
+    initialQuestion: "Pilih mana: Seluruh perusahaan klien disimpan di 1 database yang sama dengan Row Level Security (RLS) ketat, atau tiap klien punya 1 database PostgreSQL terpisah sendiri? Apa trade-off terbesar yang paling bikin kamu berpikir keras antara biaya cloud, kompleksitas migrasi skema, dan risiko kebocoran data?",
+    contextKeywords: ["multi-tenant", "rls", "row level security", "database isolation", "tenant_id", "postgres", "auth.uid()", "rbac", "using", "with check", "security definer"],
   },
   13: {
     moduleId: 13,

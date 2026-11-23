@@ -670,11 +670,11 @@ export async function evaluateEssayAction(
     }
 
     // B. Kecepatan pengetikan anomali / superhuman (indikasi injection script / autotyper)
-    if (charsPerSecond > 14 && trimmedAnswer.length > 50) {
-      telemetryPenalty += 40;
+    if (charsPerSecond > 25 && trimmedAnswer.length > 50) {
+      telemetryPenalty += 30;
       telemetryNotes.push(`Kecepatan pengetikan anomali (${charsPerSecond} char/detik)`);
-    } else if (durationMs < 4000 && trimmedAnswer.length > 80) {
-      telemetryPenalty += 45;
+    } else if (durationMs < 2500 && trimmedAnswer.length > 100) {
+      telemetryPenalty += 35;
       telemetryNotes.push(`Teks panjang muncul instan (${(durationMs / 1000).toFixed(1)} detik)`);
     }
 
@@ -927,8 +927,8 @@ JAWABAN MAHASISWA:
   }
 
   // DUAL-THRESHOLD PASSING GATE (Solusi 1)
-  // WAJIB Skor Substansi >= 80 DAN Skor Otentisitas >= 75
-  const authenticityThreshold = 75;
+  // WAJIB Skor Substansi >= 80 DAN Skor Otentisitas >= 65 (toleransi wajar agar tidak menghambat mahasiswa autentik)
+  const authenticityThreshold = 65;
   const isAuthentic = (evaluation.authenticityScore ?? 100) >= authenticityThreshold;
   const originalScore = evaluation.score;
 

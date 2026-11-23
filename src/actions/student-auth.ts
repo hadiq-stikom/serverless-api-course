@@ -63,11 +63,53 @@ export interface StudentPracticumStats {
   averageScore: number;
 }
 
+export interface StudentUtsEvaluation {
+  id?: string;
+  project_title: string;
+  github_url: string;
+  demo_url?: string;
+  score_concept: number;        // 1. Pemahaman Konsep (25%)
+  score_architecture: number;   // 2. Kesesuaian Arsitektur (25%)
+  score_prompt: number;         // 3. Konstruksi Prompt (20%)
+  score_features: number;       // 4. Kesesuaian Alur & Fitur (20%)
+  score_ui_ux: number;          // 5. Estetika UI/UX (10%)
+  final_score: number;
+  gradeLetter: GradeLetter;
+  feedback_notes: string;
+  status: "draft" | "graded" | "revision_required" | "not_started";
+  is_graded: boolean;
+  evaluated_by?: string;
+  evaluated_at?: string;
+  updated_at?: string;
+}
+
+export interface StudentUasEvaluation {
+  id?: string;
+  project_title: string;
+  github_url: string;
+  demo_url?: string;
+  score_architecture: number;       // 1. Arsitektur & Kompleksitas Serverless (25%)
+  score_security_rls: number;       // 2. Keamanan Database & RLS RBAC (20%)
+  score_features_realtime: number;  // 3. Fitur Interaktif, Realtime & Media (20%)
+  score_ui_ux: number;              // 4. Kualitas Estetika UI/UX (15%)
+  score_deployment: number;         // 5. Deployment Vercel & Git Tag (20%)
+  final_score: number;
+  gradeLetter: GradeLetter;
+  feedback_notes: string;
+  status: "draft" | "graded" | "revision_required" | "not_started";
+  is_graded: boolean;
+  evaluated_by?: string;
+  evaluated_at?: string;
+  updated_at?: string;
+}
+
 export interface StudentDashboardData {
   student: StudentSession;
   modules: ModuleSubmissionSummary[];
   practicums: StudentPracticumItem[];
   practicumStats: StudentPracticumStats;
+  utsEvaluation: StudentUtsEvaluation;
+  uasEvaluation: StudentUasEvaluation;
   stats: {
     totalModules: number;
     completedCount: number;
@@ -431,6 +473,39 @@ export async function getStudentDashboardDataAction(): Promise<{
   let dbPracticumEssays: any[] = [];
   let dbPracticumObs: any[] = [];
 
+  // Default nilai evaluasi Proyek UTS & UAS
+  let utsEvaluation: StudentUtsEvaluation = {
+    project_title: "",
+    github_url: "",
+    demo_url: "",
+    score_concept: 0,
+    score_architecture: 0,
+    score_prompt: 0,
+    score_features: 0,
+    score_ui_ux: 0,
+    final_score: 0,
+    gradeLetter: "E",
+    feedback_notes: "",
+    status: "not_started",
+    is_graded: false,
+  };
+
+  let uasEvaluation: StudentUasEvaluation = {
+    project_title: "",
+    github_url: "",
+    demo_url: "",
+    score_architecture: 0,
+    score_security_rls: 0,
+    score_features_realtime: 0,
+    score_ui_ux: 0,
+    score_deployment: 0,
+    final_score: 0,
+    gradeLetter: "E",
+    feedback_notes: "",
+    status: "not_started",
+    is_graded: false,
+  };
+
   if (isLiveSupabase) {
     try {
       const supabase = await createClient();
@@ -506,6 +581,74 @@ export async function getStudentDashboardDataAction(): Promise<{
         }
       } catch (pErr) {
         console.warn("Supabase practicum fetch fallback:", pErr);
+      }
+
+      // 3. Ambil data Evaluasi UTS Mahasiswa
+      try {
+        const { data: utsData, error: utsErr } = await supabase
+          .from("project_uts_evaluations")
+          .select("*")
+          .eq("student_nim", student.nim)
+          .maybeSingle();
+
+        if (utsData && !utsErr) {
+          const finalScore = Number(utsData.final_score) || 0;
+          utsEvaluation = {
+            id: utsData.id,
+            project_title: utsData.project_title || "",
+            github_url: utsData.github_url || "",
+            demo_url: utsData.demo_url || "",
+            score_concept: Number(utsData.score_concept) || 0,
+            score_architecture: Number(utsData.score_architecture) || 0,
+            score_prompt: Number(utsData.score_prompt) || 0,
+            score_features: Number(utsData.score_features) || 0,
+            score_ui_ux: Number(utsData.score_ui_ux) || 0,
+            final_score: finalScore,
+            gradeLetter: getGradeLetter(finalScore),
+            feedback_notes: utsData.feedback_notes || "",
+            status: utsData.status || "graded",
+            is_graded: utsData.status !== "draft" || finalScore > 0,
+            evaluated_by: utsData.evaluated_by,
+            evaluated_at: utsData.evaluated_at,
+            updated_at: utsData.updated_at,
+          };
+        }
+      } catch (utsQueryErr) {
+        console.warn("Supabase UTS evaluation fetch fallback:", utsQueryErr);
+      }
+
+      // 4. Ambil data Evaluasi UAS Mahasiswa
+      try {
+        const { data: uasData, error: uasErr } = await supabase
+          .from("project_uas_evaluations")
+          .select("*")
+          .eq("student_nim", student.nim)
+          .maybeSingle();
+
+        if (uasData && !uasErr) {
+          const finalScore = Number(uasData.final_score) || 0;
+          uasEvaluation = {
+            id: uasData.id,
+            project_title: uasData.project_title || "",
+            github_url: uasData.github_url || "",
+            demo_url: uasData.demo_url || "",
+            score_architecture: Number(uasData.score_architecture) || 0,
+            score_security_rls: Number(uasData.score_security_rls) || 0,
+            score_features_realtime: Number(uasData.score_features_realtime) || 0,
+            score_ui_ux: Number(uasData.score_ui_ux) || 0,
+            score_deployment: Number(uasData.score_deployment) || 0,
+            final_score: finalScore,
+            gradeLetter: getGradeLetter(finalScore),
+            feedback_notes: uasData.feedback_notes || "",
+            status: uasData.status || "graded",
+            is_graded: uasData.status !== "draft" || finalScore > 0,
+            evaluated_by: uasData.evaluated_by,
+            evaluated_at: uasData.evaluated_at,
+            updated_at: uasData.updated_at,
+          };
+        }
+      } catch (uasQueryErr) {
+        console.warn("Supabase UAS evaluation fetch fallback:", uasQueryErr);
       }
     } catch (err) {
       console.warn("Supabase dashboard data fetch fallback:", err);
@@ -700,6 +843,8 @@ export async function getStudentDashboardDataAction(): Promise<{
         notStartedCount: notStartedPracticumCount,
         averageScore: practicumAverageScore,
       },
+      utsEvaluation,
+      uasEvaluation,
       stats: {
         totalModules: MODULES.length,
         completedCount,

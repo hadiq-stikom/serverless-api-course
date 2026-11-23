@@ -6559,7 +6559,7 @@ $$;`,
                     "2. Validasi Skema Payload Ketat Menggunakan Zod:\n" +
                     "Sebelum data dikirim ke PostgreSQL, payload array divalidasi secara ketat: memastikan setiap elemen memiliki format UUID v4 yang valid, status kolom yang diizinkan (`todo`, `in_progress`, `done`), dan nilai posisi bertipe angka non-negatif (`z.number().int().min(0)`).\n\n" +
                     "3. Revalidasi Cache Terkendali (`revalidatePath`):\n" +
-                    "Setelah RPC berhasil dieksekusi, Server Action memanggil `revalidatePath('/tasks')`. Next.js 16 menandai cache rute tersebut sebagai usang dan menyegarkan data server di latar belakang tanpa mengganggu jalannya animasi drag and drop yang sedang dinikmati pengguna.",
+                    "Setelah RPC berhasil dieksekusi, Server Action memanggil `revalidatePath('/tasks/kanban')` dan `revalidatePath('/tasks')`. Next.js 16 menandai cache rute tersebut sebagai usang dan menyegarkan data server di latar belakang tanpa mengganggu jalannya animasi drag and drop yang sedang dinikmati pengguna.",
               code: `// src/actions/kanban.ts
 'use server';
 
@@ -6601,6 +6601,7 @@ export async function reorderTasksAction(payload: unknown) {
   }
 
   // 4. Revalidasi cache halaman tanpa merusak animasi klien
+  revalidatePath('/tasks/kanban');
   revalidatePath('/tasks');
   return { success: true };
 }`,
@@ -6724,6 +6725,7 @@ export async function reorderTasksAction(rawPayload: z.infer<typeof ReorderPaylo
   }
 
   revalidatePath('/tasks/kanban');
+  revalidatePath('/tasks');
   return { success: true };
 }`,
           language: "typescript",
@@ -7340,13 +7342,13 @@ Selesaikan perakitan kedua berkas ini sekarang secara mandiri tanpa meminta konf
         },
         {
           id: 6,
-          question: "Jelaskan bahaya fatal dari anti-pattern pembaruan urutan kartu di mana klien mengeksekusi perulangan (loop) kueri update individual (misal: 'for (const task of tasks) await supabase.from(\"tasks\").update(...)') dari peramban! Bagaimana pembuatan Stored Procedure PostgreSQL 'reorder_kanban_tasks' berbasis 'jsonb_array_elements' menyelesaikan masalah round-trip jaringan, menjamin prinsip ACID (Atomisitas), serta melindungi keamanan baris data?",
-          rubric: "Mahasiswa wajib menjelaskan: 1) Bahaya Anti-Pattern Loop Client-Side: N+1 Network Latency (30 kartu = 30 HTTP requests terpisah bolak-balik ke Supabase yang memicu latency tinggi), risiko koneksi serverless pool habis, serta ketiadaan garansi atomisitas (jika koneksi putus di tengah jalan, sebagian data ter-update dan sebagian tidak, memicu split-brain / urutan korup). 2) Solusi Stored Procedure RPC: mengirimkan 1 payload JSONB dalam 1 round-trip jaringan tunggal, di mana fungsi jsonb_array_elements(payload) mengonversi array JSON menjadi recordset dalam RAM PostgreSQL dan mengeksekusi UPDATE ... FROM dalam 1 transaksi SQL atomik (semua sukses atau semua dibatalkan). 3) Keamanan: fungsi SECURITY DEFINER dan klausa WHERE t.id = item_id AND t.user_id = auth.uid() menjamin pengguna hanya berhak memperbarui urutan kartu miliknya sendiri, mencegah eskalasi manipulasi posisi tugas pengguna lain.",
+          question: "Jelaskan bahaya fatal dari anti-pattern pembaruan urutan kartu di mana klien mengeksekusi perulangan (loop) kueri update individual (misal: 'for (const task of tasks) await supabase.from(\"tasks\").update(...)') dari peramban! Bagaimana pembuatan Stored Procedure PostgreSQL 'reorder_kanban_tasks' berbasis 'jsonb_to_recordset' (atau 'jsonb_array_elements') menyelesaikan masalah round-trip jaringan, menjamin prinsip ACID (Atomisitas), serta melindungi keamanan baris data?",
+          rubric: "Mahasiswa wajib menjelaskan: 1) Bahaya Anti-Pattern Loop Client-Side: N+1 Network Latency (30 kartu = 30 HTTP requests terpisah bolak-balik ke Supabase yang memicu latency tinggi), risiko koneksi serverless pool habis, serta ketiadaan garansi atomisitas (jika koneksi putus di tengah jalan, sebagian data ter-update dan sebagian tidak, memicu split-brain / urutan korup). 2) Solusi Stored Procedure RPC: mengirimkan 1 payload JSONB dalam 1 round-trip jaringan tunggal, di mana fungsi jsonb_to_recordset(payload) atau jsonb_array_elements(payload) mengonversi array JSON menjadi recordset dalam RAM PostgreSQL dan mengeksekusi UPDATE ... FROM dalam 1 transaksi SQL atomik (semua sukses atau semua dibatalkan). 3) Keamanan: fungsi SECURITY DEFINER dan klausa WHERE t.id = item_id AND t.user_id = auth.uid() menjamin pengguna hanya berhak memperbarui urutan kartu miliknya sendiri, mencegah eskalasi manipulasi posisi tugas pengguna lain.",
           keyConcepts: [
             "N+1 Network Round-Trip Anti-Pattern",
             "Connection Pool Exhaustion",
             "ACID Atomicity (All-or-Nothing)",
-            "jsonb_array_elements in UPDATE FROM",
+            "jsonb_to_recordset or jsonb_array_elements in UPDATE FROM",
             "Row Ownership Enforcement (auth.uid() = user_id)"
           ],
           weight: 13,
@@ -7542,7 +7544,7 @@ interface MediaUploadWidgetProps {
 export function MediaUploadWidget({ onUploadSuccess }: MediaUploadWidgetProps) {
   return (
     <CldUploadWidget
-      uploadPreset={process.env.NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET || 'tasks_unsigned'}
+      uploadPreset={process.env.NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET || 'tasks_preset'}
       options={{
         maxFiles: 1,
         maxFileSize: 10485760, // Batas 10 MB per file
@@ -7576,7 +7578,7 @@ export function MediaUploadWidget({ onUploadSuccess }: MediaUploadWidgetProps) {
               label: "Unsigned Upload Presets vs Signed Upload Presets (HMAC SHA-1 Signature)",
               text: "1. Unsigned Upload Presets:\n" +
                     "- Tidak memerlukan tanda tangan server.\n" +
-                    "- Cukup menyertakan string preset publik (misal: `tasks_unsigned`).\n" +
+                    "- Cukup menyertakan string preset publik (misal: `tasks_preset`).\n" +
                     "- Kelebihan: implementasi sangat cepat dan mudah.\n" +
                     "- Kekurangan: siapa pun yang menginspeksi network tab dapat menyalin preset dan mengunggah gambar ke akun Cloudinary Anda hingga kuota habis.\n\n" +
                     "2. Signed Upload Presets (Standar Enterprise):\n" +
@@ -9339,56 +9341,819 @@ Selesaikan perakitan kedua berkas ini sekarang secara mandiri!`,
     worldId: "world-2",
     worldTitle: "Dunia 2: Rich UI, Media & Real-time",
     weekNumber: 12,
-    title: "Keamanan Database: Row Level Security (RLS)",
-    subtitle: "Mengamankan akses data langsung di level database engine menggunakan PostgreSQL Policies.",
-    cpmk: "Mahasiswa mampu merancang dan menguji kebijakan Row Level Security (RLS) di Supabase untuk mengisolasi data antar pengguna.",
+    title: "Keamanan Database: Row Level Security (RLS) PostgreSQL & Pragmatic RBAC",
+    subtitle: "Membangun benteng pertahanan data tingkat kernel: arsitektur Row Level Security (RLS), klausa USING vs WITH CHECK, Pragmatic RBAC (Admin vs Member), mitigasi infinite recursion, optimasi indeks B-Tree, serta pertahanan berlapis (Defense-in-Depth).",
+    cpmk: "Mahasiswa mampu merancang, mengimplementasikan, dan menguji kebijakan Row Level Security (RLS) PostgreSQL pada Supabase untuk mengisolasi data multi-tenant, menerapkan Pragmatic RBAC (Admin vs Member), mencegah eskalasi hak akses, serta mengoptimalkan performa kueri berkeamanan tinggi di Next.js 16.",
     duration: "150 Menit Lab + 180 Menit Mandiri",
     xp: 500,
+    cpmkPoints: [
+      {
+        code: "CPMK 12.1",
+        badge: "Fondasi RLS & Zero-Trust Client",
+        title: "Menganalisis Fondasi RLS & Mitigasi Risiko Anon Key",
+        desc: "Mampu membedakan izin tabel (`Table-Level Grants`) vs filter baris kernel (`Row Level Security`), serta mengevaluasi risiko kebocoran data jika `NEXT_PUBLIC_SUPABASE_ANON_KEY` terekspos tanpa proteksi `ALTER TABLE ... ENABLE ROW LEVEL SECURITY`.",
+        keywords: ["#RowLevelSecurity", "#AnonKey", "#ZeroTrust", "#KernelRewrite", "#MultiTenantLeak"]
+      },
+      {
+        code: "CPMK 12.2",
+        badge: "Granularitas USING vs WITH CHECK",
+        title: "Mengonfigurasi Kebijakan CRUD Granular (SELECT, INSERT, UPDATE, DELETE)",
+        desc: "Mampu mengimplementasikan pemisahan evaluasi kondisi baris eksisting di disk (`USING`) dan data baru yang akan ditulis (`WITH CHECK`), mencegah *Identity Spoofing* saat `INSERT`, serta memblokir *Row Takeover* pada `UPDATE` dan `DELETE`.",
+        keywords: ["#USINGClause", "#WITHCHECK", "#IdentitySpoofing", "#RowTakeover", "#SilentDefense"]
+      },
+      {
+        code: "CPMK 12.3",
+        badge: "Pragmatic RBAC & Anti-Recursion",
+        title: "Menerapkan Pragmatic RBAC (Admin vs Member) & Pencegahan Infinite Recursion",
+        desc: "Mampu merancang skema otorisasi satu kolom `role` pada `public.profiles`, menyusun kueri subquery lintas-tabel `EXISTS (...)`, serta mengatasi error PostgreSQL `42P17 (infinite recursion)` menggunakan fungsi helper `SECURITY DEFINER`.",
+        keywords: ["#PragmaticRBAC", "#AdminVsMember", "#SubqueryEXISTS", "#Error42P17", "#SecurityDefiner"]
+      },
+      {
+        code: "CPMK 12.4",
+        badge: "Performa B-Tree & Defense-in-Depth",
+        title: "Mengoptimalkan Performa Indeks B-Tree & Arsitektur Pertahanan Berlapis",
+        desc: "Mampu menganalisis `EXPLAIN ANALYZE` kueri RLS untuk mengeliminasi Sequential Scan $O(N)$ melalui indeks B-Tree pada foreign key `user_id`, serta merancang pertahanan 2-layer harmonis antara validasi Next.js 16 Server Actions / Zod (Layer 1) dan PostgreSQL RLS Kernel (Layer 2).",
+        keywords: ["#BTreeIndex", "#ExplainAnalyze", "#SeqScanElimination", "#DefenseInDepth", "#LayeredSecurity"]
+      }
+    ],
     concepts: {
-      summary: "RLS adalah benteng pertahanan terkuat. Tanpa RLS, siapa pun yang memiliki Anon Key bisa membaca/menghapus seluruh tabel Anda melalui API.",
+      summary: "Row Level Security (RLS) adalah benteng pertahanan tertinggi dan mutlak dalam arsitektur serverless modern. Tanpa RLS, kunci publik 'NEXT_PUBLIC_SUPABASE_ANON_KEY' memungkinkan siapa pun melakukan dump seluruh isi database melalui PostgREST API langsung dari konsol peramban. RLS beroperasi langsung di dalam C-kernel PostgreSQL dengan memodifikasi Abstract Syntax Tree (AST) query secara transparan, menyuntikkan predikat keamanan tanpa membebani lapisan aplikasi. Dipadukan dengan arsitektur Pragmatic RBAC (Admin vs Member), mitigasi infinite recursion via SECURITY DEFINER, dan indeksasi B-Tree pada kolom foreign key, modul ini membimbing mahasiswa mengamankan data multi-tenant secara matematis dan berkinerja tinggi.",
       points: [
-        { title: "auth.uid() Function", desc: "Fungsi bawaan Postgres yang mengekstrak ID pengguna yang sedang login dari token JWT." },
-        { title: "Granular CRUD Policies", desc: "Membedakan hak akses: Publik boleh SELECT, tetapi hanya pemilik (user_id = auth.uid()) yang boleh UPDATE dan DELETE." }
+        { title: "Fondasi RLS & Zero-Trust Client", desc: "Mengunci akses tabel publik dan mengalihkan otorisasi ke tingkat baris data individual berdasarkan token JWT pengguna (auth.uid())." },
+        { title: "Granularitas USING vs WITH CHECK", desc: "Membedakan filter pembacaan/penghapusan baris eksisting di disk dengan validasi data payload baru sebelum di-commit." },
+        { title: "Pragmatic RBAC (Admin vs Member)", desc: "Menerapkan kontrol akses berbasis peran tunggal pada tabel profil dan fungsi SECURITY DEFINER untuk mencegah loop rekursi 42P17." },
+        { title: "Performa B-Tree & Defense-in-Depth", desc: "Menjamin kueri RLS berskala O(log N) melalui indeks B-Tree serta memadukan validasi Server Actions Zod dengan kernel RLS." }
+      ],
+      diagramNote: "HTTP Client (Anon Key) ➔ Supabase PostgREST Gateway ➔ PostgreSQL Engine (Query Rewriter) ➔ AST Modification: WHERE (auth.uid() = user_id OR is_admin()) ➔ B-Tree Index Scan (user_id) ➔ Filtered Tuples / 0 Rows Deleted (< 2ms)",
+      deepDiveSections: [
+        {
+          title: "1. Fondasi Row Level Security (RLS) & Ancaman Anon Key Expose",
+          badge: "Pilar 1: Zero-Trust Database",
+          content: "Dalam arsitektur serverless tradisional, backend bertindak sebagai gerbang tunggal (gatekeeper). Namun dalam arsitektur modern BaaS (Backend-as-a-Service), klien peramban berkomunikasi langsung dengan PostgREST API menggunakan 'anon key'. Jika tabel tidak diproteksi oleh Row Level Security, kunci publik ini dapat disalahgunakan untuk mengunduh seluruh baris data multi-tenant.",
+          subpoints: [
+            {
+              label: "Anatomi RLS: Dari Table-Level Permissions ke Row-Level Filters",
+              text: "1. Table-Level Grants Tradisional:\n" +
+                    "Dalam sistem database klasik, izin diberikan pada tingkat tabel utuh melalui perintah 'GRANT SELECT, INSERT ON tasks TO web_role;'. Pendekatan biner ini bersifat 'all-or-nothing': pengguna yang memiliki izin SELECT dapat melihat seluruh baris di dalam tabel tanpa kecuali.\n\n" +
+                    "2. Paradigma Row-Level Security:\n" +
+                    "RLS menambahkan dimensi filter individual di setiap baris. Meskipun peran 'authenticated' memiliki izin SELECT pada tabel 'tasks', PostgreSQL mengevaluasi ekspresi boolean pada setiap baris data. Baris yang menghasilkan FALSE otomatis dipangkas dari hasil kueri.\n\n" +
+                    "3. Aktivasi Wajib ALTER TABLE:\n" +
+                    "Secara default, PostgreSQL mematikan RLS pada tabel baru demi kompatibilitas lama. Perintah 'ALTER TABLE tasks ENABLE ROW LEVEL SECURITY;' wajib dieksekusi sebelum kebijakan (policies) dapat ditegakkan.",
+              code: `-- 1. AKTIVASI RLS PADA TABEL TASKS
+ALTER TABLE public.tasks ENABLE ROW LEVEL SECURITY;
+
+-- 2. VERIFIKASI STATUS RLS DI PG_TABLES
+SELECT relname, relrowsecurity 
+FROM pg_class 
+WHERE relname = 'tasks'; -- relrowsecurity = true`,
+              language: "sql",
+              caption: "Mengaktifkan Row Level Security pada tabel PostgreSQL"
+            },
+            {
+              label: "Ancaman Keamanan Serverless: Anon Key Publik vs Bahaya Full Table Dump",
+              text: "1. Hakikat NEXT_PUBLIC_SUPABASE_ANON_KEY:\n" +
+                    "Sesuai prefix 'NEXT_PUBLIC_', kunci Anon disematkan langsung ke dalam bundle JavaScript peramban dan dapat diinspeksi oleh siapa pun melalui DevTools (F12 ➔ Network/Console). Kunci ini berfungsi sebagai identitas gerbang API publik, BUKAN rahasia keamanan.\n\n" +
+                    "2. Eksploitasi Tanpa RLS:\n" +
+                    "Jika tabel 'tasks' tidak memiliki RLS, peretas cukup menyalin anon key lalu mengeksekusi 'fetch(\'https://xyz.supabase.co/rest/v1/tasks\', { headers: { apikey: anonKey } })'. PostgREST akan mengembalikan seluruh baris milik semua user (Data Breach total).\n\n" +
+                    "3. Postur Zero-Trust Client:\n" +
+                    "Prinsip 'Never Trust the Client': Anggap seluruh kode frontend dapat dimanipulasi peretas. Keamanan data harus ditegakkan di kernel database melalui RLS, bukan hanya melalui filter 'where user_id = ...' di sisi klien.",
+              code: `// SIMULASI SERANGAN DEVTOOLS CONSOLE (HACKER DUMP):
+const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+const res = await fetch("https://xyz.supabase.co/rest/v1/tasks?select=*", {
+  headers: { "apikey": anonKey }
+});
+const leak = await res.json(); 
+// JIKA RLS MATI: leak berisi data seluruh perusahaan!
+// JIKA RLS AKTIF: leak berisi [] (0 baris, aman!)`,
+              language: "typescript",
+              caption: "Perbedaan respon API saat RLS aktif vs tidak aktif menghadapi serangan langsung"
+            },
+            {
+              label: "Mekanisme Kernel PostgreSQL: Injeksi Predikat WHERE Otomatis oleh Query Planner",
+              text: "1. Abstract Syntax Tree (AST) Rewrite:\n" +
+                    "Ketika kueri 'SELECT * FROM tasks;' diterima oleh parser PostgreSQL, engine Query Rewriter memeriksa tabel 'pg_policy'. Jika tabel memiliki RLS aktif, engine menyuntikkan ekspresi policy ke dalam klausa WHERE dari AST kueri.\n\n" +
+                    "2. Transparansi Penuh Sisi Klien:\n" +
+                    "Kueri asli yang dikirim oleh pengembang tetap bersih tanpa modifikasi manual, namun rencana fisik eksekusi (physical execution plan) berubah menjadi 'SELECT * FROM tasks WHERE (auth.uid() = user_id);'.\n\n" +
+                    "3. Pemangkasan di Tingkat Engine:\n" +
+                    "Baris milik pengguna lain dipangkas secara langsung di engine penyimpanan disk sebelum sempat dimasukkan ke buffer memori atau dikirim melalui soket jaringan, menjamin efisiensi latensi dan pencegahan kebocoran memori.",
+              code: `// PERUBAHAN QUERY PLAN OLEH POSTGRESQL QUERY REWRITER:
+// Kueri yang dikirim aplikasi:
+SELECT id, title, status FROM tasks;
+
+// Kueri yang sebenarnya dieksekusi di Kernel C-Engine:
+SELECT id, title, status FROM tasks 
+WHERE (auth.uid() = user_id); -- [INJECTED BY RLS ENGINE]`,
+              language: "sql",
+              caption: "Transformasi kueri otomatis oleh Query Rewriter kernel PostgreSQL"
+            }
+          ]
+        },
+        {
+          title: "2. Sintaksis & Granularitas Kebijakan RLS (SELECT, INSERT, UPDATE, DELETE)",
+          badge: "Pilar 2: CRUD Policy Mastery",
+          content: "PostgreSQL menyediakan granularitas penuh dalam merancang kebijakan keamanan. Pengembang dapat menerapkan aturan yang berbeda untuk setiap operasi SQL (SELECT, INSERT, UPDATE, DELETE) dengan memisahkan evaluasi data eksisting di disk dengan payload data baru yang masuk.",
+          subpoints: [
+            {
+              label: "Klausa USING vs WITH CHECK: Membedakan Data Eksisting vs Data Masuk",
+              text: "1. Klausa USING (Evaluasi Data Eksisting):\n" +
+                    "Digunakan pada operasi SELECT, UPDATE, dan DELETE. Klausa ini mengevaluasi baris yang SUDAH ADA di disk database. Jika ekspresi USING bernilai FALSE, baris tersebut tidak akan dibaca, diubah, maupun dihapus.\n\n" +
+                    "2. Klausa WITH CHECK (Evaluasi Data Masuk):\n" +
+                    "Digunakan pada operasi INSERT dan UPDATE. Klausa ini mengevaluasi baris BARU yang akan disisipkan atau hasil baru pasca-update. Jika ekspresi WITH CHECK bernilai FALSE, PostgreSQL membatalkan transaksi dan melempar error 42501.\n\n" +
+                    "3. Sinergi Keduanya pada UPDATE:\n" +
+                    "Operasi UPDATE dapat memanfaatkan KEDUA klausa sekaligus: USING memastikan pengguna hanya boleh mengubah baris miliknya, sedangkan WITH CHECK memastikan pengguna tidak dapat mengubah kepemilikan baris tersebut ke pengguna lain.",
+              code: `-- KEBIJAKAN UPDATE LENGKAP DENGAN DUA GERBANG EVALUASI:
+CREATE POLICY "Users can update own tasks"
+ON public.tasks
+FOR UPDATE
+TO authenticated
+USING (auth.uid() = user_id)        -- Gerbang 1: Hanya boleh menargetkan task miliknya
+WITH CHECK (auth.uid() = user_id);  -- Gerbang 2: Tidak boleh mengubah user_id ke orang lain`,
+              language: "sql",
+              caption: "Penggunaan simultan klausa USING dan WITH CHECK pada operasi UPDATE"
+            },
+            {
+              label: "Mengamankan Pembacaan dan Pembuatan Data: auth.uid() = user_id pada SELECT & INSERT",
+              text: "1. Fungsi Bawaan auth.uid():\n" +
+                    "Supabase menyediakan fungsi SQL helper 'auth.uid()' yang secara otomatis mengekstrak klaim sub (subject UUID) dari token JWT yang dikirimkan klien pada header Authorization Bearer.\n\n" +
+                    "2. Kebijakan SELECT Bersih:\n" +
+                    "Dengan 'USING (auth.uid() = user_id)', query 'supabase.from(\'tasks\').select(\'*\')' otomatis hanya menghasilkan daftar tugas milik akun aktif.\n\n" +
+                    "3. Pencegahan Identity Spoofing saat INSERT:\n" +
+                    "Peretas dapat mencoba mengirimkan payload '{ title: \'Tugas Palsu\', user_id: \'id_korban\' }'. Dengan 'WITH CHECK (auth.uid() = user_id)', PostgreSQL memverifikasi bahwa payload user_id mutlak sama dengan identitas login JWT. Jika berbeda, transaksi langsung digagalkan.",
+              code: `-- KEBIJAKAN ISOLASI BACA (SELECT) & TULIS (INSERT)
+CREATE POLICY "Users can view own tasks"
+ON public.tasks FOR SELECT
+TO authenticated
+USING (auth.uid() = user_id);
+
+CREATE POLICY "Users can insert own tasks"
+ON public.tasks FOR INSERT
+TO authenticated
+WITH CHECK (auth.uid() = user_id);`,
+              language: "sql",
+              caption: "Kebijakan RLS dasar untuk isolasi pembacaan dan pencegahan pemalsuan identitas"
+            },
+            {
+              label: "Menjaga Integritas Modifikasi dan Penghapusan: Mencegah Row Takeover pada UPDATE & DELETE",
+              text: "1. Risiko ID Enumeration Attacks:\n" +
+                    "Jika sistem melempar error '403 Forbidden: You do not own this task', peretas mengetahui bahwa task dengan ID tersebut eksis di database (Information Disclosure).\n\n" +
+                    "2. Pertahanan Senyap (Silent Defense 0 Rows):\n" +
+                    "Dengan RLS USING (auth.uid() = user_id), saat User A mencoba mengeksekusi 'DELETE FROM tasks WHERE id = \'milik_budi\'', PostgreSQL tidak melempar error, melainkan mengembalikan 'DELETE 0' (0 baris terpengaruh). Peretas tidak mendapat petunjuk apa pun.\n\n" +
+                    "3. Proteksi Imutabilitas ID Kepemilikan:\n" +
+                    "Mencegah serangan pembajakan data (Row Takeover) di mana peretas mengubah kolom foreign key relasional penting seperti user_id, project_id, atau team_id.",
+              code: `-- KEBIJAKAN PENGHAPUSAN AMAN (ANTI-ENUMERATION)
+CREATE POLICY "Users can delete own tasks"
+ON public.tasks FOR DELETE
+TO authenticated
+USING (auth.uid() = user_id);
+
+-- Eksekusi peretas: DELETE FROM tasks WHERE id = 'task-milik-budi';
+-- Hasil PostgreSQL: DELETE 0 (Aman, zero information leak)`,
+              language: "sql",
+              caption: "Pertahanan senyap penghapusan data dengan isolasi 0 baris terdampak"
+            }
+          ]
+        },
+        {
+          title: "3. Pragmatic Role-Based Access Control (RBAC): Admin vs Member",
+          badge: "Pilar 3: Pragmatic RBAC",
+          content: "Aplikasi tingkat industri membutuhkan pembedaan peran pengguna. Alih-alih membuat skema junction table yang rumit (over-engineered), pendekatan Pragmatic RBAC menyematkan kolom role pada public.profiles, didukung fungsi SECURITY DEFINER untuk mencegah loop rekursif.",
+          subpoints: [
+            {
+              label: "Arsitektur Pragmatic RBAC: Kolom role pada public.profiles & Unified Single-Door Login",
+              text: "1. Prinsip Anti-Overengineering:\n" +
+                    "Hindari skema 5 tabel perusahaan (roles, permissions, role_permissions, user_roles). Cukup tambahkan satu kolom 'role TEXT NOT NULL DEFAULT \'member\' CHECK (role IN (\'admin\', \'member\'))' pada tabel 'public.profiles'.\n\n" +
+                    "2. Arsitektur Unified Single-Door Login:\n" +
+                    "Admin dan Member masuk melalui formulir login tunggal yang sama di '/login'. Hak akses ditentukan secara dinamis setelah token JWT diverifikasi.\n\n" +
+                    "3. Anti-Privilege Escalation:\n" +
+                    "Kolom 'role' DILARANG diekspos pada form edit profil publik. Mutasi role hanya boleh dilakukan melalui SQL langsung Dosen/DBA atau migrasi database.",
+              code: `-- 1. TAMBAH KOLOM ROLE PADA TABEL PROFILES
+ALTER TABLE public.profiles 
+ADD COLUMN IF NOT EXISTS role TEXT NOT NULL DEFAULT 'member'
+CHECK (role IN ('admin', 'member'));
+
+-- 2. KUNCI RLS PADA PROFILES AGAR USER TIDAK BISA EDIT ROLE-NYA SENDIRI
+CREATE POLICY "Users cannot elevate own role"
+ON public.profiles FOR UPDATE
+TO authenticated
+USING (auth.uid() = id)
+WITH CHECK (role = (SELECT role FROM public.profiles WHERE id = auth.uid()));`,
+              language: "sql",
+              caption: "Skema Pragmatic RBAC dengan proteksi anti-eskalasi hak akses"
+            },
+            {
+              label: "Subquery Policy & Cross-Table RBAC: EXISTS (SELECT 1 FROM profiles ...)",
+              text: "1. Logika Wewenang Global Admin:\n" +
+                    "Seorang Admin berhak melihat dan memoderasi seluruh tugas di dalam sistem (Team-wide / Global Scope), terlepas dari siapa pemilik awalnya.\n\n" +
+                    "2. Konstruksi Subquery EXISTS:\n" +
+                    "Klausul disyaratkan dengan logika OR: 'auth.uid() = user_id OR EXISTS (SELECT 1 FROM public.profiles WHERE id = auth.uid() AND role = \'admin\')'.\n\n" +
+                    "3. Evaluasi Sirkuit Pendek (Short-Circuit):\n" +
+                    "Jika baris tersebut adalah milik pengguna sendiri (kondisi pertama TRUE), PostgreSQL tidak perlu mengeksekusi subquery ke tabel profiles, menghemat siklus CPU CPU.",
+              code: `-- KEBIJAKAN BACA DENGAN DUKUNGAN ADMIN RBAC:
+CREATE POLICY "Users can view own tasks or admin can view all"
+ON public.tasks FOR SELECT
+TO authenticated
+USING (
+  auth.uid() = user_id 
+  OR EXISTS (
+    SELECT 1 FROM public.profiles 
+    WHERE id = auth.uid() AND role = 'admin'
+  )
+);`,
+              language: "sql",
+              caption: "Sintaks subquery EXISTS untuk memberikan akses penuh kepada Admin"
+            },
+            {
+              label: "Menghindari Infinite Recursion (Loop 42P17) dan Penggunaan Fungsi SECURITY DEFINER",
+              text: "1. Jebakan Infinite Recursion 42P17:\n" +
+                    "Jika policy pada tabel 'profiles' mengeksekusi 'SELECT ... FROM profiles', kueri subquery tersebut akan kembali memicu evaluasi policy profiles yang sama secara tak hingga hingga stack overflow meledak.\n\n" +
+                    "2. Solusi SECURITY DEFINER:\n" +
+                    "Fungsi SQL dengan deklarasi 'SECURITY DEFINER' dieksekusi dengan hak akses pemilik fungsi (database superuser), sehingga otomatis mem-bypass evaluasi RLS pada kueri internal fungsi.\n\n" +
+                    "3. Pengamanan search_path:\n" +
+                    "Wajib menyertakan 'SET search_path = public' pada deklarasi fungsi untuk mencegah serangan pembajakan skema (Schema Hijacking).",
+              code: `-- FUNGSI HELPER AMAN ANTI-REKURSI DENGAN SECURITY DEFINER:
+CREATE OR REPLACE FUNCTION public.is_admin()
+RETURNS boolean
+LANGUAGE sql
+SECURITY DEFINER
+SET search_path = public
+STABLE
+AS $$
+  SELECT EXISTS (
+    SELECT 1 FROM public.profiles 
+    WHERE id = auth.uid() AND role = 'admin'
+  );
+$$;
+
+-- KEBIJAKAN BERSIH MENGGUNAKAN HELPER FUNCTION:
+CREATE POLICY "Admin full access"
+ON public.tasks FOR ALL
+TO authenticated
+USING (auth.uid() = user_id OR public.is_admin());`,
+              language: "sql",
+              caption: "Implementasi fungsi helper SECURITY DEFINER untuk mencegah loop rekursif 42P17"
+            }
+          ]
+        },
+        {
+          title: "4. Optimasi Performa RLS, Indeksasi & Audit Keamanan Berlapis",
+          badge: "Pilar 4: Performance & Defense-in-Depth",
+          content: "Keamanan tidak boleh mengorbankan performa sistem. Evaluasi RLS yang tidak dioptimalkan dapat melipatgandakan latensi kueri ribuan kali lipat. Diperlukan indeksasi B-Tree terarah dan harmonisasi arsitektur pertahanan berlapis (Defense-in-Depth).",
+          subpoints: [
+            {
+              label: "Performa RLS & Indexing: Mengapa Kolom user_id Wajib Diindeks B-Tree",
+              text: "1. Bahaya Sequential Scan O(N):\n" +
+                    "Karena RLS menyuntikkan predikat 'WHERE user_id = auth.uid()' ke setiap query, ketiadaan indeks akan memaksa PostgreSQL membaca seluruh blok data di disk fisik satu per satu (Seq Scan) setiap kali query dipanggil.\n\n" +
+                    "2. Akselerasi B-Tree O(log N):\n" +
+                    "Dengan membuat indeks B-Tree 'CREATE INDEX idx_tasks_user_id ON tasks(user_id);', pointer baris langsung ditemukan dalam hitungan fraksi milidetik (< 2ms) bahkan pada tabel berisi ratusan ribu baris.\n\n" +
+                    "3. Verifikasi EXPLAIN ANALYZE:\n" +
+                    "Gunakan perintah 'EXPLAIN ANALYZE SELECT * FROM tasks;' di Supabase SQL Editor untuk memverifikasi bahwa query plan menggunakan 'Bitmap Index Scan' atau 'Index Scan', bukan 'Seq Scan'.",
+              code: `-- 1. BUAT INDEKS B-TREE PADA FOREIGN KEY USER_ID
+CREATE INDEX IF NOT EXISTS idx_tasks_user_id 
+ON public.tasks(user_id);
+
+-- 2. UJI PERFORMA DENGAN EXPLAIN ANALYZE
+EXPLAIN ANALYZE 
+SELECT * FROM public.tasks;
+-- Output yang diharapkan: Index Scan on idx_tasks_user_id (cost=0.15..8.20 rows=4 width=120)`,
+              language: "sql",
+              caption: "Pemasangan indeks B-Tree untuk mencegah bottleneck Sequential Scan"
+            },
+            {
+              label: "Defense-in-Depth: Harmonisasi Validasi Zod + Server Actions & RLS Kernel",
+              text: "1. Pertahanan Berlapis (Defense-in-Depth):\n" +
+                    "Tidak boleh ada single point of failure. Validasi data dan otorisasi ditegakkan secara harmonis di dua gerbang kritis.\n\n" +
+                    "2. Layer 1 (Application Boundary - Next.js 16):\n" +
+                    "Server Actions dan Route Handlers memvalidasi skema data via Zod, memverifikasi sesi login via createServerClient(), dan menolak input berbahaya sebelum menyentuh koneksi database.\n\n" +
+                    "3. Layer 2 (Database Kernel - PostgreSQL RLS):\n" +
+                    "Bertindak sebagai jaring pengaman pamungkas. Bahkan jika ada endpoint API publik yang lupa diproteksi di Next.js, kernel PostgreSQL tetap menolak mutasi data yang tidak sah.",
+              code: `// LAYER 1: VALIDASI SERVER ACTION (APPLICATION LOGIC)
+export async function deleteTaskAction(taskId: string) {
+  const supabase = await createServerClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) throw new Error("Unauthorized");
+
+  // LAYER 2: DIKIRIM KE SUPABASE POSTGRESQL (RLS SECURED)
+  const { error } = await supabase
+    .from("tasks")
+    .delete()
+    .eq("id", taskId); // RLS otomatis memverifikasi kepemilikan!
+    
+  if (error) throw new Error(error.message);
+  revalidatePath("/tasks");
+}`,
+              language: "typescript",
+              caption: "Arsitektur pertahanan berlapis antara Server Actions dan RLS Kernel"
+            },
+            {
+              label: "Pengujian Keamanan & Impersonasi Sesi: Simulasi Audit Akses Antar-Akun",
+              text: "1. Audit Impersonasi Multi-Akun:\n" +
+                    "Pengembang wajib menguji kebijakan RLS menggunakan minimal dua akun berbeda (Andi dan Budi) untuk memverifikasi bahwa User A tidak dapat membaca atau memanipulasi data User B.\n\n" +
+                    "2. Pengujian via SQL Editor SET LOCAL:\n" +
+                    "Gunakan 'SET LOCAL ROLE authenticated;' dan 'SET LOCAL request.jwt.claim.sub = \'user-uuid-here\';' di SQL Editor untuk menyimulasikan sesi pengguna tertentu tanpa perlu bolak-balik login di browser.\n\n" +
+                    "3. Isolasi Service Role Key:\n" +
+                    "Service Role Key mem-bypass seluruh kebijakan RLS. Kunci ini HANYA boleh digunakan pada backend internal tepercaya (misal: Vercel Cron Jobs atau Worker latar belakang), DILARANG KERAS diekspos ke klien.",
+              code: `-- SIMULASI IMPERSONASI PENGGUNA DI SQL EDITOR:
+BEGIN;
+  -- Set sesi sebagai User A (Andi)
+  SET LOCAL ROLE authenticated;
+  SET LOCAL request.jwt.claim.sub = '00000000-0000-0000-0000-000000000001';
+  
+  -- Uji coba: kueri hanya boleh mengembalikan baris milik User A
+  SELECT * FROM public.tasks;
+ROLLBACK;`,
+              language: "sql",
+              caption: "Audit impersonasi token JWT langsung di SQL Editor Supabase"
+            }
+          ]
+        }
       ]
     },
     references: [
-      { title: "Supabase Row Level Security Guide", url: "https://supabase.com/docs/guides/database/postgres/row-level-security", source: "Supabase" }
+      { title: "Supabase Row Level Security Guide", url: "https://supabase.com/docs/guides/database/postgres/row-level-security", source: "Supabase" },
+      { title: "PostgreSQL Documentation: Row Security Policies", url: "https://www.postgresql.org/docs/current/ddl-rowsecurity.html", source: "PostgreSQL" },
+      { title: "Supabase Database Linter & Performance Indexing", url: "https://supabase.com/docs/guides/database/database-linter", source: "Supabase" }
     ],
     lab: {
-      prerequisites: ["Tabel Supabase dengan kolom user_id bertipe UUID"],
+      prerequisites: [
+        "Proyek Supabase aktif dengan tabel public.tasks dan public.profiles",
+        "Minimal 2 akun pengguna terdaftar di Supabase Auth (Andi dan Budi)",
+        "Kunci NEXT_PUBLIC_SUPABASE_ANON_KEY terkonfigurasi di file .env.local"
+      ],
       steps: [
         {
           stepNumber: 1,
-          instruction: "Aktifkan RLS dan buat policy keamanan di SQL Editor Supabase",
-          code: `-- 1. Aktifkan RLS pada tabel
-ALTER TABLE tasks ENABLE ROW LEVEL SECURITY;
+          instruction: "Pemeriksaan Keberadaan Kolom user_id & Aktivasi Row Level Security",
+          code: `-- 1. Pastikan tabel tasks memiliki kolom foreign key user_id bertipe UUID
+ALTER TABLE public.tasks 
+ADD COLUMN IF NOT EXISTS user_id UUID REFERENCES auth.users(id) ON DELETE CASCADE;
 
--- 2. Kebijakan: User hanya boleh melihat datanya sendiri
-CREATE POLICY "Users can view their own tasks"
-ON tasks FOR SELECT
+-- 2. Aktifkan Row Level Security pada tabel tasks
+ALTER TABLE public.tasks ENABLE ROW LEVEL SECURITY;
+
+-- 3. Aktifkan Row Level Security pada tabel profiles
+ALTER TABLE public.profiles ENABLE ROW LEVEL SECURITY;`,
+          language: "sql",
+          explanation: "Perintah ALTER TABLE ENABLE RLS mengunci seluruh akses publik. Setelah RLS aktif, tidak ada baris yang dapat dibaca atau dimutasi hingga ada kebijakan (policy) eksplisit yang dibuat.",
+          badge: "Langkah 1: Kunci RLS",
+          actionType: "manual"
+        },
+        {
+          stepNumber: 2,
+          instruction: "Menerapkan Kebijakan Granular CRUD Dasar (SELECT, INSERT, UPDATE, DELETE)",
+          code: `-- Policy 1: Pengguna hanya boleh membaca tugas miliknya sendiri
+CREATE POLICY "tasks_select_own"
+ON public.tasks FOR SELECT
+TO authenticated
 USING (auth.uid() = user_id);
 
--- 3. Kebijakan: User hanya boleh menambah data miliknya sendiri
-CREATE POLICY "Users can insert their own tasks"
-ON tasks FOR INSERT
-WITH CHECK (auth.uid() = user_id);`,
-          language: "sql"
+-- Policy 2: Pengguna hanya boleh membuat tugas untuk dirinya sendiri (Anti-Spoofing)
+CREATE POLICY "tasks_insert_own"
+ON public.tasks FOR INSERT
+TO authenticated
+WITH CHECK (auth.uid() = user_id);
+
+-- Policy 3: Pengguna hanya boleh mengubah tugas miliknya
+CREATE POLICY "tasks_update_own"
+ON public.tasks FOR UPDATE
+TO authenticated
+USING (auth.uid() = user_id)
+WITH CHECK (auth.uid() = user_id);
+
+-- Policy 4: Pengguna hanya boleh menghapus tugas miliknya
+CREATE POLICY "tasks_delete_own"
+ON public.tasks FOR DELETE
+TO authenticated
+USING (auth.uid() = user_id);`,
+          language: "sql",
+          explanation: "Empat kebijakan CRUD terpisah menjamin isolasi penuh data tenant. Perhatikan penggunaan simultan USING dan WITH CHECK pada UPDATE untuk mencegah transfer kepemilikan baris.",
+          badge: "Langkah 2: CRUD Policy",
+          actionType: "manual"
+        },
+        {
+          stepNumber: 3,
+          instruction: "Menambahkan Kolom role pada public.profiles & Konfigurasi Pragmatic RBAC",
+          code: `-- 1. Tambah kolom role dengan default 'member'
+ALTER TABLE public.profiles 
+ADD COLUMN IF NOT EXISTS role TEXT NOT NULL DEFAULT 'member'
+CHECK (role IN ('admin', 'member'));
+
+-- 2. Tetapkan akun dosen/pengembang utama sebagai admin
+UPDATE public.profiles 
+SET role = 'admin' 
+WHERE id = (SELECT id FROM auth.users ORDER BY created_at ASC LIMIT 1);`,
+          language: "sql",
+          explanation: "Pola Pragmatic RBAC menambahkan 1 kolom role ber-constraint ketat pada tabel profil, menghindari kompleksitas sistem multi-tabel korporat.",
+          badge: "Langkah 3: Skema RBAC",
+          actionType: "manual"
+        },
+        {
+          stepNumber: 4,
+          instruction: "Membangun Fungsi Helper is_admin() dengan Atribut SECURITY DEFINER",
+          code: `-- Fungsi helper untuk mengecek status admin tanpa memicu loop rekursi 42P17
+CREATE OR REPLACE FUNCTION public.is_admin()
+RETURNS boolean
+LANGUAGE sql
+SECURITY DEFINER
+SET search_path = public
+STABLE
+AS $$
+  SELECT EXISTS (
+    SELECT 1 FROM public.profiles 
+    WHERE id = auth.uid() AND role = 'admin'
+  );
+$$;
+
+-- Perbarui kebijakan tasks agar Admin dapat melihat seluruh tugas tim
+DROP POLICY IF EXISTS "tasks_select_own" ON public.tasks;
+CREATE POLICY "tasks_select_policy"
+ON public.tasks FOR SELECT
+TO authenticated
+USING (auth.uid() = user_id OR public.is_admin());
+
+-- Perbarui kebijakan delete agar Admin dapat menghapus tugas yang melanggar
+DROP POLICY IF EXISTS "tasks_delete_own" ON public.tasks;
+CREATE POLICY "tasks_delete_policy"
+ON public.tasks FOR DELETE
+TO authenticated
+USING (auth.uid() = user_id OR public.is_admin());`,
+          language: "sql",
+          explanation: "Fungsi SECURITY DEFINER mengeksekusi subquery dengan hak akses superuser, mengeliminasi error infinite recursion 42P17 yang sering melumpuhkan database.",
+          badge: "Langkah 4: Anti-Recursion",
+          actionType: "manual"
+        },
+        {
+          stepNumber: 5,
+          instruction: "Membuat Indeks B-Tree pada Foreign Key user_id untuk Mencegah Sequential Scan",
+          code: `-- Buat indeks B-Tree teroptimasi pada kolom user_id
+CREATE INDEX IF NOT EXISTS idx_tasks_user_id 
+ON public.tasks(user_id);
+
+-- Buat indeks pada kolom role di profiles untuk akselerasi subquery admin
+CREATE INDEX IF NOT EXISTS idx_profiles_role 
+ON public.profiles(role);`,
+          language: "sql",
+          explanation: "Indeks B-Tree memangkas kompleksitas pencarian dari O(N) Sequential Scan menjadi O(log N) Index Scan, menjaga latensi kueri tetap di bawah 2ms.",
+          badge: "Langkah 5: B-Tree Index",
+          actionType: "manual"
+        },
+        {
+          stepNumber: 6,
+          instruction: "Audit Keamanan Berlapis & Integrasi Status RBAC pada Antarmuka Next.js 16",
+          code: `// src/actions/tasks.ts - Contoh Server Action yang terlindungi berlapis
+"use server";
+
+import { createClient } from "@/utils/supabase/server";
+import { revalidatePath } from "next/cache";
+
+export async function deleteTaskSecurelyAction(taskId: string) {
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  
+  if (!user) {
+    return { success: false, error: "Unauthorized: Silakan login terlebih dahulu" };
+  }
+
+  // Eksekusi mutasi ke Supabase (RLS Kernel otomatis menolak jika bukan pemilik atau bukan admin)
+  const { error } = await supabase
+    .from("tasks")
+    .delete()
+    .eq("id", taskId);
+
+  if (error) {
+    return { success: false, error: error.message };
+  }
+
+  revalidatePath("/tasks");
+  return { success: true };
+}`,
+          language: "typescript",
+          explanation: "Server Actions bekerja harmonis dengan RLS. Jika pengguna biasa mencoba menghapus ID milik orang lain, RLS secara senyap menghasilkan 0 baris terhapus tanpa merusak sistem.",
+          badge: "Langkah 6: Defense-in-Depth",
+          actionType: "manual"
         }
       ],
       aiPromptTemplate: {
-        role: "Database Security Auditor",
-        prompt: "Buatkan kebijakan Row Level Security (RLS) PostgreSQL lengkap (SELECT, INSERT, UPDATE, DELETE) untuk tabel [NAMA TABEL] di Supabase, di mana setiap record hanya dapat dimanipulasi oleh pemilik kolom user_id.",
-        tip: "Uji coba selalu dengan 2 akun berbeda untuk memastikan User A tidak bisa menghapus data User B."
+        role: "Principal Database Security Architect & PostgreSQL Specialist",
+        prompt: `Bertindaklah sebagai Principal Database Security Architect & PostgreSQL Specialist.
+Tugas Anda adalah mengaudit dan mengamankan seluruh akses database pada proyek Next.js 16 'The Serverless Odyssey':
+
+1. KONTEKS & TUJUAN:
+   - Proyek menggunakan Supabase PostgreSQL dengan Next.js 16 App Router dan Server Actions.
+   - Tabel 'public.tasks' dan 'public.profiles' wajib diamankan dengan Row Level Security (RLS).
+   - Menerapkan arsitektur Pragmatic RBAC (Admin vs Member) menggunakan satu kolom 'role' pada 'public.profiles'.
+
+2. SPESIFIKASI KEBIJAKAN SQL (MIGRASI 04_rls_and_rbac.sql):
+   - Aktifkan RLS pada tabel 'tasks' dan 'profiles' via 'ALTER TABLE ... ENABLE ROW LEVEL SECURITY;'.
+   - Buat fungsi helper 'public.is_admin()' dengan atribut 'SECURITY DEFINER' dan 'SET search_path = public' untuk mencegah error infinite recursion 42P17.
+   - Buat kebijakan granular SELECT, INSERT, UPDATE, DELETE pada 'tasks':
+     * SELECT: 'USING (auth.uid() = user_id OR public.is_admin())'
+     * INSERT: 'WITH CHECK (auth.uid() = user_id)'
+     * UPDATE: 'USING (auth.uid() = user_id OR public.is_admin()) WITH CHECK (auth.uid() = user_id OR public.is_admin())'
+     * DELETE: 'USING (auth.uid() = user_id OR public.is_admin())'
+   - Buat indeks B-Tree pada 'tasks(user_id)' dan 'profiles(role)'.
+
+3. PEMBARUAN BERKAS CLIENT & SERVER ACTIONS:
+   - Perbarui 'src/actions/tasks.ts' dengan pertahanan berlapis (Layer 1 validasi sesi + Layer 2 RLS).
+   - Buat komponen badge role 'src/components/auth/user-role-badge.tsx' ('use client') untuk menampilkan badge 'Admin 👑' atau 'Member 👤'.
+   - Perbarui Root Landing Page 'src/app/page.tsx' sesuai Root Navigation Rule.
+
+ATURAN EKSEKUSI TANPA KONFIRMASI:
+Rakit migrasi SQL dan perbarui berkas aplikasi sekarang dengan standar keamanan industri tertinggi tanpa kompromi!`,
+        tip: "Selalu uji kebijakan RLS dengan minimal 2 akun berbeda di jendela browser terpisah untuk membuktikan bahwa data antar-tenant benar-benar terisolasi.",
+        steppedPrompts: [
+          {
+            stepNumber: 1,
+            title: "Tahap 1: Migrasi DDL Aktivasi RLS & Granular CRUD Policies",
+            badge: "Tahap 1: SQL RLS",
+            description: "Menulis migrasi SQL lengkap untuk mengaktifkan RLS dan memasang 4 kebijakan CRUD dasar.",
+            targetFiles: ["supabase/migrations/04_rls_and_rbac.sql"],
+            manualAction: {
+              required: false,
+              title: "100% Diotomasi oleh AI Agent",
+              description: "AI Agent akan merakit berkas migrasi SQL 'supabase/migrations/04_rls_and_rbac.sql' lengkap dengan aktivasi RLS dan 4 kebijakan CRUD dasar."
+            },
+            prompt: `Bertindaklah sebagai Database Security Architect.
+Tugas Anda adalah merancang migrasi database untuk mengaktifkan Row Level Security:
+
+BUAT BERKAS: 'supabase/migrations/04_rls_and_rbac.sql'
+1. Aktifkan RLS:
+   ALTER TABLE public.tasks ENABLE ROW LEVEL SECURITY;
+   ALTER TABLE public.profiles ENABLE ROW LEVEL SECURITY;
+2. Buat kebijakan CRUD terpisah untuk 'tasks':
+   - tasks_select_own: FOR SELECT TO authenticated USING (auth.uid() = user_id);
+   - tasks_insert_own: FOR INSERT TO authenticated WITH CHECK (auth.uid() = user_id);
+   - tasks_update_own: FOR UPDATE TO authenticated USING (auth.uid() = user_id) WITH CHECK (auth.uid() = user_id);
+   - tasks_delete_own: FOR DELETE TO authenticated USING (auth.uid() = user_id);
+3. Buat kebijakan pada 'profiles' agar profil dapat dibaca publik namun hanya dapat diedit pemiliknya.
+
+ATURAN EKSEKUSI TANPA KONFIRMASI:
+Tulis berkas migrasi SQL ini sekarang secara lengkap dan rapi!`,
+            checkpoint: "Berkas migrasi SQL tersimpan dan siap dieksekusi di Supabase SQL Editor.",
+            tip: "Pemisahan kebijakan per operasi CRUD memudahkan audit dan penyetelan izin di kemudian hari."
+          },
+          {
+            stepNumber: 2,
+            title: "Tahap 2: Implementasi Pragmatic RBAC & Helper Function is_admin()",
+            badge: "Tahap 2: RBAC Function",
+            description: "Menambahkan kolom role pada public.profiles dan menyusun fungsi is_admin() dengan atribut SECURITY DEFINER.",
+            targetFiles: ["supabase/migrations/04_rls_and_rbac.sql"],
+            manualAction: {
+              required: false,
+              title: "100% Diotomasi oleh AI Agent",
+              description: "AI Agent akan menambahkan kolom role dan menyusun fungsi is_admin() anti-rekursi."
+            },
+            prompt: `Bertindaklah sebagai PostgreSQL Specialist.
+Tugas Anda adalah mengintegrasikan sistem Pragmatic RBAC ke dalam berkas migrasi:
+
+BUKA & PERBARUI: 'supabase/migrations/04_rls_and_rbac.sql'
+1. Tambahkan kolom role ke tabel profiles:
+   ALTER TABLE public.profiles ADD COLUMN IF NOT EXISTS role TEXT NOT NULL DEFAULT 'member' CHECK (role IN ('admin', 'member'));
+2. Buat fungsi helper anti-rekursi:
+   CREATE OR REPLACE FUNCTION public.is_admin()
+   RETURNS boolean LANGUAGE sql SECURITY DEFINER SET search_path = public STABLE AS $$
+     SELECT EXISTS (SELECT 1 FROM public.profiles WHERE id = auth.uid() AND role = 'admin');
+   $$;
+3. Perbarui kebijakan SELECT dan DELETE pada tasks agar menyertakan 'OR public.is_admin()'.
+4. Tambahkan indeks B-Tree:
+   CREATE INDEX IF NOT EXISTS idx_tasks_user_id ON public.tasks(user_id);
+   CREATE INDEX IF NOT EXISTS idx_profiles_role ON public.profiles(role);
+
+ATURAN EKSEKUSI TANPA KONFIRMASI:
+Sempurnakan berkas migrasi SQL ini sekarang!`,
+            checkpoint: "Fungsi is_admin() dan indeks B-Tree terdefinisi rapi tanpa risiko infinite recursion 42P17.",
+            tip: "Atribut SECURITY DEFINER mengeksekusi subquery dengan hak superuser internal sehingga tidak memicu evaluasi policy profiles berulang."
+          },
+          {
+            stepNumber: 3,
+            title: "Tahap 3: Server Action Pertahanan Berlapis (Defense-in-Depth)",
+            badge: "Tahap 3: Server Actions",
+            description: "Menyelaraskan Server Actions dengan validasi sesi dan penanganan respon senyap RLS.",
+            targetFiles: ["src/actions/tasks.ts"],
+            manualAction: {
+              required: false,
+              title: "100% Diotomasi oleh AI Agent",
+              description: "AI Agent akan memperbarui Server Actions tugas dengan pertahanan berlapis."
+            },
+            prompt: `Bertindaklah sebagai Next.js Backend Engineer.
+Tugas Anda adalah memperkuat Server Actions tugas dengan pertahanan berlapis:
+
+BUKA & PERBARUI: 'src/actions/tasks.ts'
+1. Periksa ketersediaan fungsi 'deleteTaskAction(taskId: string)' dan 'updateTaskAction(taskId: string, ...)'.
+2. Pada setiap aksi mutasi:
+   - Ambil sesi user: 'const { data: { user } } = await supabase.auth.getUser();'.
+   - Jika tidak ada user, tolak seketika dengan error 'Unauthorized'.
+   - Eksekusi kueri Supabase ke tabel 'tasks'.
+   - Tambahkan verifikasi jumlah baris yang terdampak: jika error atau baris tidak terpengaruh karena ditolak RLS, kembalikan pesan kegagalan yang ramah tanpa membocorkan eksistensi data.
+3. Jalankan 'revalidatePath("/tasks")' setelah mutasi berhasil.
+
+ATURAN EKSEKUSI TANPA KONFIRMASI:
+Perbarui logika Server Actions ini sekarang dengan clean code dan proteksi ketat!`,
+            checkpoint: "Server Actions terpasang dengan validasi sesi di Layer 1 dan RLS di Layer 2.",
+            tip: "Pola defense-in-depth memastikan sistem tetap aman meski salah satu layer pertahanan dibobol."
+          },
+          {
+            stepNumber: 4,
+            title: "Tahap 4: Komponen Indikator Peran Pengguna (UserRoleBadge)",
+            badge: "Tahap 4: UI Role Badge",
+            description: "Membangun komponen visualizer badge peran pengguna (Admin vs Member) di bilah navigasi antarmuka.",
+            targetFiles: ["src/components/auth/user-role-badge.tsx"],
+            manualAction: {
+              required: false,
+              title: "100% Diotomasi oleh AI Agent",
+              description: "AI Agent akan membuat komponen badge peran pengguna."
+            },
+            prompt: `Bertindaklah sebagai Senior UI/UX Engineer.
+Tugas Anda adalah membuat komponen penanda status peran pengguna:
+
+BUAT BERKAS: 'src/components/auth/user-role-badge.tsx' ('use client')
+1. Komponen menerima prop 'role: "admin" | "member"'.
+2. Jika role === 'admin':
+   - Render badge elegan bernuansa emas/amber: 'Admin 👑'.
+   - Tooltip: 'Akses Penuh: Berhak melihat dan memoderasi seluruh tugas tim'.
+3. Jika role === 'member':
+   - Render badge bernuansa indigo/zinc: 'Member 👤'.
+   - Tooltip: 'Akses Terisolasi: Hanya dapat mengelola tugas pribadi'.
+4. Tambahkan animasi hover halus dan dukungan penuh tema gelap/terang.
+
+ATURAN EKSEKUSI TANPA KONFIRMASI:
+Rakit komponen badge ini sekarang dengan estetika modern dan responsif!`,
+            checkpoint: "Badge peran pengguna tampil elegan di dashboard header.",
+            tip: "Visualisasi peran yang jelas memberikan kejelasan mental bagi pengguna tentang wewenang yang mereka miliki."
+          },
+          {
+            stepNumber: 5,
+            title: "Tahap 5: Halaman Admin Panel Moderasi Tugas (/tasks/admin)",
+            badge: "Tahap 5: Admin Panel",
+            description: "Membangun rute khusus admin untuk memantau seluruh tugas tim yang terproteksi RLS.",
+            targetFiles: ["src/app/(dashboard)/tasks/admin/page.tsx"],
+            manualAction: {
+              required: false,
+              title: "100% Diotomasi oleh AI Agent",
+              description: "AI Agent akan membangun halaman admin panel moderasi tugas."
+            },
+            prompt: `Bertindaklah sebagai Full-Stack Specialist.
+Tugas Anda adalah merancang halaman admin moderasi tugas:
+
+BUAT BERKAS: 'src/app/(dashboard)/tasks/admin/page.tsx' (React Server Component)
+1. Periksa sesi login menggunakan 'createServerClient()'.
+2. Query data profil pengguna: periksa apakah 'profile.role === "admin"'.
+3. Jika BUKAN admin:
+   - Alihkan (redirect) pengguna ke '/tasks' atau tampilkan kartu peringatan '403 Forbidden: Halaman ini khusus Administrator'.
+4. Jika ADMIN:
+   - Ambil seluruh tugas tim dari database: 'supabase.from("tasks").select("*, profiles(full_name, role)").order("created_at", { ascending: false })'.
+   - Tampilkan tabel ringkasan tugas lintas-tenant dengan tombol moderasi (Delete / Archive).
+
+ATURAN EKSEKUSI TANPA KONFIRMASI:
+Selesaikan perakitan halaman admin ini sekarang secara modular!`,
+            checkpoint: "Rute /tasks/admin hanya dapat dibuka oleh akun dengan role admin.",
+            tip: "Pemeriksaan role di level Server Component memastikan 0 kB JavaScript bundle bocor ke klien yang tidak berwenang."
+          },
+          {
+            stepNumber: 6,
+            title: "Tahap 6: Pembaruan Root Landing Page (Root Navigation Rule)",
+            badge: "Tahap 6: Root CTA",
+            description: "Memperbarui landing page root src/app/page.tsx sesuai Root Navigation Rule di AGENTS.md.",
+            targetFiles: ["src/app/page.tsx"],
+            manualAction: {
+              required: false,
+              title: "100% Diotomasi oleh AI Agent",
+              description: "AI Agent akan memperbarui landing page root src/app/page.tsx."
+            },
+            prompt: `Bertindaklah sebagai Lead Architect.
+Tugas Anda adalah menyempurnakan landing page utama proyek:
+
+BUKA & PERBARUI: 'src/app/page.tsx' (ROOT NAVIGATION RULE)
+1. Pastikan halaman root '/' tidak menampilkan starter template Next.js default.
+2. Tambahkan Hero CTA utama yang menautkan pengunjung langsung ke rute fitur:
+   - Tombol primer: 'Buka Manajemen Tugas Terproteksi RLS ➔' (menautkan ke '/tasks').
+   - Tombol sekunder (jika admin): 'Buka Portal Moderasi Admin 👑' (menautkan ke '/tasks/admin').
+3. Sertakan badge status keamanan: 'Row Level Security Active 🛡️' dan 'Pragmatic RBAC Enabled 🔐'.
+
+ATURAN EKSEKUSI TANPA KONFIRMASI:
+Perbarui berkas landing page ini sekarang!`,
+            checkpoint: "Landing page root menyediakan navigasi langsung ke dashboard tugas dan menampilkan status keamanan RLS.",
+            tip: "Navigasi root yang jelas mencegah pengguna atau penguji tersesat saat pertama kali membuka aplikasi."
+          }
+        ]
       }
     },
     mission: {
-      taskTitle: "Misi Minggu 12: Audit & Penerapan RLS Penuh",
-      taskDesc: "Aktifkan RLS pada seluruh tabel di proyek Supabase Anda dan pastikan seluruh policy CRUD terpasang dengan benar.",
+      taskTitle: "Misi Minggu 12: Benteng Pertahanan Penuh Row Level Security (RLS) & Pragmatic RBAC",
+      taskDesc: "Bangun benteng keamanan database tingkat kernel pada Proyek Akhir Anda: aktifkan Row Level Security (RLS) pada seluruh tabel publik di Supabase, terapkan kebijakan granular (SELECT, INSERT, UPDATE, DELETE) dengan klausa USING dan WITH CHECK, integrasikan sistem Pragmatic RBAC (Admin vs Member) menggunakan helper function SECURITY DEFINER anti-rekursi, dan pasang indeks B-Tree pada kolom foreign key user_id untuk mengeliminasi Sequential Scan.",
       definitionOfDone: [
-        "Seluruh tabel di dashboard Supabase berstatus 'RLS Enabled' (Ikon gembok hijau)",
-        "Teruji aman: Akun berbeda tidak dapat memodifikasi data milik pengguna lain"
+        "Seluruh tabel di dashboard Supabase (tasks, profiles) berstatus 'RLS Enabled' (Ikon gembok hijau aktif)",
+        "Kebijakan SELECT dan INSERT terpasang: pengguna hanya dapat melihat dan membuat data miliknya sendiri (anti-spoofing)",
+        "Kebijakan UPDATE dan DELETE terpasang: mutasi terhadap baris milik pengguna lain menghasilkan 0 baris terdampak (silent defense)",
+        "Kolom role bertipe TEXT dengan constraint ('admin', 'member') terpasang di tabel public.profiles",
+        "Fungsi helper public.is_admin() berbasis SECURITY DEFINER terpasang tanpa memicu error infinite recursion 42P17",
+        "Indeks B-Tree terpasang pada kolom tasks(user_id) dan terverifikasi cepat melalui EXPLAIN ANALYZE (< 2ms)",
+        "Landing page root (src/app/page.tsx) diperbarui dengan tombol Hero CTA menuju /tasks dan badge indikator keamanan RLS"
       ],
       gitBranchTask: "git checkout -b feature/database-rls-security"
+    },
+    quiz: {
+      totalQuestions: 7,
+      passingScore: 80,
+      questions: [
+        {
+          id: 1,
+          question: "Jelaskan perbedaan mendasar antara izin berbasis tabel (Table-Level Grants) dan Row Level Security (RLS) pada PostgreSQL. Mengapa dalam arsitektur BaaS/Serverless modern, mengekspos 'NEXT_PUBLIC_SUPABASE_ANON_KEY' tanpa mengaktifkan RLS dianggap sebagai kerentanan data breach yang fatal?",
+          rubric: "Mahasiswa wajib menjelaskan: 1) Table-Level Grants: izin klasik (GRANT SELECT, INSERT) yang bersifat all-or-nothing pada seluruh tabel; siapa pun yang memiliki peran tersebut dapat membaca seluruh baris data. 2) Row Level Security (RLS): evaluasi filter kondisi boolean pada setiap baris data individual di dalam kernel database; hanya baris yang menghasilkan TRUE yang dikembalikan ke pemanggil. 3) Ancaman Anon Key: Anon key bersifat publik di bundle JavaScript browser; jika RLS mati, siapa pun dapat menyalin anon key lalu menembak endpoint PostgREST API (misal /rest/v1/tasks) dari DevTools untuk men-dump seluruh data multi-tenant milik semua pengguna.",
+          keyConcepts: [
+            "Table-Level Grants vs Row Level Security",
+            "All-or-Nothing Access vs Per-Row Boolean Evaluation",
+            "NEXT_PUBLIC_SUPABASE_ANON_KEY Public Exposure",
+            "PostgREST Direct API Data Dumping",
+            "Zero Trust Client Architecture"
+          ],
+          weight: 15,
+          socraticHint: "Bandingkan izin masuk ke gedung kantor (Table-Level) dengan kunci brankas masing-masing laci karyawan (Row-Level). Jika semua karyawan boleh masuk gedung, apakah mereka otomatis boleh membaca isi laci kerja rekan lainnya?"
+        },
+        {
+          id: 2,
+          question: "Bagaimana cara kerja PostgreSQL Query Rewriter dalam menegakkan kebijakan RLS? Uraikan transformasi yang terjadi pada pohon sintaks (Abstract Syntax Tree / AST) ketika pengembang mengirimkan kueri 'SELECT * FROM tasks;', dan mengapa pendekatan ini jauh lebih aman daripada mengandalkan klausa 'where user_id = ...' di lapisan aplikasi?",
+          rubric: "Mahasiswa wajib menjelaskan: 1) Query Rewriter: tahap di dalam kernel C-engine PostgreSQL setelah parsing di mana query AST diinspeksi. 2) Injeksi Predikat AST: Engine membaca 'pg_policy' dan secara transparan menyuntikkan predikat keamanan (misal: 'AND (auth.uid() = user_id)') langsung ke dalam klausa WHERE dari kueri internal. 3) Keunggulan Keamanan: Karena injeksi dilakukan di kernel database sebelum eksekusi fisik, pengembang tidak mungkin lupa memfilter data; bahkan jika ada bug fatal atau SQL injection di kode Next.js/Node.js, kernel PostgreSQL tetap membatasi hasil kueri hanya pada baris yang sah.",
+          keyConcepts: [
+            "PostgreSQL Query Rewriter Engine",
+            "Abstract Syntax Tree (AST) Modification",
+            "Transparent WHERE Clause Predicate Injection",
+            "Elimination of Human Application-Level Errors",
+            "Kernel-Level Security Guarantee"
+          ],
+          weight: 15,
+          socraticHint: "Apakah filter RLS dijalankan oleh server Node.js di Next.js atau oleh proses kernel database PostgreSQL? Apa yang terjadi jika seorang hacker memodifikasi kode frontend untuk menghapus filter user_id dari URL API?"
+        },
+        {
+          id: 3,
+          question: "Bandingkan secara mendalam fungsi dan perilaku dari klausa 'USING' dan 'WITH CHECK' pada sintaksis CREATE POLICY. Pada operasi SQL apa saja masing-masing klausa dievaluasi, dan mengapa operasi UPDATE memerlukan kedua klausa tersebut secara bersamaan?",
+          rubric: "Mahasiswa wajib menjelaskan: 1) Klausa USING: mengevaluasi baris EKSISTING yang sudah ada di disk; digunakan pada SELECT, UPDATE, dan DELETE; jika bernilai false, baris diabaikan (tidak dibaca/diubah/dihapus). 2) Klausa WITH CHECK: mengevaluasi baris BARU yang masuk (payload); digunakan pada INSERT dan UPDATE; jika bernilai false, transaksi dibatalkan dengan error 42501. 3) Sinergi pada UPDATE: USING menjamin pengguna hanya berhak menargetkan baris miliknya (data lama di disk), sedangkan WITH CHECK menjamin payload baru yang dikirim tidak memindahkan kepemilikan baris tersebut ke user lain (mencegah user_id diubah menjadi ID peretas).",
+          keyConcepts: [
+            "USING for Existing Rows on Disk",
+            "WITH CHECK for Incoming Row Payload",
+            "SELECT/DELETE (USING only) vs INSERT (WITH CHECK only)",
+            "UPDATE Dual Evaluation (USING + WITH CHECK)",
+            "Prevention of Row Ownership Hijacking"
+          ],
+          weight: 15,
+          socraticHint: "Pikirkan dua pintu: pintu masuk memeriksa barang yang Anda bawa ke dalam toko (WITH CHECK), sedangkan pintu keluar memeriksa barang milik toko yang ada di tangan Anda (USING). Mengapa saat menukar barang (UPDATE) Anda harus melewati kedua pintu tersebut?"
+        },
+        {
+          id: 4,
+          question: "Mengapa kebijakan RLS pada operasi DELETE dan UPDATE dirancang untuk menghasilkan respon senyap (0 Rows Affected) alih-alih melempar pesan kesalahan '403 Forbidden'? Jelaskan bagaimana mekanisme 'Silent Defense' ini melindungi sistem dari serangan penelusuran ID (ID Enumeration Attacks).",
+          rubric: "Mahasiswa wajib menjelaskan: 1) Silent Defense: saat User A mengeksekusi DELETE/UPDATE pada ID milik User B, kueri berhasil secara teknis (HTTP 200) namun mengembalikan 'DELETE 0' atau 'UPDATE 0' baris. 2) Pencegahan ID Enumeration: jika sistem mengembalikan error 403 Forbidden, penyerang mendapat konfirmasi bahwa ID tersebut valid dan ada di database; dengan mengembalikan 0 baris (seperti halnya ID yang memang tidak pernah ada), peretas tidak dapat membedakan antara ID milik orang lain atau ID acak yang tidak valid. 3) Anti-Information Leakage: menyembunyikan metadata eksistensi record demi menjaga privasi dan keamanan multi-tenant.",
+          keyConcepts: [
+            "Silent Defense (0 Rows Affected)",
+            "ID Enumeration Attack Mitigation",
+            "Information Disclosure Prevention",
+            "Indistinguishable Response (Non-existent vs Forbidden ID)",
+            "Side-Channel Timing & Error Suppression"
+          ],
+          weight: 14,
+          socraticHint: "Jika seorang pencuri mengetuk 100 pintu rumah, apa bedanya jika penghuni rumah berteriak 'Jangan masuk, ini bukan rumahmu!' (403) dibandingkan tidak ada suara sama sekali seolah rumah itu kosong (0 rows)?"
+        },
+        {
+          id: 5,
+          question: "Uraikan arsitektur 'Pragmatic RBAC' (Admin vs Member) yang disepakati pada platform ini. Mengapa model ini mengadopsi 'Unified Single-Door Login' dan dilarang mengekspos kolom 'role' pada formulir publik pengguna?",
+          rubric: "Mahasiswa wajib menjelaskan: 1) Pragmatic RBAC: menggunakan satu kolom 'role' pada tabel 'public.profiles' dengan constraint ('admin', 'member') alih-alih skema multi-tabel korporat yang rumit. 2) Unified Single-Door Login: seluruh pengguna masuk lewat satu pintu login (/login); hak akses ditentukan dinamis pasca-autentikasi berdasarkan kolom role di profiles. 3) Wewenang: Member terisolasi pada baris kepemilikan pribadi (user_id = auth.uid()), Admin memiliki super-access global untuk memoderasi seluruh data tim. 4) Anti-Privilege Escalation: kolom role dilarang diekspos di formulir edit profil publik agar pengguna biasa tidak dapat mempromosikan dirinya sendiri menjadi admin secara sepihak.",
+          keyConcepts: [
+            "Pragmatic RBAC (Single Column Role)",
+            "Unified Single-Door Login Architecture",
+            "Row-Ownership (Member) vs Global Scope (Admin)",
+            "Anti-Privilege Escalation Defense",
+            "Server/DB-Only Role Promotion"
+          ],
+          weight: 14,
+          socraticHint: "Mengapa aplikasi seperti GitHub atau Vercel tidak membuat dua halaman login terpisah ('/login-member' dan '/login-admin')? Dan apa bahayanya jika pengguna diizinkan mengirimkan payload '{ role: \'admin\' }' saat memperbarui nama profilnya?"
+        },
+        {
+          id: 6,
+          question: "Jelaskan mengapa penulisan subquery langsung ke tabel 'profiles' di dalam policy RLS tabel 'profiles' itu sendiri dapat memicu error PostgreSQL '42P17 (infinite recursion detected)'. Bagaimana fungsi helper dengan atribut 'SECURITY DEFINER' dan 'SET search_path = public' menyelesaikan masalah ini secara elegan?",
+          rubric: "Mahasiswa wajib menjelaskan: 1) Pemicu Loop 42P17: saat policy pada 'profiles' mengeksekusi 'SELECT role FROM profiles WHERE id = auth.uid()', kueri subquery internal tersebut kembali memicu evaluasi policy RLS tabel 'profiles' yang sama secara rekursif tanpa henti hingga stack overflow. 2) Peran SECURITY DEFINER: fungsi yang dideklarasikan dengan 'SECURITY DEFINER' dieksekusi dengan hak akses pemilik fungsi (database superuser), sehingga kueri di dalam fungsi otomatis mengabaikan RLS dan tidak memicu rekursi. 3) Perlindungan search_path: klausa 'SET search_path = public' wajib disertakan untuk mencegah eksploitasi Schema Hijacking di mana fungsi memanggil objek berbahaya dari skema yang disusupkan penyerang.",
+          keyConcepts: [
+            "PostgreSQL Error 42P17 (Infinite Recursion)",
+            "Self-Referencing Policy Loop on Profiles",
+            "SECURITY DEFINER Execution Privilege Bypass",
+            "STABLE Language SQL Helper Function",
+            "SET search_path = public Schema Hijacking Mitigation"
+          ],
+          weight: 14,
+          socraticHint: "Bayangkan satpam gedung yang memiliki SOP: 'Sebelum mengizinkan seseorang masuk, periksa buku tamu'. Namun untuk membaca buku tamu, ia harus menerapkan SOP yang sama lagi! Bagaimana peran kunci master (SECURITY DEFINER) memutus lingkaran setan ini?"
+        },
+        {
+          id: 7,
+          question: "Mengapa pembuatan indeks B-Tree pada kolom foreign key 'user_id' mutlak diperlukan pada tabel yang dilindungi oleh RLS? Jelaskan dampak performa jika indeks ini tidak dibuat saat data bertumbuh, dan bagaimana konsep 'Defense-in-Depth' memadukan validasi Server Actions (Layer 1) dengan RLS Kernel (Layer 2).",
+          rubric: "Mahasiswa wajib menjelaskan: 1) Dampak Ketiadaan Indeks: RLS menyuntikkan klausa WHERE user_id = auth.uid() pada setiap kueri; tanpa indeks B-Tree, PostgreSQL dipaksa melakukan Sequential Scan O(N) dengan membaca seluruh blok disk dari baris pertama hingga terakhir, menyebabkan lonjakan CPU 100% dan latensi ratusan milidetik saat data mencapai puluhan ribu baris. 2) Solusi B-Tree: 'CREATE INDEX idx_tasks_user_id ON tasks(user_id)' memangkas pencarian menjadi O(log N) Index Scan berlatensi < 2ms. 3) Defense-in-Depth: Layer 1 (Server Actions + Zod) menolak input rusak dan request tidak sah sebelum membebani database; Layer 2 (RLS Kernel) menjadi jaring pengaman pamungkas yang menjamin data tetap aman meski Layer 1 dilewati atau dieksploitasi.",
+          keyConcepts: [
+            "B-Tree Index Scan O(log N) vs Sequential Scan O(N)",
+            "CPU Saturation & Disk I/O Bottleneck in RLS",
+            "EXPLAIN ANALYZE Cost Verification",
+            "Defense-in-Depth Multi-Layered Architecture",
+            "Harmonization of Next.js 16 Layer 1 & Database Kernel Layer 2"
+          ],
+          weight: 13,
+          socraticHint: "Jika Anda mencari nama seseorang di buku telepon 100.000 halaman yang tidak diurutkan abjad (tanpa indeks), berapa lama waktu yang Anda butuhkan? Dan mengapa kita tetap membutuhkan pintu gerbang pagar rumah (Server Actions) meskipun brankas di dalam kamar (RLS) sudah terkunci rapat?"
+        }
+      ]
     }
   },
   {

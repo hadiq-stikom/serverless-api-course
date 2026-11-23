@@ -134,6 +134,18 @@ import { ChannelCleanupLeakAnimator } from "@/components/visualizers/channel-cle
 import { OptimisticVsRealtimeSyncAnimator } from "@/components/visualizers/optimistic-vs-realtime-sync-animator";
 import { HeartbeatReconnectAnimator } from "@/components/visualizers/heartbeat-reconnect-animator";
 import { SupabaseRealtimeStudioSimulator } from "@/components/visualizers/supabase-realtime-studio-simulator";
+import { RlsTableDefenseAnimator } from "@/components/visualizers/rls-table-defense-animator";
+import { AnonKeyRiskAnimator } from "@/components/visualizers/anon-key-risk-animator";
+import { KernelWhereInjectionAnimator } from "@/components/visualizers/kernel-where-injection-animator";
+import { UsingVsWithCheckAnimator } from "@/components/visualizers/using-vs-with-check-animator";
+import { RlsReadInsertAnimator } from "@/components/visualizers/rls-read-insert-animator";
+import { RlsUpdateDeleteAnimator } from "@/components/visualizers/rls-update-delete-animator";
+import { PragmaticRbacFlowAnimator } from "@/components/visualizers/pragmatic-rbac-flow-animator";
+import { SubqueryExistsPolicyAnimator } from "@/components/visualizers/subquery-exists-policy-animator";
+import { InfiniteRecursionAnimator } from "@/components/visualizers/infinite-recursion-animator";
+import { RlsPerformanceIndexAnimator } from "@/components/visualizers/rls-performance-index-animator";
+import { DefenseInDepthAnimator } from "@/components/visualizers/defense-in-depth-animator";
+import { RlsAuditImpersonationAnimator } from "@/components/visualizers/rls-audit-impersonation-animator";
 import { ModuleQuizPanel } from "@/components/quiz/module-quiz-panel";
 import { VsCodeSnippet } from "@/components/vscode-snippet";
 import { VsCodePrompt } from "@/components/vscode-prompt";
@@ -954,6 +966,88 @@ const MODULE_11_VISUALIZERS: Record<string, { key: string; title: string; subtit
     title: "Ketahanan Jaringan: Heartbeat Ping/Pong & Reconnection Catch-Up",
     subtitle: "Mekanisme deteksi koneksi mati melalui frame heartbeat dan pemulihan data yang terlewat (catch-up query)",
     component: <HeartbeatReconnectAnimator />,
+  },
+};
+
+const MODULE_12_VISUALIZERS: Record<string, { key: string; title: string; subtitle: string; component: React.ReactNode }> = {
+  // Pilar 1: Fondasi Row Level Security (RLS) & Ancaman Anon Key Expose
+  "0-0": {
+    key: "rls-table-defense",
+    title: "Anatomi RLS: Table-Level Permissions vs Row-Level Isolation",
+    subtitle: "Melihat perbedaan eksekusi query SELECT * FROM tasks sebelum dan sesudah ALTER TABLE ENABLE RLS",
+    component: <RlsTableDefenseAnimator />,
+  },
+  "0-1": {
+    key: "anon-key-risk",
+    title: "Ancaman Serverless: Mengapa Anon Key Publik BUKAN Rahasia Keamanan",
+    subtitle: "Simulasi serangan eksploitasi peretas yang menembak PostgREST API langsung dari DevTools",
+    component: <AnonKeyRiskAnimator />,
+  },
+  "0-2": {
+    key: "kernel-where-injection",
+    title: "Mekanisme Kernel: Injeksi Predikat WHERE Otomatis oleh Query Planner",
+    subtitle: "Bagaimana C-engine PostgreSQL memodifikasi pohon sintaks (AST) query secara transparan",
+    component: <KernelWhereInjectionAnimator />,
+  },
+
+  // Pilar 2: Sintaksis & Granularitas Kebijakan RLS (SELECT, INSERT, UPDATE, DELETE)
+  "1-0": {
+    key: "using-vs-with-check",
+    title: "Klausa USING vs WITH CHECK: Membedakan Data Eksisting vs Data Masuk",
+    subtitle: "USING mengevaluasi baris di disk sebelum dibaca/dimutasi; WITH CHECK mengevaluasi payload baru",
+    component: <UsingVsWithCheckAnimator />,
+  },
+  "1-1": {
+    key: "rls-read-insert",
+    title: "Isolasi Baca & Tulis: SELECT USING & INSERT WITH CHECK",
+    subtitle: "Mencegah kebocoran data saat membaca dan memblokir upaya spoofing identitas saat membuat baris baru",
+    component: <RlsReadInsertAnimator />,
+  },
+  "1-2": {
+    key: "rls-update-delete",
+    title: "Proteksi UPDATE & DELETE: Mencegah Pembajakan Baris & ID Enumeration",
+    subtitle: "Respon hening (0 Rows Affected) PostgreSQL saat peretas memanipulasi parameter ID pengguna lain",
+    component: <RlsUpdateDeleteAnimator />,
+  },
+
+  // Pilar 3: Pragmatic Role-Based Access Control (RBAC): Admin vs Member
+  "2-0": {
+    key: "pragmatic-rbac-flow",
+    title: "Pragmatic RBAC: Kolom Tunggal role & Unified Single-Door Login",
+    subtitle: "Arsitektur anti-overengineering: satu pintu login /login dengan wewenang dari public.profiles",
+    component: <PragmaticRbacFlowAnimator />,
+  },
+  "2-1": {
+    key: "subquery-exists-policy",
+    title: "Evaluasi Subquery Policy: Operasi EXISTS Lintas-Tabel",
+    subtitle: "Penelusuran evaluasi auth.uid() = user_id OR EXISTS (SELECT 1 FROM profiles ...)",
+    component: <SubqueryExistsPolicyAnimator />,
+  },
+  "2-2": {
+    key: "infinite-recursion",
+    title: "Jebakan Infinite Recursion (Error 42P17) vs SECURITY DEFINER",
+    subtitle: "Mengapa policy yang membaca tabelnya sendiri memicu loop rekursif dan cara mengatasinya dengan fungsi helper",
+    component: <InfiniteRecursionAnimator />,
+  },
+
+  // Pilar 4: Optimasi Performa RLS, Indeksasi & Audit Keamanan Berlapis
+  "3-0": {
+    key: "rls-performance-index",
+    title: "Performa RLS: Mengapa Kolom user_id Wajib Diindeks B-Tree",
+    subtitle: "Komparasi EXPLAIN ANALYZE: Sequential Scan O(N) 245ms vs B-Tree Index Scan O(log N) 1.2ms",
+    component: <RlsPerformanceIndexAnimator />,
+  },
+  "3-1": {
+    key: "defense-in-depth",
+    title: "Pertahanan Berlapis (Defense-in-Depth): Next.js vs PostgreSQL Kernel",
+    subtitle: "Harmonisasi validasi Zod + Server Actions (Layer 1) dan pertahanan pamungkas RLS Kernel (Layer 2)",
+    component: <DefenseInDepthAnimator />,
+  },
+  "3-2": {
+    key: "rls-audit-impersonation",
+    title: "Playground Audit Keamanan: Simulasi Impersonasi Sesi Multi-Akun",
+    subtitle: "Audit akses antar-akun (Anon, Member A, Member B, Admin) serta isolasi Service Role Key",
+    component: <RlsAuditImpersonationAnimator />,
   },
 };
 
@@ -1904,7 +1998,7 @@ export default function ModuleDetailPage() {
 
                                 {/* Interactive Simulation Accordions for Module Concepts (Option 2: Smooth Accordion Unfold) */}
                                 {(() => {
-                                  const activeVizMap = currentModule.id === 1 ? MODULE_1_VISUALIZERS : currentModule.id === 2 ? MODULE_2_VISUALIZERS : currentModule.id === 3 ? MODULE_3_VISUALIZERS : currentModule.id === 4 ? MODULE_4_VISUALIZERS : currentModule.id === 5 ? MODULE_5_VISUALIZERS : currentModule.id === 6 ? MODULE_6_VISUALIZERS : currentModule.id === 7 ? MODULE_7_VISUALIZERS : currentModule.id === 9 ? MODULE_9_VISUALIZERS : currentModule.id === 10 ? MODULE_10_VISUALIZERS : currentModule.id === 11 ? MODULE_11_VISUALIZERS : null;
+                                  const activeVizMap = currentModule.id === 1 ? MODULE_1_VISUALIZERS : currentModule.id === 2 ? MODULE_2_VISUALIZERS : currentModule.id === 3 ? MODULE_3_VISUALIZERS : currentModule.id === 4 ? MODULE_4_VISUALIZERS : currentModule.id === 5 ? MODULE_5_VISUALIZERS : currentModule.id === 6 ? MODULE_6_VISUALIZERS : currentModule.id === 7 ? MODULE_7_VISUALIZERS : currentModule.id === 9 ? MODULE_9_VISUALIZERS : currentModule.id === 10 ? MODULE_10_VISUALIZERS : currentModule.id === 11 ? MODULE_11_VISUALIZERS : currentModule.id === 12 ? MODULE_12_VISUALIZERS : null;
                                   const viz = activeVizMap ? activeVizMap[`${sIdx}-${subIdx}`] : null;
                                   if (!viz) return null;
                                   const isExpanded = !!expandedVisualizers[viz.key];

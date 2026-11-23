@@ -81,8 +81,12 @@ export function PracticumWorkspace({
       return o && o.observation.trim().length > 0;
     }).length === practicum.steps.length;
 
-  const isAnalysisPassed = !!analysis?.isPassed;
-  const isConclusionPassed = !!conclusion?.isPassed;
+  const isAnalysisPassed = Boolean(
+    analysis?.isPassed || (typeof analysis?.aiScore === "number" && analysis.aiScore >= 70)
+  );
+  const isConclusionPassed = Boolean(
+    conclusion?.isPassed || (typeof conclusion?.aiScore === "number" && conclusion.aiScore >= 70)
+  );
   const canSubmit = isObservationsFilled && isAnalysisPassed && isConclusionPassed && !isLocked;
 
   const handleEssayEvaluated = (
@@ -390,9 +394,31 @@ export function PracticumWorkspace({
                       Semua kriteria kelulusan terpenuhi. Anda siap membubuhkan tanda tangan resmi.
                     </span>
                   ) : (
-                    <span>
-                      Selesaikan tabel pengamatan dan pastikan kedua esai memperoleh nilai AI minimal 70 untuk membuka pengesahan.
-                    </span>
+                    <div className="flex flex-col gap-1">
+                      <span className="font-semibold text-amber-700 dark:text-amber-400 flex items-center gap-1.5">
+                        <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+                        Syarat pengesahan laporan belum lengkap:
+                      </span>
+                      <ul className="list-disc list-inside space-y-0.5 text-[11px] text-slate-600 dark:text-zinc-400 pl-1">
+                        {!isObservationsFilled && (
+                          <li>Lengkapi semua ({practicum.steps.length}) langkah pada tabel pengamatan</li>
+                        )}
+                        {!isAnalysisPassed && (
+                          <li>
+                            {analysis?.aiScore !== null && analysis?.aiScore !== undefined
+                              ? `Esai Analisis (Skor: ${analysis.aiScore}/100) belum mencapai nilai kelulusan minimal 70`
+                              : "Esai Analisis belum dievaluasi AI (minimal nilai 70)"}
+                          </li>
+                        )}
+                        {!isConclusionPassed && (
+                          <li>
+                            {conclusion?.aiScore !== null && conclusion?.aiScore !== undefined
+                              ? `Esai Kesimpulan (Skor: ${conclusion.aiScore}/100) belum mencapai nilai kelulusan minimal 70`
+                              : "Esai Kesimpulan belum dievaluasi AI (minimal nilai 70)"}
+                          </li>
+                        )}
+                      </ul>
+                    </div>
                   )}
                 </div>
 
