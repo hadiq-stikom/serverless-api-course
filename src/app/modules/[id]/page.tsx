@@ -5,7 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound, useParams } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
-import { MODULES, ModuleData } from "@/data/curriculum";
+import { MODULES, ModuleData, PromptOutcome } from "@/data/curriculum";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { CopyButton } from "@/components/copy-button";
 import { InteractiveTerm } from "@/components/interactive-term";
@@ -155,8 +155,8 @@ import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import {
   ArrowLeft, ArrowRight, ChevronLeft, ChevronRight, ChevronDown, BookOpen, Terminal, Target,
   ExternalLink, Sparkles, AlertTriangle, CheckCircle2, ShieldCheck,
-  Rocket, Layers, Award, Clock, Zap, Map, GitBranch, GitMerge, GitPullRequest, Trash2,
-  Info, Lightbulb, ShieldAlert, Code, Brain, GraduationCap, FileCode, Radio
+  Rocket, Layers, Award, Clock, Zap, Map, MapPin, GitBranch, GitMerge, GitPullRequest, Trash2,
+  Info, Lightbulb, ShieldAlert, Code, Brain, GraduationCap, FileCode, Radio, Eye, EyeOff
 } from "lucide-react";
 
 // Mapping Konfigurasi Visualizer Interaktif untuk Seluruh 14 Subpoin Konsep Pertemuan 2
@@ -1416,6 +1416,131 @@ const DEFAULT_AI_AGENT_WORKFLOW = {
   step2: "AI Agent akan otomatis memeriksa dependensi CLI di terminal, lalu merakit struktur berkas modular ke workspace Anda.",
   step3: "Tinjau diff perubahan kode di editor, lalu jalankan verifikasi checkpoint pengujian langsung di peramban.",
 };
+
+function PromptOutcomeCard({ outcome }: { outcome: PromptOutcome }) {
+  return (
+    <div
+      className={`rounded-2xl border p-4 sm:p-5 space-y-4 shadow-2xs ${
+        outcome.hasUiImpact
+          ? "border-cyan-200 dark:border-cyan-900/70 bg-gradient-to-br from-cyan-50/70 via-white to-emerald-50/50 dark:from-zinc-900 dark:via-zinc-900 dark:to-cyan-950/30"
+          : "border-zinc-200 dark:border-zinc-800 bg-zinc-50/90 dark:bg-zinc-900/70"
+      }`}
+    >
+      {/* Baris Header & Status Dampak UI */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 border-b border-zinc-200/80 dark:border-zinc-800 pb-3">
+        <div className="flex items-center gap-2">
+          <div
+            className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 ${
+              outcome.hasUiImpact
+                ? "bg-cyan-100 dark:bg-cyan-950/80 text-cyan-700 dark:text-cyan-300"
+                : "bg-zinc-200/80 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300"
+            }`}
+          >
+            <Layers className="w-4 h-4" />
+          </div>
+          <div>
+            <h5 className="text-xs sm:text-sm font-bold text-zinc-900 dark:text-zinc-100">
+              Output &amp; Dampak Tampilan dari Prompt Ini
+            </h5>
+            <p className="text-[11px] text-zinc-500 dark:text-zinc-400">
+              Peta keluaran artefak, status tampilan UI, lokasi uji, dan deskripsi hasil
+            </p>
+          </div>
+        </div>
+
+        <span
+          className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold border self-start sm:self-auto shrink-0 ${
+            outcome.hasUiImpact
+              ? "bg-emerald-100/90 dark:bg-emerald-950/80 text-emerald-800 dark:text-emerald-300 border-emerald-300 dark:border-emerald-800"
+              : "bg-amber-100/80 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 border-amber-300 dark:border-amber-800/80"
+          }`}
+        >
+          {outcome.hasUiImpact ? (
+            <>
+              <Eye className="w-3.5 h-3.5 shrink-0" />
+              <span>Berdampak ke Tampilan UI</span>
+            </>
+          ) : (
+            <>
+              <EyeOff className="w-3.5 h-3.5 shrink-0" />
+              <span>Tidak Mengubah Tampilan UI Langsung</span>
+            </>
+          )}
+        </span>
+      </div>
+
+      {/* Ringkasan & Daftar Hasil */}
+      <div className="space-y-2.5">
+        <p className="text-xs sm:text-sm text-zinc-700 dark:text-zinc-300 leading-relaxed">
+          <strong className="text-zinc-900 dark:text-zinc-100">Hasil yang Diproduksi:</strong>{" "}
+          {outcome.summary}
+        </p>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+          {outcome.deliverables.map((d, idx) => (
+            <div
+              key={`${d.item}-${idx}`}
+              className="p-2.5 rounded-xl bg-white/95 dark:bg-zinc-950/70 border border-zinc-200/80 dark:border-zinc-800 space-y-1"
+            >
+              <div className="flex items-start gap-1.5">
+                <FileCode className="w-3.5 h-3.5 text-indigo-500 shrink-0 mt-0.5" />
+                <code className="text-[11px] font-mono font-bold text-indigo-700 dark:text-indigo-300 break-all">
+                  {d.item}
+                </code>
+              </div>
+              <p className="text-[11px] text-zinc-600 dark:text-zinc-400 leading-relaxed pl-5">
+                {d.description}
+              </p>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Lokasi Uji & Deskripsi Perilaku */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-1">
+        {outcome.whereToSee && (
+          <div
+            className={`p-3 rounded-xl border space-y-1 ${
+              outcome.hasUiImpact
+                ? "bg-white/95 dark:bg-zinc-950/70 border-cyan-200/90 dark:border-cyan-900/60"
+                : "bg-white/80 dark:bg-zinc-950/60 border-zinc-200/80 dark:border-zinc-800"
+            }`}
+          >
+            <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-cyan-700 dark:text-cyan-400">
+              <MapPin className="w-3.5 h-3.5 shrink-0" />
+              <span>
+                {outcome.hasUiImpact
+                  ? "Lokasi Melihat & Mencoba"
+                  : "Kapan / Di Mana Bisa Dilihat"}
+              </span>
+            </div>
+            <p className="text-xs text-zinc-700 dark:text-zinc-300 leading-relaxed">
+              {outcome.whereToSee}
+            </p>
+          </div>
+        )}
+
+        <div
+          className={`p-3 rounded-xl border space-y-1 ${
+            outcome.whereToSee ? "" : "md:col-span-2"
+          } bg-white/95 dark:bg-zinc-950/70 border-zinc-200/80 dark:border-zinc-800`}
+        >
+          <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-indigo-700 dark:text-indigo-400">
+            <Info className="w-3.5 h-3.5 shrink-0" />
+            <span>
+              {outcome.hasUiImpact
+                ? "Deskripsi Tampilan & Interaksi"
+                : "Deskripsi Perilaku & Cara Verifikasi"}
+            </span>
+          </div>
+          <p className="text-xs text-zinc-700 dark:text-zinc-300 leading-relaxed">
+            {outcome.uiDescription}
+          </p>
+        </div>
+      </div>
+    </div>
+  );
+}
 
 export default function ModuleDetailPage() {
   const params = useParams();
@@ -3085,6 +3210,10 @@ export default function ModuleDetailPage() {
                                 prompt={currentStep.prompt}
                                 tip={currentStep.tip || currentModule.lab.aiPromptTemplate.tip}
                               />
+
+                              {currentStep.outcome && (
+                                <PromptOutcomeCard outcome={currentStep.outcome} />
+                              )}
                             </div>
 
                             {/* BLOK 3: CHECKPOINT PENGUJIAN & VERIFIKASI */}
@@ -3148,7 +3277,7 @@ export default function ModuleDetailPage() {
                                     className="text-xs h-9 gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white cursor-pointer font-bold shadow-sm"
                                   >
                                     <CheckCircle2 className="w-4 h-4" />
-                                    <span>Semua 5 Tahap Tuntas! Lanjut ke Misi Proyek</span>
+                                    <span>Semua {totalSteps} Tahap Tuntas! Lanjut ke Misi Proyek</span>
                                     <ArrowRight className="w-4 h-4" />
                                   </Button>
                                 )}
@@ -3160,43 +3289,67 @@ export default function ModuleDetailPage() {
                     </div>
                   ) : (
                     /* MODE ALL-IN-ONE */
-                    <div className="space-y-5 pt-1">
-                      <div className="p-4 rounded-xl bg-amber-50/80 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900/60 text-xs text-amber-900 dark:text-amber-200 flex items-start gap-2.5">
-                        <Sparkles className="w-4 h-4 text-amber-500 shrink-0 mt-0.5" />
-                        <span className="leading-relaxed">
-                          <strong>Mode All-in-One Aktif:</strong> Prompt di bawah ini menginstruksikan AI Agent untuk merakit seluruh berkas sistem autentikasi (7 berkas) sekaligus. Sebelum menjalankan prompt, pastikan langkah manual (DDL trigger &amp; GitHub OAuth App) telah dikonfigurasi. Anda dapat beralih ke <strong>Jalur Bertahap</strong> kapan saja jika ingin menguji model per model.
-                        </span>
-                      </div>
+                    (() => {
+                      const steps = currentModule.lab.aiPromptTemplate.steppedPrompts || [];
+                      const manualSteps = steps.filter((s) => s.manualAction?.required && s.manualAction);
+                      const uniqueFileCount = Array.from(
+                        new Set(steps.flatMap((s) => s.targetFiles))
+                      ).length;
 
-                      {/* Prasyarat Manual Gabungan untuk Mode All-in-One */}
-                      <div className="rounded-2xl border-2 border-amber-300 dark:border-amber-800/80 bg-amber-50/50 dark:bg-amber-950/20 p-4 sm:p-5 space-y-3">
-                        <div className="flex items-center gap-2">
-                          <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-amber-500 text-white">
-                            🛠️ Prasyarat Manual
-                          </span>
-                          <h5 className="font-bold text-xs sm:text-sm text-amber-950 dark:text-amber-200">
-                            Eksekusi Sebelum Menjalankan Prompt AI
-                          </h5>
+                      return (
+                        <div className="space-y-5 pt-1">
+                          <div className="p-4 rounded-xl bg-amber-50/80 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900/60 text-xs text-amber-900 dark:text-amber-200 flex items-start gap-2.5">
+                            <Sparkles className="w-4 h-4 text-amber-500 shrink-0 mt-0.5" />
+                            <span className="leading-relaxed">
+                              <strong>Mode All-in-One Aktif:</strong> Prompt di bawah ini menginstruksikan AI Agent untuk merakit keseluruhan solusi Pertemuan {currentModule.weekNumber} ({steps.length} tahap terpadu{uniqueFileCount > 0 ? `, ~${uniqueFileCount} target berkas` : ""}) sekaligus.
+                              {manualSteps.length > 0
+                                ? ` Sebelum menjalankan prompt, pastikan ${manualSteps.length} prasyarat manual pada kotak di bawah telah dikonfigurasi.`
+                                : ""}{" "}
+                              Anda dapat beralih ke <strong>Jalur Bertahap</strong> kapan saja jika ingin membangun dan menguji fitur langkah demi langkah.
+                            </span>
+                          </div>
+
+                          {manualSteps.length > 0 && (
+                            <div className="rounded-2xl border-2 border-amber-300 dark:border-amber-800/80 bg-amber-50/50 dark:bg-amber-950/20 p-4 sm:p-5 space-y-3">
+                              <div className="flex items-center gap-2">
+                                <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-amber-500 text-white">
+                                  🛠️ Prasyarat Manual
+                                </span>
+                                <h5 className="font-bold text-xs sm:text-sm text-amber-950 dark:text-amber-200">
+                                  Eksekusi Sebelum Menjalankan Prompt AI
+                                </h5>
+                              </div>
+                              <ul className="text-xs text-amber-900 dark:text-amber-300 space-y-2 list-disc pl-5">
+                                {manualSteps.map((ms) => (
+                                  <li key={ms.stepNumber} className="leading-relaxed">
+                                    <strong>
+                                      [Tahap {ms.stepNumber}] {ms.manualAction?.title}
+                                      {ms.manualAction?.location ? ` (${ms.manualAction.location})` : ""}:
+                                    </strong>{" "}
+                                    {ms.manualAction?.description}
+                                    {ms.manualAction?.note && (
+                                      <span className="block mt-0.5 text-[11px] opacity-90">
+                                        Catatan: {ms.manualAction.note}
+                                      </span>
+                                    )}
+                                  </li>
+                                ))}
+                              </ul>
+                            </div>
+                          )}
+
+                          <VsCodePrompt
+                            role={currentModule.lab.aiPromptTemplate.role}
+                            prompt={currentModule.lab.aiPromptTemplate.prompt}
+                            tip={currentModule.lab.aiPromptTemplate.tip}
+                          />
+
+                          {currentModule.lab.aiPromptTemplate.outcome && (
+                            <PromptOutcomeCard outcome={currentModule.lab.aiPromptTemplate.outcome} />
+                          )}
                         </div>
-                        <ul className="text-xs text-amber-900 dark:text-amber-300 space-y-1.5 list-disc pl-5">
-                          <li>
-                            <strong>Supabase SQL Editor:</strong> Eksekusi migrasi DDL profil dan trigger atomik di Supabase Dashboard (buka Jalur Bertahap Tahap 1 untuk menyalin skrip SQL).
-                          </li>
-                          <li>
-                            <strong>GitHub Developer Settings &amp; Supabase Providers:</strong> Buat GitHub OAuth App dan masukkan Client ID/Secret ke Supabase Studio (buka simulator di Jalur Bertahap Tahap 3).
-                          </li>
-                          <li>
-                            <strong>Redirect URLs:</strong> Pastikan <code>http://localhost:3000/auth/callback</code> telah didaftarkan di Supabase Redirect URLs.
-                          </li>
-                        </ul>
-                      </div>
-
-                      <VsCodePrompt
-                        role={currentModule.lab.aiPromptTemplate.role}
-                        prompt={currentModule.lab.aiPromptTemplate.prompt}
-                        tip={currentModule.lab.aiPromptTemplate.tip}
-                      />
-                    </div>
+                      );
+                    })()
                   )}
                 </div>
               ) : (
@@ -3284,6 +3437,10 @@ export default function ModuleDetailPage() {
                     prompt={currentModule.lab.aiPromptTemplate.prompt}
                     tip={currentModule.lab.aiPromptTemplate.tip}
                   />
+
+                  {currentModule.lab.aiPromptTemplate.outcome && (
+                    <PromptOutcomeCard outcome={currentModule.lab.aiPromptTemplate.outcome} />
+                  )}
                 </div>
               )}
 

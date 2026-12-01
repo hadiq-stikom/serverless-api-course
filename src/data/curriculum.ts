@@ -30,6 +30,19 @@ export interface ManualActionItem {
   note?: string;
 }
 
+export interface PromptDeliverable {
+  item: string;
+  description: string;
+}
+
+export interface PromptOutcome {
+  hasUiImpact: boolean;
+  summary: string;
+  deliverables: PromptDeliverable[];
+  whereToSee?: string;
+  uiDescription: string;
+}
+
 export interface SteppedPromptItem {
   stepNumber: number;
   title: string;
@@ -40,6 +53,7 @@ export interface SteppedPromptItem {
   checkpoint: string;
   tip?: string;
   manualAction?: ManualActionItem;
+  outcome?: PromptOutcome;
 }
 
 export interface ModuleData {
@@ -100,6 +114,7 @@ export interface ModuleData {
       role: string;
       prompt: string;
       tip: string;
+      outcome?: PromptOutcome;
       steppedPrompts?: SteppedPromptItem[];
     };
     warningZone?: {
@@ -502,7 +517,31 @@ Hasilkan luaran yang terstruktur dan lengkap:
 3. Berkas 2: .env.example (Template variabel lingkungan publik aman untuk Supabase & Cloudinary)
 4. Berkas 3: README.md (Dokumentasi resmi proyek The Serverless Odyssey lengkap dengan badges dan panduan instalasi)
 5. CLI Script: Perintah terminal bash 1 baris untuk menguji proteksi gitignore sebelum commit pertama.`,
-        tip: "Salin formula C-R-E-T ini ke Antigravity, OpenCode, atau AI coding assistant pilihan Anda untuk otomatisasi setup proyek atau panduan instalasi lengkap."
+        tip: "Salin formula C-R-E-T ini ke Antigravity, OpenCode, atau AI coding assistant pilihan Anda untuk otomatisasi setup proyek atau panduan instalasi lengkap.",
+        outcome: {
+          hasUiImpact: false,
+          summary: "Menginisialisasi proyek Next.js 16 (bila direktori kosong) dan menghasilkan 3 berkas fondasi repositori aman beserta perintah uji proteksi Git.",
+          deliverables: [
+            {
+              item: "Next.js 16 Starter (package.json, src/app/*)",
+              description: "Instalasi Next.js 16 App Router (TypeScript, Tailwind, ESLint, src-dir) bila proyek belum ada."
+            },
+            {
+              item: ".gitignore",
+              description: "Aturan pengabaian ketat untuk .env, .env.local, node_modules/, dan .next/."
+            },
+            {
+              item: ".env.example",
+              description: "Template variabel environment publik Supabase & Cloudinary tanpa nilai kredensial asli."
+            },
+            {
+              item: "README.md & Script Uji CLI",
+              description: "Dokumentasi awal berstandar industri serta skrip terminal 1-baris penguji proteksi .gitignore."
+            }
+          ],
+          whereToSee: "Tidak membuat tampilan fitur web kustom (hanya starter Next.js default di http://localhost:3000/ jika baru init). Hasilnya dicek pada folder root proyek dan terminal via git status.",
+          uiDescription: "Berfokus pada struktur repositori dan keamanan secrets sebelum coding fitur. Pastikan berkas .env.local terabaikan oleh Git (git check-ignore) dan README.md tampil rapi di preview Markdown."
+        }
       },
       warningZone: {
         title: "Zona Bahaya: Kebocoran API Key!",
@@ -1180,7 +1219,35 @@ Batasan Teknis Wajib:
 - Di Next.js 16, wajib menggunakan 'const { id } = await params;' karena params bersifat Promise asinkron.
 - Pastikan seluruh tipe TypeScript didefinisikan secara eksplisit dan bebas dari tipe any.
 - Kode yang dihasilkan harus utuh, fungsional, dan siap jalan tanpa placeholder komentar singkatan.`,
-        tip: "Formula prompt All-in-One ini menghubungkan rute utama (/) ke dashboard (/tasks), menginisialisasi Shadcn UI via CLI secara otomatis jika belum ada, dan menghasilkan antarmuka premium 5 berkas yang menuntaskan 100% kriteria Definition of Done Misi Minggu 2."
+        tip: "Formula prompt All-in-One ini menghubungkan rute utama (/) ke dashboard (/tasks), menginisialisasi Shadcn UI via CLI secara otomatis jika belum ada, dan menghasilkan antarmuka premium 5 berkas yang menuntaskan 100% kriteria Definition of Done Misi Minggu 2.",
+        outcome: {
+          hasUiImpact: true,
+          summary: "Menginisialisasi Shadcn UI dan merakit 5 berkas UI penuh meliputi Landing Page root (/), Layout Dashboard, Dashboard Tugas (/tasks), Filter Status, dan Detail Tugas (/tasks/[id]).",
+          deliverables: [
+            {
+              item: "components.json & src/components/ui/*",
+              description: "Instalasi Shadcn UI beserta komponen button, card, badge, input, label, separator, dan avatar."
+            },
+            {
+              item: "src/app/page.tsx",
+              description: "Landing Page root '/' dengan Hero section dan tombol CTA beranimasi hover menuju '/tasks'."
+            },
+            {
+              item: "src/app/(dashboard)/layout.tsx",
+              description: "Layout bersama dengan Navbar sticky glassmorphism, brand 'CloudTask Pro', navigasi, dan ThemeToggle."
+            },
+            {
+              item: "src/app/(dashboard)/tasks/page.tsx & task-status-filter.tsx",
+              description: "Dashboard /tasks berisi 3 kartu metrik (Total, Berjalan, Selesai), tab filter status, dan grid kartu tugas."
+            },
+            {
+              item: "src/app/(dashboard)/tasks/[id]/page.tsx",
+              description: "Halaman detail tugas dinamis berbasis Next.js 16 async params lengkap dengan breadcrumb kembali ke /tasks."
+            }
+          ],
+          whereToSee: "Buka http://localhost:3000/ (Landing Hero), klik tombol ke http://localhost:3000/tasks (Dashboard), dan klik kartu tugas ke http://localhost:3000/tasks/1.",
+          uiDescription: "Antarmuka dashboard langsung aktif dengan tema gelap/terang, navbar glassmorphism, 3 kartu ringkasan berikon gradien, tab filter status, serta grid kartu interaktif dengan efek hover elevasi."
+        }
       },
       warningZone: {
         title: "Zona Bahaya: Menjadikan Seluruh Halaman 'use client'!",
@@ -1810,7 +1877,31 @@ Batasan Teknis Wajib:
 - Validasi seluruh input di server menggunakan 'schema.safeParse()' tanpa tipe 'any'.
 - Desain antarmuka wajib PREMIUM: gunakan semantic Tailwind tokens Shadcn (bg-card, text-muted-foreground, border-border, text-destructive) yang adaptif terhadap Dark Mode dan Light Mode.
 - Kode yang dihasilkan harus utuh, fungsional, dan siap jalan tanpa placeholder komentar singkatan.`,
-        tip: "Formula prompt All-in-One ini otomatis menginstal pustaka Zod dan komponen Shadcn via CLI jika belum ada, lalu merakit 5 berkas arsitektur form mutasi yang 100% menuntaskan Definition of Done Misi Minggu 3."
+        tip: "Formula prompt All-in-One ini otomatis menginstal pustaka Zod dan komponen Shadcn via CLI jika belum ada, lalu merakit 5 berkas arsitektur form mutasi yang 100% menuntaskan Definition of Done Misi Minggu 3.",
+        outcome: {
+          hasUiImpact: true,
+          summary: "Memasang Zod & komponen form Shadcn, membangun Server Action tervalidasi Zod, formulir React 19 useActionState, serta memasangnya langsung di /tasks dan Hero CTA /.",
+          deliverables: [
+            {
+              item: "src/lib/schemas.ts",
+              description: "Skema validasi TaskSchema (title min 3 max 100, description opsional, priority enum) dan tipe generik ActionState<T>."
+            },
+            {
+              item: "src/actions/tasks.ts",
+              description: "Server Action createTaskAction ('use server') dengan safeParse(), fieldErrors, dan revalidatePath('/tasks')."
+            },
+            {
+              item: "src/components/tasks/create-task-form.tsx",
+              description: "Form interaktif memakai useActionState, indikator isPending, border merah invalid, pesan error inline, dan alert sukses."
+            },
+            {
+              item: "src/app/(dashboard)/tasks/page.tsx & src/app/page.tsx",
+              description: "Layout dashboard /tasks 2 kolom (form di kiri, metrik & daftar di kanan) serta CTA cepat di Landing Page '/'."
+            }
+          ],
+          whereToSee: "Buka http://localhost:3000/ (klik tombol CTA 'Buka Form Pembuatan Tugas') menuju http://localhost:3000/tasks.",
+          uiDescription: "Di /tasks tampil formulir tambah tugas di kolom kiri dan daftar tugas di kanan. Uji submit judul pendek (<3 huruf) untuk melihat border merah + error inline Zod, lalu isi judul valid untuk melihat loading & alert sukses."
+        }
       },
       warningZone: {
         title: "Zona Bahaya: Mengabaikan Validasi Sisi Server!",
@@ -2472,7 +2563,31 @@ Batasan Teknis Wajib:
 - Seluruh input dan query wajib type-safe 100% menggunakan tipe dari 'database.types.ts' (0 tipe 'any').
 - Desain antarmuka landing page wajib PREMIUM: gunakan token semantik Tailwind (bg-card, text-card-foreground, border-border) yang adaptif terhadap Dark Mode dan Light Mode.
 - Kode yang dihasilkan harus utuh, fungsional, dan siap jalan tanpa placeholder komentar singkatan.`,
-        tip: "Formula prompt All-in-One ini otomatis menginstal SDK Supabase via CLI jika belum ada, lalu merakit 5 berkas arsitektur database Supabase SSR lengkap dengan DDL dan seed data contoh realistis yang 100% menuntaskan Definition of Done Misi Minggu 4."
+        tip: "Formula prompt All-in-One ini otomatis menginstal SDK Supabase via CLI jika belum ada, lalu merakit 5 berkas arsitektur database Supabase SSR lengkap dengan DDL dan seed data contoh realistis yang 100% menuntaskan Definition of Done Misi Minggu 4.",
+        outcome: {
+          hasUiImpact: true,
+          summary: "Memasang SDK Supabase SSR, membangun utilitas server/browser async cookies, skema DDL 3 tabel + seed data, tipe TypeScript Database, dan Landing Page '/' yang memuat data live.",
+          deliverables: [
+            {
+              item: "src/utils/supabase/server.ts & client.ts",
+              description: "Koneksi Supabase SSR Next.js 16 dengan await cookies() di server serta createBrowserClient dengan fallback publishable/anon key."
+            },
+            {
+              item: "supabase/migrations/01_initial_schema.sql",
+              description: "DDL 3 tabel relasional (profiles, projects, tasks) + B-Tree index + trigger updated_at + seed data (1 profil, 3 proyek, 6 tugas)."
+            },
+            {
+              item: "src/types/database.types.ts",
+              description: "Definisi tipe TypeScript Database (Tables, Row, Insert, Update, Enums) bebas any."
+            },
+            {
+              item: "src/app/page.tsx",
+              description: "Landing Page root '/' dengan badge status koneksi Supabase, daftar 3 proyek dari seed data, dan CTA menuju '/tasks'."
+            }
+          ],
+          whereToSee: "Setelah mengeksekusi 01_initial_schema.sql di Supabase Dashboard ➔ SQL Editor, buka Landing Page utama http://localhost:3000/.",
+          uiDescription: "Halaman utama '/' menampilkan badge status koneksi database terverifikasi, metrik proyek, serta daftar proyek hidup yang langsung di-fetch Server Component dari PostgreSQL Supabase."
+        }
       },
       warningZone: {
         title: "Zona Bahaya: Menghapus Tabel Tanpa Backup di Supabase!",
@@ -3175,6 +3290,34 @@ BERKAS 6: supabase/migrations/02_auth_profiles_trigger.sql
 BERKAS 7: src/app/page.tsx (ROOT NAVIGATION RULE)
 - Perbarui Root Landing Page agar cerdas mendeteksi sesi: tampilkan tombol "Buka Dashboard Tugas →" jika sudah login, atau Hero CTA "Mulai Perjalanan Serverless →" + "Masuk / Daftar →" jika tamu.`,
         tip: "Pastikan URL http://localhost:3000/auth/callback sudah didaftarkan di Supabase Dashboard ➔ Authentication ➔ URL Configuration ➔ Redirect URLs, dan konfigurasi GitHub OAuth App di GitHub Developer Settings sudah mengarah ke https://<PROJECT-REF>.supabase.co/auth/v1/callback sebagai Authorization callback URL!",
+        outcome: {
+          hasUiImpact: true,
+          summary: "Merakit sekaligus sistem autentikasi multi-provider lengkap (GitHub OAuth 1-Click, Email/NIM & Password, Magic Link OTP), Next.js 16 Proxy (src/proxy.ts), database trigger profil, dan Landing Page sadar-sesi.",
+          deliverables: [
+            {
+              item: "src/utils/supabase/middleware.ts & src/proxy.ts",
+              description: "Proxy Next.js 16 dengan sinkronisasi dual-cookie updateSession dan pengalihan rute privat (/dashboard ➔ /login?next=...)."
+            },
+            {
+              item: "src/app/auth/callback/route.ts & src/actions/auth.ts",
+              description: "Route Handler penukar kode PKCE OAuth/Magic Link dan 4 Server Actions autentikasi (Email/NIM, SignUp, Magic Link, SignOut)."
+            },
+            {
+              item: "src/components/auth/unified-auth-card.tsx & src/app/(auth)/login/page.tsx",
+              description: "Kartu portal login terpadu 3 metode autentikasi menggunakan Shadcn Tabs & glassmorphism."
+            },
+            {
+              item: "supabase/migrations/02_auth_profiles_trigger.sql",
+              description: "Skema tabel public.profiles dengan RLS dan trigger atomik handle_new_user()."
+            },
+            {
+              item: "src/app/page.tsx",
+              description: "Landing Page root '/' dengan Hero CTA yang menyesuaikan tujuan tombol berdasarkan status login user."
+            }
+          ],
+          whereToSee: "Buka http://localhost:3000/ (Hero CTA adaptif), http://localhost:3000/login (Unified Auth Portal), dan uji proteksi rute di http://localhost:3000/dashboard.",
+          uiDescription: "Halaman /login menampilkan kartu glassmorphism dengan tombol 'Masuk dengan GitHub' serta tab Kredensial (Email/NIM) dan Magic Link. Mengakses /dashboard tanpa login otomatis me-redirect ke /login?next=%2Fdashboard."
+        },
         steppedPrompts: [
           {
             stepNumber: 1,
@@ -3266,7 +3409,27 @@ BERKAS 4: src/app/(auth)/login/page.tsx
 - Server Component: Cek status getUser(). Jika sudah ada user, redirect ke /dashboard.
 - Jika belum login, render kartu sambutan status fondasi autentikasi aktif dengan indikator badge "Tahap 1: Proxy Refresher Siap" dan petunjuk melanjutkan ke Tahap 2.`,
             checkpoint: "Jalankan dev server, lalu buka http://localhost:3000/dashboard di browser. Proxy Next.js 16 harus otomatis mengalihkan Anda ke http://localhost:3000/login?next=%2Fdashboard dan menampilkan kartu gateway status Tahap 1 tanpa error serta bebas dari peringatan deprecation middleware.",
-            tip: "Jalankan migrasi SQL supabase/migrations/02_auth_profiles_trigger.sql di Supabase Dashboard (SQL Editor) sebelum melanjutkan ke pembuatan user!"
+            tip: "Jalankan migrasi SQL supabase/migrations/02_auth_profiles_trigger.sql di Supabase Dashboard (SQL Editor) sebelum melanjutkan ke pembuatan user!",
+            outcome: {
+              hasUiImpact: true,
+              summary: "Membangun gerbang Next.js 16 Proxy (src/proxy.ts), helper dual-cookie updateSession, skrip DDL profil & trigger SQL, serta halaman awal /login status gateway.",
+              deliverables: [
+                {
+                  item: "src/utils/supabase/middleware.ts & src/proxy.ts",
+                  description: "Logika session refresher getUser() dan pengalihan rute privat /dashboard ke /login?next=%2Fdashboard."
+                },
+                {
+                  item: "supabase/migrations/02_auth_profiles_trigger.sql",
+                  description: "Definisi tabel public.profiles, policy RLS, dan fungsi trigger handle_new_user()."
+                },
+                {
+                  item: "src/app/(auth)/login/page.tsx",
+                  description: "Server Component sementara menampilkan kartu status 'Authentication Gateway: Fondasi Keamanan Proxy Aktif'."
+                }
+              ],
+              whereToSee: "Akses http://localhost:3000/dashboard (teralihkan ke http://localhost:3000/login?next=%2Fdashboard) atau langsung kunjungi http://localhost:3000/login.",
+              uiDescription: "Tamu yang mencoba membuka /dashboard otomatis dialihkan ke /login dengan query ?next=%2Fdashboard, lalu melihat kartu gateway status lengkap dengan badge 'Tahap 1: Proxy Refresher Siap'."
+            }
           },
           {
             stepNumber: 2,
@@ -3321,7 +3484,27 @@ BERKAS 2: src/components/auth/email-password-form.tsx ('use client')
 BERKAS 3: src/app/(auth)/login/page.tsx
 - Perbarui halaman login untuk merender EmailPasswordForm di dalam kartu login yang rapi dan elegan (glassmorphism Tailwind).`,
             checkpoint: "Buka http://localhost:3000/login. Coba masuk menggunakan NIM institusi (misal 202401001) atau email biasa beserta password. Server Action akan mendeteksi tipe identifier, memetakan NIM ke email kampus secara transparan, dan mengarahkan Anda ke /dashboard setelah sukses!",
-            tip: "Di Supabase Studio, Anda juga dapat membuka simulator interaktif di atas untuk memahami perbandingan Pola Virtual Domain Alias vs Custom Roster Table."
+            tip: "Di Supabase Studio, Anda juga dapat membuka simulator interaktif di atas untuk memahami perbandingan Pola Virtual Domain Alias vs Custom Roster Table.",
+            outcome: {
+              hasUiImpact: true,
+              summary: "Memasang Server Actions login/signup berbasis Email atau NIM (pemetaan otomatis ke {nim}@student.ac.id) beserta formulir kliennya di halaman /login.",
+              deliverables: [
+                {
+                  item: "src/actions/auth.ts",
+                  description: "loginWithEmailAction, signupWithEmailAction (pemetaan Email/NIM + validasi Zod), dan signOutAction."
+                },
+                {
+                  item: "src/components/auth/email-password-form.tsx",
+                  description: "Form toggle Masuk/Daftar dengan input Email atau NIM, password, loading spinner, dan error inline."
+                },
+                {
+                  item: "src/app/(auth)/login/page.tsx",
+                  description: "Memasang <EmailPasswordForm /> di dalam kartu login glassmorphism."
+                }
+              ],
+              whereToSee: "Buka halaman http://localhost:3000/login di peramban.",
+              uiDescription: "Tampil formulir Masuk/Daftar elegan dengan kolom 'Email atau NIM', password, indikator loading saat submit, dan pesan kesalahan jika kredensial invalid."
+            }
           },
           {
             stepNumber: 3,
@@ -3373,7 +3556,27 @@ BERKAS 3: src/components/auth/github-login-button.tsx ('use client')
 BERKAS 4: src/app/(auth)/login/page.tsx
 - Sisipkan GithubLoginButton di atas formulir kredensial Email & Password, dipisahkan oleh garis pembatas horizontal "Atau lanjutkan dengan kredensial".`,
             checkpoint: "Klik tombol 'Masuk dengan GitHub' di http://localhost:3000/login. Anda akan diarahkan ke halaman izin GitHub, dan setelah otorisasi, kembali via /auth/callback langsung ke /dashboard. Cek public.profiles di Supabase: nama dan avatar GitHub tersinkronisasi otomatis!",
-            tip: "Jika muncul error redirect_uri_mismatch, pastikan URL callback di GitHub OAuth App mengarah ke domain Supabase Anda, bukan langsung ke localhost:3000!"
+            tip: "Jika muncul error redirect_uri_mismatch, pastikan URL callback di GitHub OAuth App mengarah ke domain Supabase Anda, bukan langsung ke localhost:3000!",
+            outcome: {
+              hasUiImpact: true,
+              summary: "Menambahkan autentikasi sosial 1-Click GitHub OAuth 2.0 lengkap dengan PKCE Route Handler /auth/callback dan tombol login di /login.",
+              deliverables: [
+                {
+                  item: "src/app/auth/callback/route.ts",
+                  description: "Route Handler GET penukar authorization code menjadi sesi cookies via exchangeCodeForSession(code)."
+                },
+                {
+                  item: "src/actions/auth.ts",
+                  description: "Menambahkan Server Action signInWithGithubAction()."
+                },
+                {
+                  item: "src/components/auth/github-login-button.tsx & .../login/page.tsx",
+                  description: "Tombol 'Masuk dengan GitHub' dengan ikon GitHub resmi dan pemisah garis horizontal di /login."
+                }
+              ],
+              whereToSee: "Buka http://localhost:3000/login dan uji klik tombol 'Masuk dengan GitHub' (setelah konfigurasi GitHub OAuth App & Supabase Redirect URLs).",
+              uiDescription: "Di atas form Email/NIM pada /login kini muncul tombol 'Masuk dengan GitHub' lengkap dengan status loading; saat diklik akan mengarahkan ke halaman otorisasi GitHub lalu kembali via /auth/callback ke /dashboard."
+            }
           },
           {
             stepNumber: 4,
@@ -3417,7 +3620,27 @@ BERKAS 2: src/components/auth/magic-link-form.tsx ('use client')
 BERKAS 3: src/app/(auth)/login/page.tsx
 - Tambahkan bagian formulir Magic Link pada kartu autentikasi, berdampingan dengan Email/Password dan GitHub OAuth.`,
             checkpoint: "Ketikkan email Anda pada form Magic Link di http://localhost:3000/login, lalu klik 'Kirim Tautan'. Cek inbox email Anda (atau Supabase Inbucket jika di local Supabase CLI). Klik tautan verifikasi, dan peramban akan langsung login otomatis ke /dashboard tanpa mengetik password!",
-            tip: "Magic Link menggunakan rute callback yang sama (/auth/callback) yang telah kita buat pada Tahap 3, membuktikan efisiensi arsitektur modular!"
+            tip: "Magic Link menggunakan rute callback yang sama (/auth/callback) yang telah kita buat pada Tahap 3, membuktikan efisiensi arsitektur modular!",
+            outcome: {
+              hasUiImpact: true,
+              summary: "Menambahkan autentikasi tanpa kata sandi (Magic Link OTP) dan memasang formulirnya ke halaman /login.",
+              deliverables: [
+                {
+                  item: "src/actions/auth.ts",
+                  description: "Menambahkan sendMagicLinkAction() yang memanggil supabase.auth.signInWithOtp() dengan emailRedirectTo ke /auth/callback."
+                },
+                {
+                  item: "src/components/auth/magic-link-form.tsx",
+                  description: "Form input email + tombol 'Kirim Tautan Magic Link' beserta banner notifikasi sukses pengiriman email."
+                },
+                {
+                  item: "src/app/(auth)/login/page.tsx",
+                  description: "Merender form Magic Link berdampingan dengan Email/Password dan GitHub OAuth."
+                }
+              ],
+              whereToSee: "Buka halaman http://localhost:3000/login di peramban.",
+              uiDescription: "Di halaman /login kini tersedia input email Magic Link dengan ikon Mail. Setelah dikirim, muncul banner konfirmasi sukses untuk membuka tautan di kotak masuk email."
+            }
           },
           {
             stepNumber: 5,
@@ -3463,7 +3686,27 @@ BERKAS 3: src/app/page.tsx (ROOT NAVIGATION RULE)
 - Server Component: Panggil getUser() dari Supabase SSR.
 - Perbarui Hero Section: Tombol CTA cerdas yang langsung mengarahkan user login ke /dashboard, atau user tamu ke /login. Navbar menampilkan status user (avatar/nama) jika sudah login, atau tombol "Masuk" jika tamu.`,
             checkpoint: "Buka http://localhost:3000/. Verifikasi bahwa halaman utama mendeteksi status sesi Anda dan menyediakan tombol CTA yang sesuai. Kunjungi http://localhost:3000/login untuk melihat Unified Auth Portal lengkap dengan 3 metode login (GitHub, Kredensial Email/NIM, dan Magic Link) yang berfungsi harmonis tanpa bug!",
-            tip: "Seluruh tahapan kini tuntas 100%! Proyek Anda memiliki sistem autentikasi kelas industri yang aman, responsif, dan siap untuk deployment Vercel."
+            tip: "Seluruh tahapan kini tuntas 100%! Proyek Anda memiliki sistem autentikasi kelas industri yang aman, responsif, dan siap untuk deployment Vercel.",
+            outcome: {
+              hasUiImpact: true,
+              summary: "Menyatukan seluruh metode autentikasi ke dalam UnifiedAuthCard berbasis Shadcn Tabs di /login dan memperbarui Landing Page root / sesuai status sesi user.",
+              deliverables: [
+                {
+                  item: "src/components/auth/unified-auth-card.tsx",
+                  description: "Komponen portal terpadu dengan tombol GitHub OAuth 1-Click, pembatas, dan Tabs Shadcn ('Kredensial' vs 'Magic Link')."
+                },
+                {
+                  item: "src/app/(auth)/login/page.tsx",
+                  description: "Merender <UnifiedAuthCard /> di tengah layar bergradien dengan logo dan link kembali ke beranda."
+                },
+                {
+                  item: "src/app/page.tsx",
+                  description: "Root Landing Page dengan tombol CTA cerdas menuju /dashboard (jika login) atau /login (jika tamu)."
+                }
+              ],
+              whereToSee: "Lihat http://localhost:3000/ (Hero CTA adaptif & status user) dan http://localhost:3000/login (Unified Auth Portal lengkap).",
+              uiDescription: "Portal /login tampak rapi dengan tab switcher halus untuk memilih metode Kredensial (Email/NIM) atau Magic Link di bawah tombol GitHub OAuth; root '/' otomatis menyesuaikan tombol CTA berdasarkan status sesi."
+            }
           }
         ]
       },
@@ -4499,7 +4742,31 @@ BERKAS 7: src/app/(dashboard)/tasks/api-tester/page.tsx (Mobile REST Sandbox Pla
 
 BERKAS 8: src/app/page.tsx (ROOT NAVIGATION RULE)
 - Perbarui Landing Page root '/' dengan Hero CTA cerdas: tautan menuju Dashboard Web Monolith (/tasks) dan Mobile REST Playground (/tasks/api-tester).`,
-        tip: "Dapatkan Access Token sesi aktif Anda langsung dari console peramban via \`(await supabase.auth.getSession()).data.session?.access_token\`, atau gunakan tombol instan 'Salin Token Sesi Saya' pada halaman /tasks/api-tester!",
+        tip: "Dapatkan Access Token sesi aktif Anda langsung dari console peramban via `(await supabase.auth.getSession()).data.session?.access_token`, atau gunakan tombol instan 'Salin Token Sesi Saya' pada halaman /tasks/api-tester!",
+        outcome: {
+          hasUiImpact: true,
+          summary: "Merakit sekaligus sistem Dual Architecture: penyempurnaan Dashboard Web Monolith (/tasks) dengan RBAC & pencarian URL as State PLUS Universal REST API (/api/v1/tasks) dan halaman Mobile API Tester (/tasks/api-tester).",
+          deliverables: [
+            {
+              item: "src/lib/schemas.ts & src/actions/tasks.ts",
+              description: "Skema Zod terpusat, auto-resolve project_id, serta Server Actions CRUD tugas dengan pengecekan role Admin vs Member."
+            },
+            {
+              item: "src/components/tasks/task-search-input.tsx, task-form.tsx & .../tasks/page.tsx",
+              description: "Dashboard /tasks dengan badge peran, filter pencarian tersinkronisasi URL (?search&page), form Server Action, dan pagination."
+            },
+            {
+              item: "src/lib/api-response.ts, api-auth.ts & src/app/api/v1/tasks/**/route.ts",
+              description: "Endpoint REST API universal terproteksi Bearer JWT, dukungan CORS/OPTIONS, serta respons error standar RFC 7807."
+            },
+            {
+              item: ".../tasks/api-tester/page.tsx & src/app/page.tsx",
+              description: "Halaman simulator Mobile REST Playground (/tasks/api-tester) dan pembaruan Hero CTA Landing Page '/'."
+            }
+          ],
+          whereToSee: "Buka http://localhost:3000/ (Hero CTA), http://localhost:3000/tasks (Dashboard Monolith & RBAC), dan http://localhost:3000/tasks/api-tester (Playground REST API).",
+          uiDescription: "Di /tasks tampil badge peran (Admin/Member), kotak pencarian yang langsung memperbarui URL (?search=), form Server Action, dan daftar tugas. Di /tasks/api-tester tampil simulator ala Postman untuk menguji GET/POST/PUT/DELETE dengan Bearer Token JWT dan JSON RFC 7807."
+        },
         steppedPrompts: [
           {
             stepNumber: 1,
@@ -4563,7 +4830,27 @@ BERKAS 5: src/app/(dashboard)/tasks/page.tsx (Server Component - Sempurnakan Das
 - Eksekusi kueri Supabase dengan .range(from, to) dan .ilike('title', \`%\${search}%\`).
 - Render UI dashboard elegan: Header dengan Badge Peran & tombol CTA menuju "/tasks/api-tester", komponen TaskSearchInput, komponen TaskForm, tabel daftar tugas dengan badge prioritas, dan tombol navigasi pagination.`,
             checkpoint: "Jalankan 'npm run dev' dan buka http://localhost:3000/tasks di peramban. Pastikan form input tugas dapat menambahkan data baru tanpa full page reload via Server Actions, dan ketikan di kotak pencarian memperbarui URL (?search=...) secara halus dengan jeda debounce 300ms.",
-            tip: "Pastikan Anda sudah login terlebih dahulu agar kuki sesi pengguna aktif dikenali oleh Server Actions dan kueri RSC."
+            tip: "Pastikan Anda sudah login terlebih dahulu agar kuki sesi pengguna aktif dikenali oleh Server Actions dan kueri RSC.",
+            outcome: {
+              hasUiImpact: true,
+              summary: "Menyempurnakan Dashboard Tugas (/tasks) dengan skema Zod terpusat, Server Actions berbasis role (Admin vs Member), pencarian tersinkronisasi URL, form React 19, dan pagination.",
+              deliverables: [
+                {
+                  item: "src/lib/schemas.ts & src/actions/tasks.ts",
+                  description: "Skema Zod taskSchema/taskUpdateSchema, helper resolveTargetProjectId, dan aksi createTaskAction/deleteTaskAction/toggleTaskStatusAction."
+                },
+                {
+                  item: "src/components/tasks/task-search-input.tsx & task-form.tsx",
+                  description: "Kotak pencarian debounce 300ms ke URL (?search=) dan form tambah tugas dengan useActionState + useFormStatus."
+                },
+                {
+                  item: "src/app/(dashboard)/tasks/page.tsx",
+                  description: "Halaman Server Component /tasks menampilkan Badge Peran ('👑 Admin' / '👤 Member'), daftar tugas paginasi, dan tombol ke /tasks/api-tester."
+                }
+              ],
+              whereToSee: "Buka http://localhost:3000/tasks di peramban (pastikan sudah login dan menjalankan ALTER TABLE profiles ADD COLUMN role).",
+              uiDescription: "Header dashboard menampilkan badge peran pengguna. Ketik kata kunci pada pencarian maka query URL (?search=...) berubah setelah 300ms, form menambah tugas tanpa reload halaman, dan tombol hapus tunduk pada aturan Admin vs Member."
+            }
           },
           {
             stepNumber: 2,
@@ -4630,7 +4917,31 @@ BERKAS 5: src/app/(dashboard)/tasks/api-tester/page.tsx (Mobile API Tester Sandb
 BERKAS 6: src/app/page.tsx (ROOT NAVIGATION RULE)
 - Perbarui Landing Page root '/' dengan Hero CTA jelas yang menghubungkan pengguna ke Dashboard Web Monolith (/tasks) dan Mobile REST Playground (/tasks/api-tester).`,
             checkpoint: "Buka http://localhost:3000/tasks/api-tester di peramban. Uji pemanggilan GET tanpa token (harus gagal 401 Unauthorized), lalu klik tombol 'Gunakan Token Sesi Saya' dan kirim request POST tugas baru. Verifikasi respons mengembalikan status 201 Created dan JSON berformat RFC 7807.",
-            tip: "Token Bearer JWT dapat disalin otomatis melalui tombol 'Gunakan Token Sesi Saya' di halaman /tasks/api-tester, atau via console browser: (await supabase.auth.getSession()).data.session?.access_token"
+            tip: "Token Bearer JWT dapat disalin otomatis melalui tombol 'Gunakan Token Sesi Saya' di halaman /tasks/api-tester, atau via console browser: (await supabase.auth.getSession()).data.session?.access_token",
+            outcome: {
+              hasUiImpact: true,
+              summary: "Membangun endpoint Universal REST API (/api/v1/tasks & /api/v1/tasks/[id]) terproteksi Bearer JWT + CORS + RFC 7807, halaman Playground /tasks/api-tester, dan pembaruan Root Hero CTA /.",
+              deliverables: [
+                {
+                  item: "src/lib/api-response.ts & src/lib/api-auth.ts",
+                  description: "Helper corsHeaders, apiSuccess(), apiError() berstandar RFC 7807, dan verifikasi stateless Bearer JWT via getUser(token)."
+                },
+                {
+                  item: "src/app/api/v1/tasks/route.ts & [id]/route.ts",
+                  description: "Route Handler GET, POST, PUT, DELETE, dan OPTIONS (204) lengkap dengan Next.js 16 async params & auto-resolve project_id."
+                },
+                {
+                  item: "src/app/(dashboard)/tasks/api-tester/page.tsx",
+                  description: "Halaman simulator Mobile / Postman API Tester dengan pemilih method, tombol 'Gunakan Token Sesi Saya', dan inspektor JSON."
+                },
+                {
+                  item: "src/app/page.tsx",
+                  description: "Root Landing Page dengan Hero CTA menuju /tasks dan /tasks/api-tester."
+                }
+              ],
+              whereToSee: "Buka http://localhost:3000/tasks/api-tester serta tombol Hero CTA di Landing Page http://localhost:3000/.",
+              uiDescription: "Di /tasks/api-tester tersedia tab method GET/POST/PUT/DELETE, pengisi token sesi otomatis, editor body JSON, indikator HTTP status (200/201/401/422), latency timer, dan respons terformat RFC 7807."
+            }
           }
         ]
       },
@@ -5579,6 +5890,30 @@ TARGET STRUKTUR BERKAS YANG DIBANGUN & DIINTEGRASIKAN:
 6. BERKAS 6: src/app/page.tsx (ROOT NAVIGATION RULE)
    - Perbarui Landing Page root '/' dengan Hero CTA visual beranimasi micro-interactions yang mengarahkan pengguna langsung ke Dashboard Tugas (/tasks).`,
         tip: "Pastikan selalu menyertakan prop key unik berbasis ID (misal key={task.id}) saat menggunakan AnimatePresence untuk menjamin pelacakan unmounting yang presisi.",
+        outcome: {
+          hasUiImpact: true,
+          summary: "Menginstal framer-motion, membangun seluruh sistem animasi GPU 60 FPS (tab slider layoutId, stagger grid + FLIP layout, modal konfirmasi spring, Reduced Motion), DAN langsung mengintegrasikannya ke /tasks dan Landing Page /.",
+          deliverables: [
+            {
+              item: "src/lib/animations.ts",
+              description: "Objek Framer Motion Variants terpusat (containerVariants, taskCardVariants, modalVariants, buttonVariants)."
+            },
+            {
+              item: "src/components/tasks/animated-filter-tabs.tsx",
+              description: "Tab filter status dengan indikator pill slider magis via layoutId."
+            },
+            {
+              item: "src/components/tasks/animated-task-grid.tsx & animated-confirm-modal.tsx",
+              description: "Grid kartu stagger/FLIP berakselerasi GPU dan modal konfirmasi hapus berfisika spring + AnimatePresence."
+            },
+            {
+              item: "src/app/(dashboard)/tasks/page.tsx & src/app/page.tsx",
+              description: "Pemasangan langsung komponen beranimasi di dashboard /tasks dan tombol Hero CTA elastis di Landing Page '/'."
+            }
+          ],
+          whereToSee: "Buka Landing Page http://localhost:3000/ (Hero CTA elastis) dan Dashboard Tugas http://localhost:3000/tasks (tab slider, kartu stagger, modal hapus).",
+          uiDescription: "Tab filter di /tasks memiliki indikator pill meluncur halus saat diklik; kartu tugas masuk berurutan (stagger cascade), terangkat ketika disentuh, dan menampilkan modal konfirmasi spring dengan latar blur saat tombol Hapus ditekan."
+        },
         steppedPrompts: [
           {
             stepNumber: 1,
@@ -5595,7 +5930,23 @@ Tugas Anda adalah menyiapkan fondasi animasi untuk proyek "The Serverless Odysse
    - taskCardVariants: hidden (opacity 0, y: 20, scale: 0.95), visible (opacity 1, y: 0, scale: 1 dengan spring stiffness 350 damping 25), exit (opacity 0, scale: 0.85, x: -30, duration 0.2).
    - modalBackdropVariants (opacity 0 ➔ 1) & modalDialogVariants (scale 0.95 ➔ 1, y: 20 ➔ 0).
 Eksekusi langsung pembuatan berkas tanpa meminta konfirmasi tambahan!`,
-            checkpoint: "Pastikan berkas src/lib/animations.ts bersih dari error TypeScript dan mengekspor tipe Variants secara benar."
+            checkpoint: "Pastikan berkas src/lib/animations.ts bersih dari error TypeScript dan mengekspor tipe Variants secara benar.",
+            outcome: {
+              hasUiImpact: false,
+              summary: "Memasang pustaka framer-motion di package.json dan membuat konfigurasi animasi terpusat (Variants) di src/lib/animations.ts.",
+              deliverables: [
+                {
+                  item: "package.json",
+                  description: "Instalasi dependensi framer-motion."
+                },
+                {
+                  item: "src/lib/animations.ts",
+                  description: "Ekspor containerVariants (staggerChildren), taskCardVariants (spring stiffness 350, exit), modalBackdropVariants, dan modalDialogVariants."
+                }
+              ],
+              whereToSee: "Belum mengubah tampilan browser. Hasilnya baru terlihat di UI setelah dipasang pada komponen tab dan kartu di Tahap 2 & Tahap 3.",
+              uiDescription: "Berupa pustaka terpasang dan berkas konstanta objek animasi murni. Pastikan tipe Variants terimpor tanpa error di IDE."
+            }
           },
           {
             stepNumber: 2,
@@ -5620,7 +5971,23 @@ Tugas Anda adalah membangun tab filter status beranimasi DAN LANGSUNG MEMASANGNY
 
 ATURAN EKSEKUSI TANPA KONFIRMASI:
 Dilarang keras berhenti hanya setelah membuat file komponen dan bertanya "apakah ingin dipanggil di halaman?". Anda WAJIB LANGSUNG mengimpor dan merendernya di 'src/app/(dashboard)/tasks/page.tsx' sekarang juga!`,
-            checkpoint: "Buka http://localhost:3000/tasks di browser; tab filter sudah langsung tampil di atas halaman. Klik salah satu tab dan perhatikan pill aktif meluncur mulus!"
+            checkpoint: "Buka http://localhost:3000/tasks di browser; tab filter sudah langsung tampil di atas halaman. Klik salah satu tab dan perhatikan pill aktif meluncur mulus!",
+            outcome: {
+              hasUiImpact: true,
+              summary: "Merakit komponen tab filter status beranimasi pill slider (layoutId) DAN langsung memasangnya di bagian atas halaman /tasks.",
+              deliverables: [
+                {
+                  item: "src/components/tasks/animated-filter-tabs.tsx",
+                  description: "Client Component dengan tab 'Semua', 'Berjalan', 'Selesai' memakai motion.div layoutId=\"activeFilterPill\"."
+                },
+                {
+                  item: "src/app/(dashboard)/tasks/page.tsx",
+                  description: "Memasang <AnimatedFilterTabs /> tepat di bawah judul dashboard dan di atas daftar tugas."
+                }
+              ],
+              whereToSee: "Buka http://localhost:3000/tasks tepat di bawah header judul dashboard.",
+              uiDescription: "Tiga tombol tab filter tampil di bagian atas /tasks. Klik antar-tab untuk melihat kapsul pill latar belakang meluncur mulus (shared element transition) ke tab aktif."
+            }
           },
           {
             stepNumber: 3,
@@ -5647,7 +6014,23 @@ Tugas Anda adalah merakit grid kartu tugas beranimasi dan LANGSUNG MENGGANTIKAN 
 
 ATURAN EKSEKUSI TANPA KONFIRMASI:
 Dilarang berhenti untuk meminta konfirmasi pengguna. Anda WAJIB langsung menggantikan tampilan daftar lama di 'src/app/(dashboard)/tasks/page.tsx' dengan AnimatedTaskGrid sekarang!`,
-            checkpoint: "Buka http://localhost:3000/tasks di browser; kartu tugas muncul dengan animasi air terjun bertingkat (stagger cascade) 60 FPS yang memukau!"
+            checkpoint: "Buka http://localhost:3000/tasks di browser; kartu tugas muncul dengan animasi air terjun bertingkat (stagger cascade) 60 FPS yang memukau!",
+            outcome: {
+              hasUiImpact: true,
+              summary: "Merakit grid kartu tugas beranimasi stagger, FLIP layout, hover elevation, serta transisi exit, DAN langsung menggantikan daftar tugas lama di /tasks.",
+              deliverables: [
+                {
+                  item: "src/components/tasks/animated-task-grid.tsx",
+                  description: "Grid kartu dengan containerVariants, AnimatePresence mode=\"popLayout\", layout FLIP, dan whileHover."
+                },
+                {
+                  item: "src/app/(dashboard)/tasks/page.tsx",
+                  description: "Menggantikan daftar/tabel tugas statis dengan <AnimatedTaskGrid />."
+                }
+              ],
+              whereToSee: "Buka http://localhost:3000/tasks pada bagian daftar kartu tugas.",
+              uiDescription: "Saat halaman dibuka atau difilter, kartu-kartu tugas muncul berurutan bertingkat (stagger 0.08s), terangkat halus saat di-hover, dan bergeser posisi mulus ketika daftar berubah."
+            }
           },
           {
             stepNumber: 4,
@@ -5675,7 +6058,23 @@ Tugas Anda adalah membangun modal konfirmasi hapus data dan LANGSUNG MENGHUBUNGK
 
 ATURAN EKSEKUSI TANPA KONFIRMASI:
 Lakukan seluruh pembuatan dan pengkabelan komponen ini secara otomatis tanpa meminta konfirmasi dari pengguna!`,
-            checkpoint: "Klik tombol 'Hapus' pada salah satu kartu tugas; modal konfirmasi muncul dengan animasi pembesaran pegas lembut dan latar belakang blur!"
+            checkpoint: "Klik tombol 'Hapus' pada salah satu kartu tugas; modal konfirmasi muncul dengan animasi pembesaran pegas lembut dan latar belakang blur!",
+            outcome: {
+              hasUiImpact: true,
+              summary: "Membangun modal konfirmasi hapus data berfisika pegas (spring) dengan AnimatePresence dan langsung menyambungkannya ke tombol Hapus di AnimatedTaskGrid.",
+              deliverables: [
+                {
+                  item: "src/components/tasks/animated-confirm-modal.tsx",
+                  description: "Modal dialog dengan backdrop fade-in blur, spring scale (0.95 -> 1), dan animasi keluar."
+                },
+                {
+                  item: "src/components/tasks/animated-task-grid.tsx",
+                  description: "Menghubungkan klik tombol 'Hapus' pada kartu tugas ke state pembuka modal."
+                }
+              ],
+              whereToSee: "Buka http://localhost:3000/tasks lalu klik tombol 'Hapus' pada salah satu kartu tugas.",
+              uiDescription: "Mengklik tombol Hapus memunculkan backdrop blur lembut dan kotak dialog konfirmasi yang membesar elastis; mengklik Batal atau Hapus menutup modal secara halus tanpa berkedip."
+            }
           },
           {
             stepNumber: 5,
@@ -5700,7 +6099,23 @@ Tugas Anda adalah menuntaskan integrasi rute utama dan standar aksesibilitas int
 
 ATURAN EKSEKUSI TANPA KONFIRMASI:
 Selesaikan seluruh instruksi di atas secara langsung dan tuntas!`,
-            checkpoint: "Buka http://localhost:3000/ di browser. Klik tombol Hero CTA elastis yang meluncur langsung ke /tasks, dan verifikasi antarmuka 60 FPS berjalan sempurna!"
+            checkpoint: "Buka http://localhost:3000/ di browser. Klik tombol Hero CTA elastis yang meluncur langsung ke /tasks, dan verifikasi antarmuka 60 FPS berjalan sempurna!",
+            outcome: {
+              hasUiImpact: true,
+              summary: "Memperbarui Landing Page root '/' dengan tombol Hero CTA beranimasi gestur dan menambahkan dukungan aksesibilitas useReducedMotion pada AnimatedTaskGrid.",
+              deliverables: [
+                {
+                  item: "src/app/page.tsx",
+                  description: "Hero Section 'The Serverless Odyssey' dengan tombol CTA elastis 'Masuk ke Dashboard Tugas ➔' menuju '/tasks'."
+                },
+                {
+                  item: "src/components/tasks/animated-task-grid.tsx",
+                  description: "Integrasi hook useReducedMotion() untuk mengganti gerak translasi menjadi fade lembut bagi pengguna sensitif gerak."
+                }
+              ],
+              whereToSee: "Buka http://localhost:3000/ (Hero CTA) dan http://localhost:3000/tasks (uji fitur Reduce Motion OS bila diaktifkan).",
+              uiDescription: "Landing Page root menampilkan tombol CTA elastis saat di-hover/tap yang mengantar ke /tasks, serta otomatis meredam animasi pergeseran apabila pengaturan sistem Reduce Motion aktif."
+            }
           }
         ]
       },
@@ -5820,7 +6235,19 @@ Selesaikan seluruh instruksi di atas secara langsung dan tuntas!`,
       aiPromptTemplate: {
         role: "Lead Code Reviewer",
         prompt: "Review struktur kode saya berikut untuk memastikan tidak ada celah keamanan dasar atau kebocoran kredensial sebelum presentasi UTS.",
-        tip: "Pastikan tidak ada console.log sensitif yang tertinggal di kode Anda."
+        tip: "Pastikan tidak ada console.log sensitif yang tertinggal di kode Anda.",
+        outcome: {
+          hasUiImpact: false,
+          summary: "Menghasilkan laporan audit keamanan pra-UTS untuk mendeteksi kebocoran kredensial, celah konfigurasi dasar, atau console.log sensitif sebelum presentasi.",
+          deliverables: [
+            {
+              item: "Laporan Audit Keamanan & Kebocoran Secrets",
+              description: "Daftar temuan potensi celah keamanan dasar atau kunci API/token yang tertinggal beserta langkah perbaikannya."
+            }
+          ],
+          whereToSee: "Tidak mengubah tampilan aplikasi maupun membuat rute halaman baru; seluruh analisis dan saran muncul di panel chat AI IDE.",
+          uiDescription: "Bertindak sebagai checklist code review menjelang demo UTS Milestone 1 (tag v0.5.0-uts). Bersihkan semua temuan kritis sebelum push ke GitHub."
+        }
       }
     },
     mission: {
@@ -6506,11 +6933,28 @@ export async function handlePersistReorder(
                     "3. Matriks Keputusan Rekayasa Proyek:\n" +
                     "Untuk aplikasi skala tugas perkuliahan dan tim kerja hingga ribuan item per kolom, **Integer Reindexing dengan Stored Procedure PostgreSQL** adalah solusi paling pragmatis, kokoh, dan bebas dari kerumitan floating precision limit.",
               code: `-- supabase/migrations/04_kanban_tasks_schema.sql
--- 1. Tambahkan kolom status dan position jika belum ada
+-- 1. Pastikan kolom status, position, user_id, dan updated_at tersedia
 ALTER TABLE public.tasks
-ADD COLUMN IF NOT EXISTS status TEXT NOT NULL DEFAULT 'todo'
-  CHECK (status IN ('todo', 'in_progress', 'done')),
-ADD COLUMN IF NOT EXISTS position INT NOT NULL DEFAULT 1;
+ADD COLUMN IF NOT EXISTS user_id UUID REFERENCES auth.users(id) ON DELETE CASCADE,
+ADD COLUMN IF NOT EXISTS position INT NOT NULL DEFAULT 1,
+ADD COLUMN IF NOT EXISTS updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW();
+
+-- Normalisasi constraint status Kanban ('todo', 'in_progress', 'done')
+DO $$
+DECLARE r RECORD;
+BEGIN
+  FOR r IN (
+    SELECT conname FROM pg_constraint
+    WHERE conrelid = 'public.tasks'::regclass
+      AND contype = 'c'
+      AND pg_get_constraintdef(oid) LIKE '%status%'
+  ) LOOP
+    EXECUTE 'ALTER TABLE public.tasks DROP CONSTRAINT IF EXISTS ' || quote_ident(r.conname);
+  END LOOP;
+END $$;
+
+ALTER TABLE public.tasks
+ADD CONSTRAINT tasks_status_check CHECK (status IN ('todo', 'in_progress', 'done'));
 
 -- 2. Buat composite index untuk pengurutan super cepat O(log N)
 CREATE INDEX IF NOT EXISTS idx_tasks_user_status_position
@@ -6519,7 +6963,7 @@ ON public.tasks (user_id, status, position ASC);
 -- 3. Verifikasi proteksi RLS
 ALTER TABLE public.tasks ENABLE ROW LEVEL SECURITY;`,
               language: "sql",
-              caption: "Skema tabel tasks dengan kolom status, position, dan composite index (user_id, status, position)."
+              caption: "Skema tabel tasks dengan kolom status, position, user_id, updated_at, dan composite index."
             },
             {
               label: "Stored Procedure PostgreSQL (RPC) untuk Atomic Batch Reordering via jsonb_to_recordset",
@@ -6529,13 +6973,23 @@ ALTER TABLE public.tasks ENABLE ROW LEVEL SECURITY;`,
                     "Seluruh pembaruan urutan kartu harus dieksekusi dengan prinsip 'semua berhasil atau semua gagal sama sekali' (*all-or-nothing*). Ini diwujudkan dengan membuat Stored Procedure (fungsi database) di PostgreSQL bernama `reorder_kanban_tasks`.\n\n" +
                     "3. Mengurai Array JSON Menggunakan `jsonb_to_recordset`:\n" +
                     "Fungsi PostgreSQL menerima parameter tunggal bertipe `JSONB` yang memuat array objek `[{ id, status, position }]`. Di dalam fungsi, fungsi bawaan `jsonb_to_recordset` mengubah array JSON tersebut menjadi tabel sementara (*virtual recordset*) secara instan dalam memori RAM PostgreSQL, lalu melakukan `UPDATE ... FROM` dalam **1 perintah SQL tunggal** berkecepatan mikrodetik.",
-              code: `-- supabase/migrations/05_reorder_kanban_tasks_rpc.sql
+              code: `-- supabase/migrations/04_kanban_reorder_rpc.sql
+-- Lepas fungsi versi lama bila signature/return type pernah berbeda (mencegah error 42P13)
+DROP FUNCTION IF EXISTS public.reorder_kanban_tasks(JSONB);
+
 CREATE OR REPLACE FUNCTION public.reorder_kanban_tasks(payload JSONB)
-RETURNS VOID
+RETURNS INTEGER
 LANGUAGE plpgsql
 SECURITY DEFINER
+SET search_path = public
 AS $$
+DECLARE
+  updated_count INTEGER := 0;
 BEGIN
+  IF auth.uid() IS NULL THEN
+    RAISE EXCEPTION 'Unauthorized: sesi login diperlukan untuk memindahkan kartu';
+  END IF;
+
   -- Lakukan batch update atomik dari array JSON payload
   UPDATE public.tasks AS t
   SET
@@ -6544,13 +6998,24 @@ BEGIN
     updated_at = NOW()
   FROM jsonb_to_recordset(payload) AS v(id UUID, status TEXT, position INT)
   WHERE t.id = v.id
-    AND t.user_id = auth.uid(); -- Proteksi kepemilikan data (Multi-Tenant Isolation)
+    AND (
+      t.user_id = auth.uid()
+      OR t.user_id IS NULL
+      OR EXISTS (
+        SELECT 1 FROM public.projects p
+        WHERE p.id = t.project_id
+          AND COALESCE(to_jsonb(p)->>'user_id', to_jsonb(p)->>'profile_id') = auth.uid()::text
+      )
+    );
 
-  -- Jika bukan pemilik baris, mutasi tidak akan mempengaruhi data orang lain
+  GET DIAGNOSTICS updated_count = ROW_COUNT;
+  RETURN updated_count;
 END;
-$$;`,
+$$;
+
+GRANT EXECUTE ON FUNCTION public.reorder_kanban_tasks(JSONB) TO authenticated;`,
               language: "sql",
-              caption: "Stored procedure PostgreSQL reorder_kanban_tasks dengan jsonb_to_recordset dan validasi kepemilikan auth.uid()."
+              caption: "Stored procedure PostgreSQL reorder_kanban_tasks dengan jsonb_to_recordset, proteksi auth.uid(), dan return updated_count."
             },
             {
               label: "Integrasi Next.js 16 Server Actions dengan Supabase RPC, Zod Validation, & revalidatePath",
@@ -6636,13 +7101,13 @@ export async function reorderTasksAction(payload: unknown) {
     lab: {
       prerequisites: [
         "Repositori Proyek Akhir aktif pasca-UTS Milestone 1 (Modul 1 s.d. 8) dengan Next.js 16 App Router dan Supabase Auth/CRUD",
-        "Tabel tasks di PostgreSQL Supabase dengan kolom id, user_id, title, description, status ('todo', 'in_progress', 'done'), dan created_at",
+        "Halaman daftar tugas (/tasks) dan tabel tasks di PostgreSQL Supabase sudah tersedia (migrasi Tahap 1 akan menormalisasi kolom position, updated_at, user_id, dan status 'todo' | 'in_progress' | 'done')",
         "Komponen Shadcn UI (button, badge, card, dialog, skeleton) dan pustaka lucide-react telah terkonfigurasi di proyek",
         "Node.js v20+ dan peramban web modern yang mendukung W3C Pointer Events API & CSS touch-action: none"
       ],
       warningZone: {
-        title: "Peringatan Arsitektur: Cegah Layout Shifting & Scale Distortion pada Drag and Drop",
-        desc: "Saat mengimplementasikan @dnd-kit/sortable, WAJIB menggunakan CSS.Translate.toString(transform) BUKAN CSS.Transform.toString(transform)! Menggunakan CSS.Transform akan menyebabkan distorsi skala (scale distortion) yang merusak dimensi dan font kartu saat di-drag. Selain itu, pastikan elemen kartu drag yang melayang dibungkus di dalam <DragOverlay> dengan React Portal (createPortal) agar posisinya tidak terpotong oleh overflow kontainer kolom (overflow-hidden / overflow-y-auto)."
+        title: "Peringatan Arsitektur: Cegah Distorsi Skala, Jebakan useOptimistic onDragOver, & Silent 0-Row DB Failure",
+        desc: "1) WAJIB menggunakan CSS.Translate.toString(transform) BUKAN CSS.Transform.toString(transform) agar kartu tidak melar/gepeng. 2) Jangan memanggil setter useOptimistic secara langsung di dalam onDragOver di luar startTransition karena React 19 akan langsung membatalkannya saat frame berikutnya; gunakan useState untuk live preview onDragOver dan sinkronkan dengan useOptimistic + startTransition + rollback snapshot di onDragEnd. 3) Pastikan skrip SQL 04_kanban_reorder_rpc.sql dijalankan agar kolom updated_at, user_id, constraint status ('todo', 'in_progress', 'done'), dan fungsi RPC mengembalikan jumlah baris ter-update (bukan silent 0 rows)."
       },
       steps: [
         {
@@ -6658,35 +7123,90 @@ export async function reorderTasksAction(payload: unknown) {
         {
           stepNumber: 2,
           badge: "Migrasi Database Supabase (SQL RPC)",
-          instruction: "Migrasi Kolom Posisi, Indeks Komposit, dan Stored Procedure Batch Reorder Atomik",
-          code: `-- 1. Tambah kolom position & pastikan status kanban valid
-ALTER TABLE public.tasks 
-ADD COLUMN IF NOT EXISTS position INTEGER NOT NULL DEFAULT 0;
+          instruction: "Migrasi Kolom Posisi, Normalisasi Kolom/Status, Indeks Komposit, & Stored Procedure Batch Reorder",
+          code: `-- 1. Pastikan seluruh kolom wajib Kanban tersedia di tabel tasks & profiles
+ALTER TABLE public.tasks
+ADD COLUMN IF NOT EXISTS position INTEGER NOT NULL DEFAULT 0,
+ADD COLUMN IF NOT EXISTS description TEXT,
+ADD COLUMN IF NOT EXISTS user_id UUID REFERENCES auth.users(id) ON DELETE CASCADE,
+ADD COLUMN IF NOT EXISTS updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW();
 
--- 2. Buat composite index untuk akselerasi query pemilahan kolom
-CREATE INDEX IF NOT EXISTS idx_tasks_user_status_pos 
+ALTER TABLE public.profiles
+ADD COLUMN IF NOT EXISTS role TEXT NOT NULL DEFAULT 'member';
+
+-- 2. Lepas CHECK constraint status lama lebih dulu agar normalisasi UPDATE tidak ditolak
+DO $$
+DECLARE r RECORD;
+BEGIN
+  FOR r IN (
+    SELECT conname FROM pg_constraint
+    WHERE conrelid = 'public.tasks'::regclass
+      AND contype = 'c'
+      AND pg_get_constraintdef(oid) LIKE '%status%'
+  ) LOOP
+    EXECUTE 'ALTER TABLE public.tasks DROP CONSTRAINT IF EXISTS ' || quote_ident(r.conname);
+  END LOOP;
+END $$;
+
+-- 3. Normalisasi status warisan Modul 6 ('pending'/'completed') ke status Kanban ('todo'/'done')
+UPDATE public.tasks SET status = 'todo' WHERE status = 'pending';
+UPDATE public.tasks SET status = 'done' WHERE status = 'completed';
+
+ALTER TABLE public.tasks ALTER COLUMN status SET DEFAULT 'todo';
+ALTER TABLE public.tasks
+ADD CONSTRAINT tasks_status_check CHECK (status IN ('todo', 'in_progress', 'done'));
+
+-- 4. Buat composite index untuk akselerasi query pemilahan kolom
+CREATE INDEX IF NOT EXISTS idx_tasks_user_status_pos
 ON public.tasks(user_id, status, position ASC);
 
--- 3. Stored Procedure RPC untuk Batch Reorder Atomik
+-- 5. Stored Procedure RPC untuk Batch Reorder Atomik
+-- Wajib DROP FUNCTION lebih dahulu agar pergantian return type (misal VOID -> INTEGER) tidak memicu ERROR 42P13
+DROP FUNCTION IF EXISTS public.reorder_kanban_tasks(JSONB);
+
 CREATE OR REPLACE FUNCTION public.reorder_kanban_tasks(payload JSONB)
-RETURNS VOID
+RETURNS INTEGER
 LANGUAGE plpgsql
 SECURITY DEFINER
+SET search_path = public
 AS $$
+DECLARE
+  updated_count INTEGER := 0;
 BEGIN
-  -- Update status dan posisi seluruh kartu dalam 1 transaksi atomik
+  IF auth.uid() IS NULL THEN
+    RAISE EXCEPTION 'Unauthorized: silakan login terlebih dahulu sebelum memindahkan kartu';
+  END IF;
+
   UPDATE public.tasks AS t
-  SET 
+  SET
     status = (item->>'status')::TEXT,
     position = (item->>'position')::INTEGER,
     updated_at = NOW()
   FROM jsonb_array_elements(payload) AS item
   WHERE t.id = (item->>'id')::UUID
-    AND t.user_id = auth.uid();
+    AND (
+      t.user_id = auth.uid()
+      OR t.user_id IS NULL
+      OR EXISTS (
+        SELECT 1 FROM public.projects p
+        WHERE p.id = t.project_id
+          AND COALESCE(to_jsonb(p)->>'user_id', to_jsonb(p)->>'profile_id') = auth.uid()::text
+      )
+      OR EXISTS (
+        SELECT 1 FROM public.profiles pr
+        WHERE pr.id = auth.uid() AND pr.role = 'admin'
+      )
+    );
+
+  GET DIAGNOSTICS updated_count = ROW_COUNT;
+  RETURN updated_count;
 END;
-$$;`,
+$$;
+
+REVOKE ALL ON FUNCTION public.reorder_kanban_tasks(JSONB) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION public.reorder_kanban_tasks(JSONB) TO authenticated;`,
           language: "sql",
-          explanation: "Penggunaan jsonb_array_elements dalam 1 query UPDATE ... FROM memperbarui puluhan urutan kartu secara atomik (semua sukses atau semua dibatalkan) dalam 1 round-trip database, dilindungi filter kepemilikan auth.uid() = user_id.",
+          explanation: "Skrip migrasi defensif ini memastikan kolom updated_at, user_id, dan description tersedia, menormalisasi status warisan ('pending'/'completed') serta CHECK constraint, dan membuat fungsi RPC yang mengembalikan updated_count agar kegagalan 0-row tidak terjadi diam-diam (silent rollback).",
           actionType: "manual",
           targetPromptStep: 1
         },
@@ -6706,16 +7226,28 @@ const ReorderItemSchema = z.object({
   position: z.number().int().min(0),
 });
 
-const ReorderPayloadSchema = z.array(ReorderItemSchema);
+const ReorderPayloadSchema = z.array(ReorderItemSchema).min(1);
 
-export async function reorderTasksAction(rawPayload: z.infer<typeof ReorderPayloadSchema>) {
+export async function reorderTasksAction(rawPayload: unknown) {
   const parseResult = ReorderPayloadSchema.safeParse(rawPayload);
   if (!parseResult.success) {
     return { success: false, error: 'Payload mutasi urutan tidak valid' };
   }
 
   const supabase = await createClient();
-  const { error } = await supabase.rpc('reorder_kanban_tasks', {
+  const {
+    data: { user },
+    error: authError,
+  } = await supabase.auth.getUser();
+
+  if (authError || !user) {
+    return {
+      success: false,
+      error: 'Sesi login tidak ditemukan atau telah berakhir. Silakan login ulang di /login.',
+    };
+  }
+
+  const { data: updatedCount, error } = await supabase.rpc('reorder_kanban_tasks', {
     payload: parseResult.data,
   });
 
@@ -6724,12 +7256,20 @@ export async function reorderTasksAction(rawPayload: z.infer<typeof ReorderPaylo
     return { success: false, error: error.message };
   }
 
+  if (typeof updatedCount === 'number' && updatedCount === 0) {
+    return {
+      success: false,
+      error:
+        'Database tidak memperbarui baris apa pun (0 rows updated). Pastikan migrasi 04_kanban_reorder_rpc.sql terbaru sudah dijalankan.',
+    };
+  }
+
   revalidatePath('/tasks/kanban');
   revalidatePath('/tasks');
   return { success: true };
 }`,
           language: "typescript",
-          explanation: "Server Action mengamankan mutasi urutan di sisi server dengan validasi Zod ketat sebelum meneruskan payload JSONB ke fungsi RPC Supabase, lalu memanggil revalidatePath untuk sinkronisasi cache Next.js.",
+          explanation: "Server Action memverifikasi autentikasi pengguna via getUser(), memvalidasi payload lewat Zod, memanggil RPC Supabase, dan menolak secara eksplisit jika updatedCount === 0 sehingga UI langsung menampilkan pesan kesalahan yang jelas.",
           actionType: "manual",
           targetPromptStep: 3
         },
@@ -6744,6 +7284,45 @@ import { useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import { GripVertical } from 'lucide-react';
 import { KanbanTask } from '@/types/kanban';
+
+export function KanbanCardPreview({
+  task,
+  isDragging = false,
+  isOverlay = false,
+  dragHandleProps,
+}: {
+  task: KanbanTask;
+  isDragging?: boolean;
+  isOverlay?: boolean;
+  dragHandleProps?: React.HTMLAttributes<HTMLButtonElement>;
+}) {
+  return (
+    <div
+      className={\`p-3.5 rounded-xl border bg-card text-card-foreground shadow-xs transition-shadow flex items-start gap-2.5 \${
+        isOverlay
+          ? 'shadow-2xl ring-2 ring-indigo-500/40'
+          : isDragging
+          ? 'opacity-30 border-dashed border-indigo-400'
+          : 'hover:shadow-md'
+      }\`}
+    >
+      <button
+        {...dragHandleProps}
+        type="button"
+        className="text-muted-foreground hover:text-foreground cursor-grab active:cursor-grabbing p-1 rounded-md touch-none"
+        aria-label="Pindahkan tugas"
+      >
+        <GripVertical className="w-4 h-4" />
+      </button>
+      <div className="flex-1 min-w-0">
+        <h4 className="text-sm font-semibold truncate">{task.title}</h4>
+        {task.description && (
+          <p className="text-xs text-muted-foreground line-clamp-2 mt-1">{task.description}</p>
+        )}
+      </div>
+    </div>
+  );
+}
 
 export function KanbanCard({ task }: { task: KanbanTask }) {
   const {
@@ -6761,28 +7340,12 @@ export function KanbanCard({ task }: { task: KanbanTask }) {
   };
 
   return (
-    <div
-      ref={setNodeRef}
-      style={style}
-      className={\`p-3.5 rounded-xl border bg-card text-card-foreground shadow-xs transition-shadow flex items-start gap-2.5 \${
-        isDragging ? 'opacity-30 border-dashed border-indigo-400' : 'hover:shadow-md'
-      }\`}
-    >
-      <button
-        {...attributes}
-        {...listeners}
-        type="button"
-        className="text-muted-foreground hover:text-foreground cursor-grab active:cursor-grabbing p-1 rounded-md touch-none"
-        aria-label="Pindahkan tugas"
-      >
-        <GripVertical className="w-4 h-4" />
-      </button>
-      <div className="flex-1 min-w-0">
-        <h4 className="text-sm font-semibold truncate">{task.title}</h4>
-        {task.description && (
-          <p className="text-xs text-muted-foreground line-clamp-2 mt-1">{task.description}</p>
-        )}
-      </div>
+    <div ref={setNodeRef} style={style}>
+      <KanbanCardPreview
+        task={task}
+        isDragging={isDragging}
+        dragHandleProps={{ ...attributes, ...listeners }}
+      />
     </div>
   );
 }`,
@@ -6853,16 +7416,17 @@ export function KanbanColumn({
         {
           stepNumber: 6,
           badge: "Orkestrator Board & Optimistic UI",
-          instruction: "Merakit Orkestrator Papan Kanban Utama dengan useOptimistic & DragOverlay (src/components/kanban/kanban-board.tsx)",
+          instruction: "Merakit Orkestrator Papan Kanban Utama dengan Rollback Snapshot & DragOverlay (src/components/kanban/kanban-board.tsx)",
           code: `'use client';
 
-import React, { useState, useOptimistic, useTransition } from 'react';
+import React, { useState, useEffect, useRef, useOptimistic, useTransition } from 'react';
 import {
   DndContext,
   DragOverlay,
   PointerSensor,
   TouchSensor,
   KeyboardSensor,
+  MeasuringStrategy,
   useSensor,
   useSensors,
   closestCorners,
@@ -6874,8 +7438,21 @@ import { arrayMove, sortableKeyboardCoordinates } from '@dnd-kit/sortable';
 import { createPortal } from 'react-dom';
 import { KanbanTask, KanbanColumn as ColumnType, KanbanStatus } from '@/types/kanban';
 import { KanbanColumn } from './kanban-column';
-import { KanbanCard } from './kanban-card';
+import { KanbanCardPreview } from './kanban-card';
 import { reorderTasksAction } from '@/actions/kanban';
+
+function reindexTasksByColumn(list: KanbanTask[]): KanbanTask[] {
+  const counters: Record<KanbanStatus, number> = {
+    todo: 0,
+    in_progress: 0,
+    done: 0,
+  };
+  return list.map((task) => {
+    const pos = counters[task.status] ?? 0;
+    counters[task.status] = pos + 1;
+    return { ...task, position: pos };
+  });
+}
 
 export function KanbanBoard({
   initialTasks,
@@ -6884,14 +7461,35 @@ export function KanbanBoard({
   initialTasks: KanbanTask[];
   columns: ColumnType[];
 }) {
-  const [, startTransition] = useTransition();
-  const [activeTask, setActiveTask] = useState<KanbanTask | null>(null);
-
-  // Optimistic UI React 19: 0ms feedback saat drag-and-drop
+  const [tasks, setTasks] = useState<KanbanTask[]>(initialTasks);
   const [optimisticTasks, setOptimisticTasks] = useOptimistic(
-    initialTasks,
+    tasks,
     (_state, update: KanbanTask[]) => update
   );
+  const [, startTransition] = useTransition();
+  const [activeTask, setActiveTask] = useState<KanbanTask | null>(null);
+  const [syncError, setSyncError] = useState<string | null>(null);
+  const [mounted, setMounted] = useState(false);
+
+  const tasksRef = useRef<KanbanTask[]>(initialTasks);
+  const snapshotRef = useRef<KanbanTask[]>(initialTasks);
+  const isDraggingRef = useRef<boolean>(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  useEffect(() => {
+    if (!isDraggingRef.current) {
+      tasksRef.current = initialTasks;
+      setTasks(initialTasks);
+    }
+  }, [initialTasks]);
+
+  const commitLocalTasks = (next: KanbanTask[]) => {
+    tasksRef.current = next;
+    setTasks(next);
+  };
 
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 8 } }),
@@ -6900,7 +7498,11 @@ export function KanbanBoard({
   );
 
   const handleDragStart = (event: DragStartEvent) => {
-    const task = optimisticTasks.find((t) => t.id === event.active.id);
+    isDraggingRef.current = true;
+    const currentList = tasksRef.current;
+    snapshotRef.current = currentList;
+    setSyncError(null);
+    const task = currentList.find((t) => t.id === String(event.active.id));
     if (task) setActiveTask(task);
   };
 
@@ -6908,90 +7510,201 @@ export function KanbanBoard({
     const { active, over } = event;
     if (!over) return;
 
-    const activeId = active.id as string;
-    const overId = over.id as string;
+    const activeId = String(active.id);
+    const overId = String(over.id);
     if (activeId === overId) return;
 
-    const activeTask = optimisticTasks.find((t) => t.id === activeId);
-    if (!activeTask) return;
+    const currentList = tasksRef.current;
+    const currentActive = currentList.find((t) => t.id === activeId);
+    if (!currentActive) return;
 
-    // Cek apakah target over adalah kolom atau kartu lain
     const targetColumn = columns.find((c) => c.id === overId);
-    const overTask = optimisticTasks.find((t) => t.id === overId);
-    const newStatus = targetColumn ? (targetColumn.id as KanbanStatus) : overTask?.status;
+    const overTask = currentList.find((t) => t.id === overId);
+    const newStatus = targetColumn ? targetColumn.id : overTask?.status;
 
-    if (newStatus && activeTask.status !== newStatus) {
-      const updated = optimisticTasks.map((t) =>
+    if (!newStatus) return;
+
+    if (currentActive.status !== newStatus) {
+      let updated = currentList.map((t) =>
         t.id === activeId ? { ...t, status: newStatus } : t
       );
-      setOptimisticTasks(updated);
+      if (overTask) {
+        const oldIdx = updated.findIndex((t) => t.id === activeId);
+        const newIdx = updated.findIndex((t) => t.id === overId);
+        if (oldIdx !== -1 && newIdx !== -1 && oldIdx !== newIdx) {
+          updated = arrayMove(updated, oldIdx, newIdx);
+        }
+      }
+      commitLocalTasks(reindexTasksByColumn(updated));
     }
   };
 
+  const handleDragCancel = () => {
+    isDraggingRef.current = false;
+    setActiveTask(null);
+    commitLocalTasks(snapshotRef.current);
+  };
+
   const handleDragEnd = (event: DragEndEvent) => {
+    isDraggingRef.current = false;
     setActiveTask(null);
     const { active, over } = event;
-    if (!over) return;
-
-    const activeId = active.id as string;
-    const overId = over.id as string;
-
-    const oldIndex = optimisticTasks.findIndex((t) => t.id === activeId);
-    const newIndex = optimisticTasks.findIndex((t) => t.id === overId);
-
-    let reordered = [...optimisticTasks];
-    if (oldIndex !== -1 && newIndex !== -1 && oldIndex !== newIndex) {
-      reordered = arrayMove(optimisticTasks, oldIndex, newIndex);
+    if (!over) {
+      commitLocalTasks(snapshotRef.current);
+      return;
     }
 
-    const finalized = reordered.map((task, idx) => ({ ...task, position: idx }));
+    const activeId = String(active.id);
+    const overId = String(over.id);
+    const currentList = tasksRef.current;
+    const activeItem = currentList.find((t) => t.id === activeId);
+    if (!activeItem) return;
 
+    // Pastikan status kolom tujuan selalu terdeteksi pada onDragEnd (baik di atas kolom kosong maupun kartu)
+    const overColumn = columns.find((c) => c.id === overId);
+    const overTask = currentList.find((t) => t.id === overId);
+    const targetStatus: KanbanStatus = overColumn
+      ? overColumn.id
+      : overTask
+      ? overTask.status
+      : activeItem.status;
+
+    let nextTasks = currentList.map((t) =>
+      t.id === activeId ? { ...t, status: targetStatus } : t
+    );
+
+    if (activeId !== overId && overTask) {
+      const oldIndex = nextTasks.findIndex((t) => t.id === activeId);
+      const newIndex = nextTasks.findIndex((t) => t.id === overId);
+      if (oldIndex !== -1 && newIndex !== -1 && oldIndex !== newIndex) {
+        nextTasks = arrayMove(nextTasks, oldIndex, newIndex);
+      }
+    }
+
+    const finalized = reindexTasksByColumn(nextTasks);
+
+    const hasChanged = finalized.some((t) => {
+      const orig = snapshotRef.current.find((s) => s.id === t.id);
+      return !orig || orig.status !== t.status || orig.position !== t.position;
+    });
+    if (!hasChanged) return;
+
+    commitLocalTasks(finalized);
     startTransition(async () => {
       setOptimisticTasks(finalized);
-      await reorderTasksAction(
+      const result = await reorderTasksAction(
         finalized.map((t) => ({ id: t.id, status: t.status, position: t.position }))
       );
+      if (!result.success) {
+        commitLocalTasks(snapshotRef.current);
+        setSyncError(result.error || 'Gagal memperbarui urutan kartu di database.');
+      }
     });
   };
 
   return (
-    <DndContext
-      sensors={sensors}
-      collisionDetection={closestCorners}
-      onDragStart={handleDragStart}
-      onDragOver={handleDragOver}
-      onDragEnd={handleDragEnd}
-    >
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        {columns.map((col) => (
-          <KanbanColumn
-            key={col.id}
-            column={col}
-            tasks={optimisticTasks
-              .filter((t) => t.status === col.id)
-              .sort((a, b) => a.position - b.position)}
-          />
-        ))}
-      </div>
+    <div className="space-y-4">
+      {syncError && (
+        <div className="rounded-xl border border-destructive/40 bg-destructive/10 px-4 py-3 text-sm text-destructive">
+          <strong>Sinkronisasi Gagal (Rollback):</strong> {syncError}
+        </div>
+      )}
 
-      {typeof window !== 'undefined' &&
-        createPortal(
-          <DragOverlay>
-            {activeTask ? (
-              <div className="rotate-2 scale-105 shadow-2xl">
-                <KanbanCard task={activeTask} />
-              </div>
-            ) : null}
-          </DragOverlay>,
-          document.body
-        )}
-    </DndContext>
+      <DndContext
+        id="kanban-dnd-context"
+        sensors={sensors}
+        collisionDetection={closestCorners}
+        measuring={{ droppable: { strategy: MeasuringStrategy.Always } }}
+        onDragStart={handleDragStart}
+        onDragOver={handleDragOver}
+        onDragCancel={handleDragCancel}
+        onDragEnd={handleDragEnd}
+      >
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          {columns.map((col) => (
+            <KanbanColumn
+              key={col.id}
+              column={col}
+              tasks={optimisticTasks
+                .filter((t) => t.status === col.id)
+                .sort((a, b) => a.position - b.position)}
+            />
+          ))}
+        </div>
+
+        {mounted &&
+          createPortal(
+            <DragOverlay>
+              {activeTask ? (
+                <div className="rotate-2 scale-105">
+                  <KanbanCardPreview task={activeTask} isOverlay />
+                </div>
+              ) : null}
+            </DragOverlay>,
+            document.body
+          )}
+      </DndContext>
+    </div>
   );
 }`,
           language: "tsx",
-          explanation: "Mengorkestrasi seluruh siklus drag-and-drop: sensor ramah pointer/touch/keyboard, algoritma closestCorners, optimistic UI 0ms via startTransition, dan DragOverlay di portal body untuk mencegah pemotongan kontainer.",
+          explanation: "Mengorkestrasi siklus penuh React 19 + @dnd-kit: useState menyimpan preview live onDragOver agar tidak dibatalkan React 19 sebelum drop, onDragEnd selalu memetakan targetStatus baik di atas kolom kosong maupun kartu, dan startTransition + useOptimistic melakukan rollback otomatis dengan pesan error jika database gagal.",
           actionType: "manual",
           targetPromptStep: 5
+        },
+        {
+          stepNumber: 7,
+          badge: "Integrasi Halaman & Tautan Navigasi",
+          instruction: "Memasang <KanbanBoard /> di Halaman /tasks/kanban & Menambah Link Navigasi di /tasks serta /",
+          code: `// 1. Halaman Server RSC: src/app/(dashboard)/tasks/kanban/page.tsx (atau src/app/tasks/kanban/page.tsx)
+import Link from 'next/link';
+import { redirect } from 'next/navigation';
+import { createClient } from '@/utils/supabase/server';
+import { KanbanBoard } from '@/components/kanban/kanban-board';
+import { KANBAN_COLUMNS, KanbanStatus, KanbanTask } from '@/types/kanban';
+
+export const dynamic = 'force-dynamic';
+
+export default async function TasksKanbanPage() {
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) redirect('/login?next=/tasks/kanban');
+
+  const { data: rawTasks } = await supabase
+    .from('tasks')
+    .select('*')
+    .order('position', { ascending: true })
+    .order('created_at', { ascending: true });
+
+  const tasks: KanbanTask[] = (rawTasks ?? []).map((t) => ({
+    ...t,
+    status: (t.status === 'pending' ? 'todo' : t.status === 'completed' ? 'done' : t.status) as KanbanStatus,
+    position: t.position ?? 0,
+  }));
+
+  return (
+    <div className="container mx-auto py-8 px-4 space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-bold">Papan Kanban Tugas</h1>
+          <p className="text-sm text-muted-foreground">Seret dan lepas kartu antar kolom status secara real-time.</p>
+        </div>
+        <Link href="/tasks" className="px-4 py-2 rounded-lg border text-sm font-medium hover:bg-muted">
+          ← Kembali ke List View
+        </Link>
+      </div>
+      <KanbanBoard initialTasks={tasks} columns={KANBAN_COLUMNS} />
+    </div>
+  );
+}
+
+// 2. Di halaman dashboard daftar tugas eksisting (src/app/(dashboard)/tasks/page.tsx atau src/app/tasks/page.tsx):
+// Tambahkan tombol navigasi langsung ke papan Kanban:
+// <Link href="/tasks/kanban" className="...">🗂️ Buka Papan Kanban ➔</Link>`,
+          language: "tsx",
+          explanation: "Menghubungkan <KanbanBoard /> ke rute Server Component /tasks/kanban yang sejajar dengan folder tasks eksisting, menormalisasi status warisan, dan menyematkan tautan navigasi dua arah antara /tasks dan /tasks/kanban.",
+          actionType: "manual",
+          targetPromptStep: 6
         }
       ],
       aiPromptTemplate: {
@@ -7002,79 +7715,181 @@ PERIKSA & INSTALL DEPENDENCY TERLEBIH DAHULU:
 Periksa apakah paket '@dnd-kit/core', '@dnd-kit/sortable', dan '@dnd-kit/utilities' sudah terinstal di package.json. Jika belum, jalankan perintah terminal:
 'npm install @dnd-kit/core @dnd-kit/sortable @dnd-kit/utilities'
 
-PERINGATAN KRUSIAL: INTEGRASI END-TO-END LANGSUNG (DILARANG MEMINTA KONFIRMASI):
-Dilarang keras hanya membuat berkas komponen di folder 'src/components/kanban/' lalu berhenti atau bertanya kepada pengguna apakah komponen tersebut ingin dipanggil di halaman!
-Anda WAJIB LANGSUNG membuat berkas skema migrasi database SQL, kontrak Zod, Server Action, komponen klien (@dnd-kit), DAN SEKALIGUS MENGHUBUNGKANNYA ke rute server 'src/app/(dashboard)/tasks/kanban/page.tsx', serta memperbarui Landing Page 'src/app/page.tsx' sesuai Root Navigation Rule.
-Eksekusi seluruh pembuatan dan perakitan berkas secara mandiri (autonomous) TANPA MEMINTA KONFIRMASI. Mahasiswa harus dapat langsung membuka browser di http://localhost:3000/tasks/kanban dan menguji drag-and-drop seketika!
+PERINGATAN KRUSIAL: DETEKSI STRUKTUR PROYEK & INTEGRASI END-TO-END LANGSUNG (DILARANG MEMINTA KONFIRMASI):
+1. DETEKSI RUTE EKSISTING TERLEBIH DAHULU: Periksa struktur folder proyek Anda apakah halaman tugas utama berada di 'src/app/(dashboard)/tasks/page.tsx' atau 'src/app/tasks/page.tsx', serta cek berkas layout/navbar yang ada (misal 'src/app/(dashboard)/layout.tsx' atau komponen Navbar).
+2. DILARANG keras hanya membuat berkas komponen di folder 'src/components/kanban/' lalu berhenti! Anda WAJIB LANGSUNG:
+   - Memasang komponen <KanbanBoard /> ke rute server 'kanban/page.tsx' di dalam folder 'tasks' yang sejajar dengan 'tasks/page.tsx' eksisting (sehingga URL publiknya adalah '/tasks/kanban' dan mewarisi layout/navbar yang sama).
+   - MENGEDIT halaman daftar tugas eksisting ('tasks/page.tsx') untuk menambahkan tombol/link navigasi yang mencolok menuju '/tasks/kanban' (misal: <Link href="/tasks/kanban">🗂️ Buka Papan Kanban ➔</Link>).
+   - MENGEDIT Navbar / Dashboard Layout (jika ada) untuk menambahkan menu link 'Kanban Board' (/tasks/kanban).
+   - MEMPERBARUI Landing Page root 'src/app/page.tsx' dengan tombol Hero CTA langsung menuju '/tasks/kanban' dan '/tasks'.
+Eksekusi seluruh pembuatan dan penyambungan berkas secara mandiri (autonomous) TANPA MEMINTA KONFIRMASI agar mahasiswa dapat langsung membuka '/tasks' maupun '/tasks/kanban' dan menguji drag-and-drop seketika!
 
 BATASAN ARSITEKTURAL & TEKNIS (NEXT.JS 16 & REACT 19):
-1. Next.js 16 App Router: Dilarang keras menambahkan 'use client' di file src/app/page.tsx atau src/app/(dashboard)/tasks/kanban/page.tsx. Pertahankan Server Components untuk fetching data langsung ke Supabase!
+1. Next.js 16 App Router: Dilarang keras menambahkan 'use client' di file src/app/page.tsx atau kanban/page.tsx. Pertahankan Server Components untuk fetching data langsung ke Supabase dan verifikasi sesi user via 'await supabase.auth.getUser()'.
 2. Pushing 'use client' to the Leaves: Seluruh komponen interaktif @dnd-kit (DndContext, useSortable, useDroppable, DragOverlay) wajib berada di Client Component daun (src/components/kanban/*).
 3. Transformasi CSS Anti-Distorsi: WAJIB menggunakan 'CSS.Translate.toString(transform)' BUKAN 'CSS.Transform.toString(transform)' untuk mencegah distorsi ukuran/font kartu saat di-drag.
-4. Sensor Interaksi Aman: Konfigurasikan PointerSensor dengan 'activationConstraint: { distance: 8 }' agar klik tombol biasa tidak terpicu sebagai drag, dan TouchSensor dengan 'activationConstraint: { delay: 250, tolerance: 5 }' serta styling 'touch-action: none' pada drag handle.
-5. Optimistic UI 0ms: Gunakan hook React 19 'useOptimistic' di dalam 'startTransition' untuk memberikan umpan balik visual 0 milidetik saat kartu digeser, disertai rollback otomatis jika Server Action gagal.
-6. DragOverlay Portal: Bungkus DragOverlay ke dalam React Portal ('createPortal(..., document.body)') agar kartu yang melayang bebas dari pemotongan overflow kontainer kolom (overflow clipping).
-7. Persistensi Atomik Database: Sinkronisasi urutan wajib memanggil Stored Procedure Supabase 'reorder_kanban_tasks(payload JSONB)' melalui Server Action Next.js 16 (await cookies()), DILARANG menjalankan loop update N+1 individual dari klien.
-8. Gunakan token semantik Tailwind CSS (bg-card, border-border, text-card-foreground) yang konsisten mendukung Dark Mode dan Light Mode tanpa hardcoded hex colors.
+4. Sensor Interaksi Aman & Hydration Safe: Konfigurasikan PointerSensor dengan 'activationConstraint: { distance: 8 }', TouchSensor dengan '{ delay: 250, tolerance: 5 }', serta beri prop 'id="kanban-dnd-context"' pada <DndContext> untuk mencegah hydration mismatch Next.js 16.
+5. State Multi-Kolom React 19 Tanpa Silent Rollback & Anti-Bug Drag ke-2:
+   - JANGAN memanggil setter useOptimistic secara langsung di onDragOver di luar startTransition (React 19 akan langsung membatalkannya sebelum drop!).
+   - Gunakan 'useState<KanbanTask[]>(initialTasks)' + 'tasksRef = useRef(initialTasks)' + 'isDraggingRef = useRef(false)'. Pada 'useEffect(() => { if (!isDraggingRef.current) { tasksRef.current = initialTasks; setTasks(initialTasks); } }, [initialTasks])' agar pembaruan RSC tidak menimpa state saat sedang drag.
+   - Simpan snapshot state sebelum drag di 'useRef' pada onDragStart ('snapshotRef.current = tasksRef.current').
+   - Pasang 'measuring={{ droppable: { strategy: MeasuringStrategy.Always } }}' (import MeasuringStrategy dari '@dnd-kit/core') dan 'onDragCancel' pada <DndContext> agar koordinat kolom selalu terukur ulang pada drag ke-2, ke-3, dst.
+   - onDragOver: Baca 'tasksRef.current', pindah kartu hanya saat 'currentActive.status !== newStatus', hitung ulang 'position' per kolom (0, 1, 2...) memakai helper 'reindexTasksByColumn', lalu perbarui lewat 'commitLocalTasks' ('tasksRef.current = next; setTasks(next);') agar render '.sort(a.position - b.position)' tidak bentrok!
+   - onDragEnd: Set 'isDraggingRef.current = false', bersihkan activeTask. Baca 'tasksRef.current', tentukan 'targetStatus' secara eksplisit dari 'over.id' (baik di atas kolom kosong maupun kartu lain), jalankan arrayMove jika jatuh di atas kartu, panggil 'reindexTasksByColumn', cek perubahan terhadap snapshotRef.current, panggil 'commitLocalTasks(finalized)', lalu jalankan 'startTransition(async () => { setOptimisticTasks(finalized); const res = await reorderTasksAction(...); if (!res.success) { commitLocalTasks(snapshotRef.current); setSyncError(res.error); } })'.
+   - Tampilkan banner alert error yang jelas jika 'syncError' muncul.
+6. DragOverlay Portal Aman (Bebas Duplikasi useSortable): Ekspor komponen presentasional murni 'KanbanCardPreview' (TANPA memanggil useSortable) di kanban-card.tsx dan render '<KanbanCardPreview task={activeTask} isOverlay />' di dalam React Portal ('createPortal(..., document.body)') dengan guard state 'mounted'. DILARANG merender '<KanbanCard />' (yang memanggil useSortable) di dalam <DragOverlay> karena registrasi ID ganda membuat node droppable kartu ter-unregister setelah drag ke-1!
+7. Persistensi Atomik Database & Skema Konsisten: Skrip SQL '04_kanban_reorder_rpc.sql' wajib menjamin kolom 'position', 'description', 'user_id', dan 'updated_at' ada di tabel 'tasks', melepas CHECK constraint status lama LEBIH DULU sebelum menormalisasi status ('pending'->'todo', 'completed'->'done') beserta CHECK constraint ('todo', 'in_progress', 'done') & DEFAULT 'todo', WAJIB menyertakan 'DROP FUNCTION IF EXISTS public.reorder_kanban_tasks(JSONB);' sebelum CREATE OR REPLACE FUNCTION (mencegah ERROR 42P13 saat ganti return type), dan mengembalikan INTEGER (ROW_COUNT) agar kegagalan 0-row langsung terdeteksi!
+8. Gunakan token semantik Tailwind CSS (bg-card, border-border, text-card-foreground) yang mendukung Dark Mode dan Light Mode.
 
 TARGET STRUKTUR BERKAS YANG DIBANGUN & DIINTEGRASIKAN:
 1. BERKAS 1: supabase/migrations/04_kanban_reorder_rpc.sql
-   - Skrip SQL DDL: Tambahkan kolom 'position INTEGER NOT NULL DEFAULT 0' pada tabel 'tasks', buat indeks komposit 'idx_tasks_user_status_pos (user_id, status, position ASC)', dan buat Stored Procedure 'reorder_kanban_tasks(payload JSONB)' dengan klausa SECURITY DEFINER dan filter kepemilikan 'auth.uid() = user_id' berbasis 'jsonb_array_elements'.
+   - Tambahkan kolom 'position INTEGER NOT NULL DEFAULT 0', 'description TEXT', 'user_id UUID REFERENCES auth.users(id) ON DELETE CASCADE', dan 'updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()' ke 'public.tasks', serta 'role TEXT NOT NULL DEFAULT '\''member'\''' ke 'public.profiles'.
+   - Lepas semua CHECK constraint kolom status yang sudah ada LEBIH DULU (blok DO ... pg_constraint LOOP DROP CONSTRAINT), baru jalankan UPDATE normalisasi ('pending' -> 'todo', 'completed' -> 'done'), set DEFAULT 'todo', dan pasang CHECK constraint status ('todo', 'in_progress', 'done').
+   - Buat indeks komposit 'idx_tasks_user_status_pos (user_id, status, position ASC)'.
+   - WAJIB tulis 'DROP FUNCTION IF EXISTS public.reorder_kanban_tasks(JSONB);' terlebih dahulu (mencegah error 42P13 jika fungsi lama bertipe void sudah ada), lalu buat 'CREATE OR REPLACE FUNCTION public.reorder_kanban_tasks(payload JSONB) RETURNS INTEGER' dengan 'SECURITY DEFINER SET search_path = public', verifikasi 'auth.uid() IS NOT NULL', update status/position/updated_at via 'jsonb_array_elements(payload)' untuk baris milik user ('t.user_id = auth.uid() OR t.user_id IS NULL OR pemilik project memakai COALESCE(to_jsonb(p)->>'\''user_id'\'', to_jsonb(p)->>'\''profile_id'\'') = auth.uid()::text OR admin'), kembalikan ROW_COUNT via GET DIAGNOSTICS, dan berikan GRANT EXECUTE TO authenticated.
 2. BERKAS 2: src/types/kanban.ts
-   - Ekspor tipe TypeScript: KanbanStatus ('todo' | 'in_progress' | 'done'), KanbanTask (id, title, description, status, position, user_id, created_at), dan KanbanColumn (id: KanbanStatus, title: string).
+   - Ekspor: KanbanStatus ('todo' | 'in_progress' | 'done'), KanbanTask, KanbanColumn, dan KANBAN_COLUMNS ([{ id: 'todo', title: 'Belum Dikerjakan' }, { id: 'in_progress', title: 'Sedang Dikerjakan' }, { id: 'done', title: 'Selesai' }]).
 3. BERKAS 3: src/lib/schemas/kanban.ts
-   - Skema validasi Zod: ReorderItemSchema (id uuid, status enum, position int non-negative) dan ReorderPayloadSchema (array of ReorderItemSchema).
+   - Skema Zod: ReorderItemSchema (id uuid, status enum ['todo', 'in_progress', 'done'], position int >= 0) dan ReorderPayloadSchema (array min 1).
 4. BERKAS 4: src/actions/kanban.ts
-   - Server Action ('use server'): 'reorderTasksAction(rawPayload)' yang memvalidasi input via Zod, memanggil supabase.rpc('reorder_kanban_tasks', { payload }), dan mengeksekusi revalidatePath('/tasks/kanban').
+   - Server Action ('use server'): 'reorderTasksAction(rawPayload)' memvalidasi Zod, memeriksa sesi 'await supabase.auth.getUser()', memanggil 'supabase.rpc("reorder_kanban_tasks", { payload })', menolak jika 'error' atau 'updatedCount === 0', dan memanggil 'revalidatePath("/tasks/kanban")' serta 'revalidatePath("/tasks")'.
 5. BERKAS 5: src/components/kanban/kanban-card.tsx
-   - Client Component ('use client'): Kartu tugas sortable menggunakan hook 'useSortable({ id: task.id })', transformasi 'CSS.Translate.toString', tombol drag handle dengan ikon GripVertical dan kelas 'touch-none', serta indikator visual saat sedang di-drag (opacity 30% dan border putus-putus).
+   - Client Component ('use client'): Ekspor 'KanbanCardPreview' (tampilan presentasional murni TANPA useSortable, menerima isDragging, isOverlay, dragHandleProps) dan 'KanbanCard' (memanggil 'useSortable', 'CSS.Translate.toString', lalu me-render '<KanbanCardPreview />' dengan tombol drag handle GripVertical berkelas 'touch-none').
 6. BERKAS 6: src/components/kanban/kanban-column.tsx
-   - Client Component ('use client'): Kolom droppable menggunakan hook 'useDroppable({ id: column.id })', SortableContext dengan strategi 'verticalListSortingStrategy', header kolom dengan badge penghitung jumlah kartu, dan area dropzone kosong.
+   - Client Component ('use client'): Kolom droppable dengan 'useDroppable({ id: column.id })', SortableContext 'verticalListSortingStrategy', badge jumlah kartu, dan dropzone kosong.
 7. BERKAS 7: src/components/kanban/kanban-board.tsx
-   - Client Component ('use client'): Orkestrator papan Kanban utama dengan DndContext, PointerSensor (constraint 8px), TouchSensor, collisionDetection={closestCorners}, React 19 useOptimistic, handler onDragOver untuk perpindahan antar-kolom, handler onDragEnd untuk finalisasi urutan dan pemanggilan Server Action, serta DragOverlay yang dirender via createPortal.
-8. BERKAS 8: src/app/(dashboard)/tasks/kanban/page.tsx (INTEGRASI WAJIB!)
-   - Server Component (RSC): Mengambil data tugas dari Supabase server client (order by position ASC), merender tajuk halaman Kanban dengan metrik tugas, tombol navigasi kembali ke list view, dan komponen terpadu <KanbanBoard initialTasks={tasks ?? []} columns={COLUMNS} />.
-9. BERKAS 9: src/app/page.tsx (ROOT NAVIGATION RULE)
-   - Perbarui Landing Page root '/' dengan Hero CTA visual yang memuat tombol interaktif 'Buka Kanban Board Tugas ➔' yang mengarahkan pengguna langsung ke rute '/tasks/kanban'.`,
-        tip: "Gunakan selalu activationConstraint: { distance: 8 } pada PointerSensor agar klik biasa pada tombol kartu tugas tidak disalahartikan sebagai gestur drag, dan gunakan CSS.Translate.toString(transform) untuk mencegah distorsi ukuran kartu saat di-drag.",
+   - Client Component ('use client'): Orkestrator papan Kanban lengkap dengan 'id="kanban-dnd-context"', 'measuring={{ droppable: { strategy: MeasuringStrategy.Always } }}', sensor Pointer/Touch/Keyboard, collisionDetection={closestCorners}, 'tasksRef' + 'isDraggingRef' + 'reindexTasksByColumn', React 19 useState + useOptimistic + startTransition + snapshot rollback + alert error, onDragCancel, dan DragOverlay merender '<KanbanCardPreview task={activeTask} isOverlay />' di dalam mounted portal.
+8. BERKAS 8: .../tasks/kanban/page.tsx (SESUAI STRUKTUR FOLDER TASKS EKSISTING - INTEGRASI WAJIB!)
+   - Server Component (RSC, export const dynamic = 'force-dynamic'): Cek sesi user (redirect ke '/login?next=/tasks/kanban' jika belum login), fetch tabel 'tasks' (order by 'position ASC' lalu 'created_at ASC'), normalisasi status fallback ('pending'->'todo', 'completed'->'done'), tampilkan header dengan tombol kembali ke '/tasks', dan render '<KanbanBoard initialTasks={tasks} columns={KANBAN_COLUMNS} />'.
+9. BERKAS 9: .../tasks/page.tsx & Layout/Navbar Eksisting (TAUTAN NAVIGASI WAJIB!)
+   - Buka 'tasks/page.tsx' yang sudah ada dan tambahkan tombol navigasi mencolok '<Link href="/tasks/kanban">🗂️ Papan Kanban ➔</Link>' di header dashboard agar user bisa berpindah dari List View ke Kanban View dalam 1 klik! Tambahkan juga link '/tasks/kanban' di Navbar/Layout dashboard jika tersedia.
+10. BERKAS 10: src/app/page.tsx (ROOT NAVIGATION RULE)
+   - Perbarui Landing Page root '/' dengan Hero CTA yang menautkan pengunjung langsung ke '/tasks/kanban' ('Buka Kanban Board Tugas ➔') dan '/tasks'.`,
+        tip: "Selalu jalankan migrasi SQL 04_kanban_reorder_rpc.sql di Supabase SQL Editor setelah dibuat, pastikan pengguna sudah login saat menguji /tasks/kanban, dan gunakan state lokal + snapshotRef untuk mendampingi useOptimistic agar pemindahan antar kolom tidak mengalami silent rollback di React 19.",
+        outcome: {
+          hasUiImpact: true,
+          summary: "Merakit sekaligus keseluruhan sistem Papan Kanban Drag & Drop dari migrasi SQL RPC, tipe & skema Zod, Server Action, komponen @dnd-kit, hingga halaman /tasks/kanban serta tautan navigasi dari /tasks, Navbar, dan Landing Page /.",
+          deliverables: [
+            {
+              item: "supabase/migrations/04_kanban_reorder_rpc.sql",
+              description: "Migrasi kolom position, updated_at, user_id, normalisasi status, serta Stored Procedure reorder_kanban_tasks (RETURNS INTEGER)."
+            },
+            {
+              item: "src/types/kanban.ts & src/lib/schemas/kanban.ts",
+              description: "Tipe KanbanTask, KANBAN_COLUMNS (todo, in_progress, done), dan skema validasi Zod ReorderPayloadSchema."
+            },
+            {
+              item: "src/actions/kanban.ts",
+              description: "Server Action reorderTasksAction dengan pengecekan sesi user, eksekusi RPC, deteksi 0-row update, dan revalidatePath."
+            },
+            {
+              item: "src/components/kanban/* (card, column, board)",
+              description: "Komponen client @dnd-kit dengan sensor Pointer/Touch/Keyboard, useOptimistic + snapshot rollback, dan DragOverlay portal."
+            },
+            {
+              item: ".../tasks/kanban/page.tsx, .../tasks/page.tsx & src/app/page.tsx",
+              description: "Halaman Server Component /tasks/kanban beserta tautan navigasi dari /tasks, Navbar/Layout, dan Hero CTA Landing Page '/'."
+            }
+          ],
+          whereToSee: "Buka http://localhost:3000/ (Hero CTA), http://localhost:3000/tasks (tombol '🗂️ Papan Kanban ➔'), dan halaman utama papan di http://localhost:3000/tasks/kanban (setelah login dan menjalankan migrasi SQL di Supabase SQL Editor).",
+          uiDescription: "Menampilkan papan Kanban 3 kolom ('Belum Dikerjakan', 'Sedang Dikerjakan', 'Selesai') beserta badge metrik per kolom. Seret kartu lewat pegangan GripVertical: kartu melayang mulus di DragOverlay, langsung berpindah kolom (0ms), dan tetap bertahan saat halaman di-refresh."
+        },
         steppedPrompts: [
           {
             stepNumber: 1,
             title: "Tahap 1: Instalasi Pustaka @dnd-kit & Migrasi SQL Stored Procedure Supabase",
             badge: "Tahap 1: CLI & Database RPC",
-            description: "Memasang paket @dnd-kit/core, @dnd-kit/sortable, @dnd-kit/utilities dan menyusun berkas migrasi SQL untuk kolom position serta stored procedure reorder_kanban_tasks.",
+            description: "Memasang paket @dnd-kit/core, @dnd-kit/sortable, @dnd-kit/utilities serta mengeksekusi migrasi SQL untuk kolom position, updated_at, user_id, normalisasi status, dan stored procedure reorder_kanban_tasks.",
             targetFiles: ["supabase/migrations/04_kanban_reorder_rpc.sql"],
             manualAction: {
               required: true,
               title: "Eksekusi DDL di Supabase SQL Editor",
-              description: "Buka dashboard Supabase ➔ SQL Editor ➔ Jalankan skrip DDL migrasi dari supabase/migrations/04_kanban_reorder_rpc.sql untuk membuat kolom position, index, dan stored procedure reorder_kanban_tasks.",
+              location: "Supabase Dashboard ➔ SQL Editor",
+              description: "Buka dashboard Supabase ➔ SQL Editor ➔ Jalankan skrip DDL migrasi dari supabase/migrations/04_kanban_reorder_rpc.sql. Skrip ini memastikan kolom position, updated_at, user_id tersedia, menyelaraskan CHECK constraint status ('todo', 'in_progress', 'done'), dan membuat fungsi RPC atomik yang mengembalikan jumlah baris ter-update.",
+              simulatorKey: "supabase-sql-editor",
+              note: "⚠️ Wajib dijalankan di Supabase SQL Editor meskipun Anda sudah pernah membuat tabel tasks di Modul 4/6, agar kolom updated_at, user_id, constraint status Kanban, dan fungsi RPC 100% sinkron dan tidak memicu rollback saat drag-and-drop.",
               codeSnippet: {
-                code: `-- 1. Tambah kolom position & pastikan status kanban valid
-ALTER TABLE public.tasks 
-ADD COLUMN IF NOT EXISTS position INTEGER NOT NULL DEFAULT 0;
+                code: `-- 1. Pastikan seluruh kolom wajib Kanban tersedia di tabel tasks & profiles
+ALTER TABLE public.tasks
+ADD COLUMN IF NOT EXISTS position INTEGER NOT NULL DEFAULT 0,
+ADD COLUMN IF NOT EXISTS description TEXT,
+ADD COLUMN IF NOT EXISTS user_id UUID REFERENCES auth.users(id) ON DELETE CASCADE,
+ADD COLUMN IF NOT EXISTS updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW();
 
--- 2. Buat composite index untuk akselerasi query pemilahan kolom
-CREATE INDEX IF NOT EXISTS idx_tasks_user_status_pos 
+ALTER TABLE public.profiles
+ADD COLUMN IF NOT EXISTS role TEXT NOT NULL DEFAULT 'member';
+
+-- 2. Lepas CHECK constraint status lama lebih dulu agar normalisasi UPDATE tidak ditolak
+DO $$
+DECLARE r RECORD;
+BEGIN
+  FOR r IN (
+    SELECT conname FROM pg_constraint
+    WHERE conrelid = 'public.tasks'::regclass
+      AND contype = 'c'
+      AND pg_get_constraintdef(oid) LIKE '%status%'
+  ) LOOP
+    EXECUTE 'ALTER TABLE public.tasks DROP CONSTRAINT IF EXISTS ' || quote_ident(r.conname);
+  END LOOP;
+END $$;
+
+-- 3. Normalisasi status warisan Modul 6 ('pending'/'completed') ke status Kanban ('todo'/'done')
+UPDATE public.tasks SET status = 'todo' WHERE status = 'pending';
+UPDATE public.tasks SET status = 'done' WHERE status = 'completed';
+
+ALTER TABLE public.tasks ALTER COLUMN status SET DEFAULT 'todo';
+ALTER TABLE public.tasks
+ADD CONSTRAINT tasks_status_check CHECK (status IN ('todo', 'in_progress', 'done'));
+
+-- 4. Buat composite index untuk akselerasi query pemilahan kolom
+CREATE INDEX IF NOT EXISTS idx_tasks_user_status_pos
 ON public.tasks(user_id, status, position ASC);
 
--- 3. Stored Procedure RPC untuk Batch Reorder Atomik
+-- 5. Stored Procedure RPC untuk Batch Reorder Atomik
+-- Wajib DROP FUNCTION lebih dahulu agar pergantian return type (misal VOID -> INTEGER) tidak memicu ERROR 42P13
+DROP FUNCTION IF EXISTS public.reorder_kanban_tasks(JSONB);
+
 CREATE OR REPLACE FUNCTION public.reorder_kanban_tasks(payload JSONB)
-RETURNS VOID
+RETURNS INTEGER
 LANGUAGE plpgsql
 SECURITY DEFINER
+SET search_path = public
 AS $$
+DECLARE
+  updated_count INTEGER := 0;
 BEGIN
-  -- Update status dan posisi seluruh kartu dalam 1 transaksi atomik
+  IF auth.uid() IS NULL THEN
+    RAISE EXCEPTION 'Unauthorized: silakan login terlebih dahulu sebelum memindahkan kartu';
+  END IF;
+
   UPDATE public.tasks AS t
-  SET 
+  SET
     status = (item->>'status')::TEXT,
     position = (item->>'position')::INTEGER,
     updated_at = NOW()
   FROM jsonb_array_elements(payload) AS item
   WHERE t.id = (item->>'id')::UUID
-    AND t.user_id = auth.uid();
+    AND (
+      t.user_id = auth.uid()
+      OR t.user_id IS NULL
+      OR EXISTS (
+        SELECT 1 FROM public.projects p
+        WHERE p.id = t.project_id
+          AND COALESCE(to_jsonb(p)->>'user_id', to_jsonb(p)->>'profile_id') = auth.uid()::text
+      )
+      OR EXISTS (
+        SELECT 1 FROM public.profiles pr
+        WHERE pr.id = auth.uid() AND pr.role = 'admin'
+      )
+    );
+
+  GET DIAGNOSTICS updated_count = ROW_COUNT;
+  RETURN updated_count;
 END;
-$$;`,
+$$;
+
+REVOKE ALL ON FUNCTION public.reorder_kanban_tasks(JSONB) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION public.reorder_kanban_tasks(JSONB) TO authenticated;`,
                 language: "sql"
               }
             },
@@ -7087,14 +7902,32 @@ Tugas Anda adalah menyiapkan fondasi dependensi dan migrasi database PostgreSQL 
 
 2. BUAT BERKAS MIGRASI DATABASE: 'supabase/migrations/04_kanban_reorder_rpc.sql'
    Tulis skrip SQL lengkap yang memuat:
-   - ALTER TABLE public.tasks ADD COLUMN IF NOT EXISTS position INTEGER NOT NULL DEFAULT 0;
+   - ALTER TABLE public.tasks ADD COLUMN IF NOT EXISTS position INTEGER NOT NULL DEFAULT 0, ADD COLUMN IF NOT EXISTS description TEXT, ADD COLUMN IF NOT EXISTS user_id UUID REFERENCES auth.users(id) ON DELETE CASCADE, ADD COLUMN IF NOT EXISTS updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW();
+   - ALTER TABLE public.profiles ADD COLUMN IF NOT EXISTS role TEXT NOT NULL DEFAULT 'member';
+   - Lepas semua CHECK constraint kolom status yang sudah ada LEBIH DULU (blok DO ... pg_constraint LOOP DROP CONSTRAINT), lalu jalankan UPDATE normalisasi ('pending' -> 'todo', 'completed' -> 'done'), set DEFAULT 'todo', dan pasang CHECK constraint status ('todo', 'in_progress', 'done').
    - CREATE INDEX IF NOT EXISTS idx_tasks_user_status_pos ON public.tasks(user_id, status, position ASC);
-   - CREATE OR REPLACE FUNCTION public.reorder_kanban_tasks(payload JSONB) RETURNS VOID LANGUAGE plpgsql SECURITY DEFINER yang melakukan UPDATE massal kolom status dan position menggunakan 'jsonb_array_elements(payload)' dengan klausa 'WHERE t.id = (item->>'id')::UUID AND t.user_id = auth.uid()'.
+   - WAJIB sertakan 'DROP FUNCTION IF EXISTS public.reorder_kanban_tasks(JSONB);' SEBELUM 'CREATE OR REPLACE FUNCTION public.reorder_kanban_tasks(payload JSONB) RETURNS INTEGER' (mencegah ERROR 42P13: cannot change return type of existing function). Fungsi memakai 'SECURITY DEFINER SET search_path = public', cek auth.uid() IS NOT NULL, UPDATE massal status, position, updated_at = NOW() via 'jsonb_array_elements(payload)' untuk baris milik user (t.user_id = auth.uid() OR t.user_id IS NULL OR pemilik project memakai COALESCE(to_jsonb(p)->>'user_id', to_jsonb(p)->>'profile_id') = auth.uid()::text OR role admin di profiles), kembalikan ROW_COUNT via GET DIAGNOSTICS, dan berikan GRANT EXECUTE TO authenticated.
 
 ATURAN EKSEKUSI TANPA KONFIRMASI:
 Tulis berkas migrasi SQL ini sekarang secara mandiri tanpa meminta konfirmasi dari pengguna!`,
-            checkpoint: "Tabel tasks memiliki kolom position, index idx_tasks_user_status_pos tercipta, dan fungsi reorder_kanban_tasks aktif di Supabase Database.",
-            tip: "Fungsi SECURITY DEFINER menjamin mutasi batch update puluhan kartu berjalan dalam 1 transaksi atomik (all-or-nothing) di kernel PostgreSQL."
+            checkpoint: "Skrip 04_kanban_reorder_rpc.sql dieksekusi di Supabase SQL Editor: kolom position, updated_at, user_id tersedia, constraint status selaras ('todo', 'in_progress', 'done'), dan fungsi reorder_kanban_tasks mengembalikan INTEGER.",
+            tip: "Fungsi RPC yang mengembalikan ROW_COUNT mencegah bug diam-diam (silent 0-row update) jika baris tugas belum memiliki user_id atau sesi pengguna tidak cocok.",
+            outcome: {
+              hasUiImpact: false,
+              summary: "Menginstal dependensi @dnd-kit pada proyek Next.js dan menghasilkan skrip migrasi SQL PostgreSQL untuk struktur kolom Kanban dan fungsi RPC reorder atomik.",
+              deliverables: [
+                {
+                  item: "package.json",
+                  description: "Menambahkan paket @dnd-kit/core, @dnd-kit/sortable, dan @dnd-kit/utilities."
+                },
+                {
+                  item: "supabase/migrations/04_kanban_reorder_rpc.sql",
+                  description: "Skrip SQL penambahan kolom position, updated_at, user_id, normalisasi status ('todo', 'in_progress', 'done'), index, dan RPC reorder_kanban_tasks."
+                }
+              ],
+              whereToSee: "Belum mengubah tampilan browser. Hasilnya dapat dilihat di workspace IDE serta Supabase Dashboard ➔ SQL Editor & Table Editor (tabel tasks).",
+              uiDescription: "Fondasi paket dan database backend. Setelah menjalankan isi skrip di Supabase SQL Editor, pastikan kolom position & updated_at muncul di tabel tasks serta fungsi reorder_kanban_tasks terdaftar di Database Functions."
+            }
           },
           {
             stepNumber: 2,
@@ -7108,26 +7941,42 @@ Tugas Anda adalah membuat kontrak tipe data dan skema validasi Zod untuk papan K
 1. BUAT BERKAS TIPE DATA: 'src/types/kanban.ts'
    Definisikan dan ekspor tipe-tipe berikut:
    - export type KanbanStatus = 'todo' | 'in_progress' | 'done';
-   - export interface KanbanTask { id: string; title: string; description?: string | null; status: KanbanStatus; position: number; user_id?: string; created_at?: string; }
+   - export interface KanbanTask { id: string; title: string; description?: string | null; status: KanbanStatus; position: number; user_id?: string | null; created_at?: string; }
    - export interface KanbanColumn { id: KanbanStatus; title: string; }
    - export const KANBAN_COLUMNS: KanbanColumn[] = [ { id: 'todo', title: 'Belum Dikerjakan' }, { id: 'in_progress', title: 'Sedang Dikerjakan' }, { id: 'done', title: 'Selesai' } ];
 
 2. BUAT SKEMA VALIDASI ZOD: 'src/lib/schemas/kanban.ts'
    - Impor z dari 'zod'.
    - Ekspor ReorderItemSchema: z.object({ id: z.string().uuid(), status: z.enum(['todo', 'in_progress', 'done']), position: z.number().int().min(0) }).
-   - Ekspor ReorderPayloadSchema: z.array(ReorderItemSchema).
+   - Ekspor ReorderPayloadSchema: z.array(ReorderItemSchema).min(1).
    - Ekspor type ReorderPayload = z.infer<typeof ReorderPayloadSchema>.
 
 ATURAN EKSEKUSI TANPA KONFIRMASI:
 Buat kedua berkas di atas secara lengkap dengan 0 tipe any dan ekspor modular!`,
-            checkpoint: "Tipe KanbanTask, KanbanColumn, dan ReorderPayloadSchema dapat diimpor tanpa kesalahan tipe TypeScript (0 errors).",
-            tip: "Gunakan union literal type untuk status ('todo' | 'in_progress' | 'done') agar autocomplete dan type narrowing berjalan sempurna di seluruh komponen."
+            checkpoint: "Tipe KanbanTask, KanbanColumn, KANBAN_COLUMNS, dan ReorderPayloadSchema dapat diimpor tanpa kesalahan tipe TypeScript (0 errors).",
+            tip: "Gunakan union literal type untuk status ('todo' | 'in_progress' | 'done') agar autocomplete dan type narrowing berjalan sempurna di seluruh komponen.",
+            outcome: {
+              hasUiImpact: false,
+              summary: "Menghasilkan kontrak tipe data TypeScript dan skema validasi Zod untuk menstandardisasi payload perpindahan kartu Kanban.",
+              deliverables: [
+                {
+                  item: "src/types/kanban.ts",
+                  description: "Ekspor KanbanStatus ('todo' | 'in_progress' | 'done'), KanbanTask, KanbanColumn, dan konstanta 3 kolom KANBAN_COLUMNS."
+                },
+                {
+                  item: "src/lib/schemas/kanban.ts",
+                  description: "Skema Zod ReorderItemSchema & ReorderPayloadSchema untuk memvalidasi ID UUID, enum status, dan posisi >= 0."
+                }
+              ],
+              whereToSee: "Belum terlihat di halaman web. Periksa kedua berkas langsung di IDE dan pastikan tidak ada error TypeScript.",
+              uiDescription: "Berisi definisi tipe statis dan schema runtime murni tanpa JSX. Memastikan Server Action dan komponen klien memakai kontrak status ('todo', 'in_progress', 'done') yang seragam."
+            }
           },
           {
             stepNumber: 3,
-            title: "Tahap 3: Server Action Batch Reorder dengan Supabase Server Client",
+            title: "Tahap 3: Server Action Batch Reorder dengan Proteksi Sesi & Deteksi 0-Row",
             badge: "Tahap 3: Server Action Gateway",
-            description: "Membangun fungsi Server Action yang memvalidasi array urutan baru dengan Zod dan memanggil RPC reorder_kanban_tasks di Supabase.",
+            description: "Membangun fungsi Server Action yang memvalidasi payload via Zod, memeriksa sesi login user, memanggil RPC reorder_kanban_tasks, dan merevalidasi rute /tasks/kanban serta /tasks.",
             targetFiles: ["src/actions/kanban.ts"],
             prompt: `Bertindaklah sebagai Backend Next.js Specialist.
 Tugas Anda adalah merakit Server Action untuk persistensi urutan kartu Kanban:
@@ -7137,17 +7986,30 @@ BUAT BERKAS: 'src/actions/kanban.ts' ('use server')
 2. Impor ReorderPayloadSchema dari '@/lib/schemas/kanban'.
 3. Buat dan ekspor fungsi:
    export async function reorderTasksAction(rawPayload: unknown)
-4. Lakukan validasi input menggunakan ReorderPayloadSchema.safeParse(rawPayload). Jika gagal, kembalikan { success: false, error: 'Payload tidak valid' }.
-5. Inisialisasi Supabase server client dengan 'const supabase = await createClient();'.
+4. Validasi input menggunakan ReorderPayloadSchema.safeParse(rawPayload). Jika gagal, kembalikan { success: false, error: 'Payload tidak valid' }.
+5. Inisialisasi Supabase server client dengan 'const supabase = await createClient();', lalu cek user aktif via 'const { data: { user }, error: authError } = await supabase.auth.getUser();'. Jika gagal atau user null, kembalikan { success: false, error: 'Sesi login tidak ditemukan. Silakan login terlebih dahulu.' }.
 6. Panggil Stored Procedure:
-   const { error } = await supabase.rpc('reorder_kanban_tasks', { payload: parseResult.data });
-7. Jika terjadi error, catat ke console.error dan kembalikan { success: false, error: error.message }.
-8. Panggil revalidatePath('/tasks/kanban') untuk memperbarui cache halaman, dan kembalikan { success: true }.
+   const { data: updatedCount, error } = await supabase.rpc('reorder_kanban_tasks', { payload: parseResult.data });
+7. Jika terjadi error RPC, catat ke console.error dan kembalikan { success: false, error: error.message }.
+8. Jika typeof updatedCount === 'number' && updatedCount === 0, kembalikan { success: false, error: 'Database tidak memperbarui baris tugas (0 rows updated). Jalankan ulang migrasi 04_kanban_reorder_rpc.sql atau cek kepemilikan user_id.' }.
+9. Panggil BOTH revalidatePath('/tasks/kanban') DAN revalidatePath('/tasks'), lalu kembalikan { success: true }.
 
 ATURAN EKSEKUSI TANPA KONFIRMASI:
 Rakit Server Action ini secara mandiri dengan penanganan error komprehensif!`,
-            checkpoint: "Fungsi reorderTasksAction siap dipanggil dari antarmuka klien dan berhasil melakukan revalidatePath('/tasks/kanban').",
-            tip: "Ingat konvensi Next.js 16: utilitas createClient di src/utils/supabase/server.ts bersifat async sehingga wajib diawali await createClient()."
+            checkpoint: "Fungsi reorderTasksAction memverifikasi autentikasi user, memanggil RPC, mendeteksi jika 0 baris berubah, dan menyegarkan cache /tasks/kanban serta /tasks.",
+            tip: "Ingat konvensi Next.js 16: utilitas createClient di src/utils/supabase/server.ts bersifat async sehingga wajib diawali await createClient().",
+            outcome: {
+              hasUiImpact: false,
+              summary: "Menghasilkan fungsi Server Action gateway untuk memvalidasi input drag-and-drop dan menyimpannya ke PostgreSQL melalui fungsi RPC.",
+              deliverables: [
+                {
+                  item: "src/actions/kanban.ts",
+                  description: "Fungsi reorderTasksAction ('use server') lengkap dengan validasi Zod, cek sesi user, pemanggilan RPC, deteksi 0-row update, dan revalidatePath."
+                }
+              ],
+              whereToSee: "Belum mengubah tampilan browser. Akan bekerja di balik layar saat kartu Kanban digeser pada Tahap 5.",
+              uiDescription: "Berjalan sebagai endpoint mutasi server Next.js. Mengembalikan { success: true } saat baris di PostgreSQL ter-update, atau { success: false, error } bila 0 baris cocok agar board bisa rollback otomatis dengan pesan error."
+            }
           },
           {
             stepNumber: 4,
@@ -7164,11 +8026,9 @@ Tugas Anda adalah merakit dua primitif komponen klien untuk @dnd-kit:
 1. BUAT KOMPONEN KARTU: 'src/components/kanban/kanban-card.tsx' ('use client')
    - Impor useSortable dari '@dnd-kit/sortable' dan CSS dari '@dnd-kit/utilities'.
    - Impor GripVertical dari 'lucide-react'.
-   - Menerima prop 'task: KanbanTask'.
-   - Gunakan hook useSortable({ id: task.id, data: { task } }).
-   - Gunakan styling transformasi 'transform: CSS.Translate.toString(transform)'. DILARANG KERAS menggunakan CSS.Transform.toString!
-   - Terapkan drag handle terisolasi pada tombol ikon GripVertical dengan atribut {...attributes} {...listeners} dan kelas 'touch-none' agar gestur mobile tidak memicu scroll layar.
-   - Berikan feedback visual saat isDragging aktif (opacity 30% dan border putus-putus indigo).
+   - WAJIB ekspor komponen presentasional murni 'KanbanCardPreview({ task, isDragging, isOverlay, dragHandleProps })' TANPA memanggil useSortable (komponen ini nantinya dirender oleh <DragOverlay> pada Tahap 5 agar tidak mendaftarkan id kartu ganda ke @dnd-kit!).
+   - Ekspor 'KanbanCard({ task }: { task: KanbanTask })' yang memanggil useSortable({ id: task.id, data: { task } }), menerapkan 'transform: CSS.Translate.toString(transform)' (DILARANG keras CSS.Transform.toString!), dan me-render '<KanbanCardPreview />' dengan '{...attributes} {...listeners}' pada tombol handle GripVertical berkelas 'touch-none'.
+   - Berikan feedback visual saat isDragging aktif (opacity 30% dan border putus-putus indigo) dan saat isOverlay aktif (shadow-2xl).
 
 2. BUAT KOMPONEN KOLOM: 'src/components/kanban/kanban-column.tsx' ('use client')
    - Impor useDroppable dari '@dnd-kit/core' dan SortableContext, verticalListSortingStrategy dari '@dnd-kit/sortable'.
@@ -7181,72 +8041,155 @@ Tugas Anda adalah merakit dua primitif komponen klien untuk @dnd-kit:
 ATURAN EKSEKUSI TANPA KONFIRMASI:
 Buat kedua komponen ini secara modular dengan styling Tailwind semantik yang adaptif Dark Mode & Light Mode!`,
             checkpoint: "Komponen kartu dan kolom merender tata letak flex/grid dengan styling Tailwind yang rapi, badge status semantik, dan drag handle yang siap menerima gestur.",
-            tip: "Sertakan styling touch-action: none pada elemen tombol drag handle agar gestur sentuh di layar smartphone tidak memicu scroll peramban."
+            tip: "Sertakan styling touch-action: none pada elemen tombol drag handle agar gestur sentuh di layar smartphone tidak memicu scroll peramban.",
+            outcome: {
+              hasUiImpact: false,
+              summary: "Merakit dua komponen Client Component dasar (@dnd-kit/sortable): kartu tugas draggable dan kolom penampung droppable.",
+              deliverables: [
+                {
+                  item: "src/components/kanban/kanban-card.tsx",
+                  description: "Komponen kartu tugas sortable dengan CSS.Translate.toString anti-distorsi, handle GripVertical (touch-none), dan feedback isDragging."
+                },
+                {
+                  item: "src/components/kanban/kanban-column.tsx",
+                  description: "Komponen kolom droppable (useDroppable), SortableContext vertical, badge jumlah kartu, serta placeholder kolom kosong."
+                }
+              ],
+              whereToSee: "Belum tampil di browser karena kedua komponen masih berdiri terisolasi di src/components/kanban/ (baru dipasang ke halaman web di Tahap 5).",
+              uiDescription: "Berisi struktur JSX kartu dan kolom yang siap dirangkai. Saat dipanggil oleh <KanbanBoard /> di Tahap 5, tiap kartu tampil bersih dengan ikon pegangan di kiri dan kolom memiliki area drop yang jelas."
+            }
           },
           {
             stepNumber: 5,
-            title: "Tahap 5: Orkestrasi Papan Kanban, Optimistic UI 0ms & DragOverlay Portal",
-            badge: "Tahap 5: Board & Optimistic UI",
-            description: "Mengintegrasikan DndContext, sensor pointer berbatas aktivasi 8px, deteksi tabrakan closestCorners, hook React 19 useOptimistic, transisi antar-kolom di onDragOver, dan persistensi di onDragEnd.",
-            targetFiles: ["src/components/kanban/kanban-board.tsx"],
+            title: "Tahap 5: Orkestrator Board, Rollback Aman, & Pasang Langsung ke Halaman Web",
+            badge: "Tahap 5: Board & Direct Mount",
+            description: "Merakit KanbanBoard dengan React 19 useState + useOptimistic + snapshot rollback yang tahan bug pemindahan antar-kolom, SEKALIGUS memasangnya ke halaman /tasks/kanban dan menautkannya dari /tasks.",
+            targetFiles: [
+              "src/components/kanban/kanban-board.tsx",
+              "src/app/(dashboard)/tasks/kanban/page.tsx",
+              "src/app/(dashboard)/tasks/page.tsx"
+            ],
             prompt: `Bertindaklah sebagai Senior Frontend Architect & React 19 Specialist.
-Tugas Anda adalah merakit orkestrator utama papan Kanban:
+Tugas Anda adalah merakit orkestrator papan Kanban yang bebas bug rollback DAN LANGSUNG MEMASANGNYA ke rute web agar bisa langsung dilihat dan diuji di browser!
 
-BUAT BERKAS: 'src/components/kanban/kanban-board.tsx' ('use client')
-1. Impor DndContext, DragOverlay, PointerSensor, TouchSensor, KeyboardSensor, useSensor, useSensors, closestCorners dari '@dnd-kit/core'.
-2. Impor arrayMove, sortableKeyboardCoordinates dari '@dnd-kit/sortable'.
-3. Impor createPortal dari 'react-dom'.
-4. Impor useState, useOptimistic, useTransition dari 'react'.
-5. Impor KanbanColumn dan KanbanCard, serta reorderTasksAction dari '@/actions/kanban'.
-6. Konfigurasikan sensors:
-   - PointerSensor dengan { activationConstraint: { distance: 8 } }
-   - TouchSensor dengan { activationConstraint: { delay: 250, tolerance: 5 } }
-   - KeyboardSensor dengan sortableKeyboardCoordinates
-7. Implementasikan Optimistic UI React 19:
-   const [optimisticTasks, setOptimisticTasks] = useOptimistic(initialTasks, (_state, update: KanbanTask[]) => update);
-8. Logika Handlers:
-   - onDragStart: Simpan kartu aktif ke state activeTask.
-   - onDragOver: Jika kartu diseret melintasi kolom lain (cross-column), perbarui status task secara spekulatif (optimistic) seketika tanpa jeda!
-   - onDragEnd: Bersihkan activeTask. Hitung arrayMove jika dalam kolom yang sama. Hitung index position baru (idx 0, 1, 2...). Jalankan startTransition(async () => { setOptimisticTasks(finalized); await reorderTasksAction(...); }).
-9. Render grid 3 kolom responsif (grid-cols-1 md:grid-cols-3 gap-6).
-10. Render DragOverlay di dalam createPortal(..., document.body) dengan efek rotasi miring 2 derajat dan bayangan elevasi tebal agar kartu melayang dramatis tanpa terpotong batas kolom.
+1. BUAT BERKAS: 'src/components/kanban/kanban-board.tsx' ('use client')
+   - Impor DndContext, DragOverlay, PointerSensor, TouchSensor, KeyboardSensor, MeasuringStrategy, useSensor, useSensors, closestCorners dari '@dnd-kit/core'.
+   - Impor arrayMove, sortableKeyboardCoordinates dari '@dnd-kit/sortable'.
+   - Impor createPortal dari 'react-dom'.
+   - Impor useState, useEffect, useRef, useOptimistic, useTransition dari 'react'.
+   - Impor KanbanColumn dan KanbanCardPreview (atau jika kanban-card.tsx belum punya KanbanCardPreview, tambahkan & ekspor KanbanCardPreview TANPA useSortable di ./kanban-card!) serta reorderTasksAction dari '@/actions/kanban'.
+   - Konfigurasikan sensors: PointerSensor ({ activationConstraint: { distance: 8 } }), TouchSensor ({ activationConstraint: { delay: 250, tolerance: 5 } }), KeyboardSensor (sortableKeyboardCoordinates).
+   - Buat helper 'reindexTasksByColumn(list: KanbanTask[])' yang menghitung ulang 'position' berurut per kolom (0, 1, 2...).
+   - MANAJEMEN STATE ANTI-ROLLBACK & ANTI-BUG DRAG KE-2 (KRUSIAL!):
+     * Gunakan 'const [tasks, setTasks] = useState<KanbanTask[]>(initialTasks);' + 'tasksRef = useRef<KanbanTask[]>(initialTasks)' + 'isDraggingRef = useRef<boolean>(false)' + helper 'commitLocalTasks = (next) => { tasksRef.current = next; setTasks(next); }'.
+     * Guard sync RSC: 'useEffect(() => { if (!isDraggingRef.current) { tasksRef.current = initialTasks; setTasks(initialTasks); } }, [initialTasks]);' agar refresh RSC dari drag ke-1 tidak menimpa state saat drag ke-2!
+     * Gunakan 'const [optimisticTasks, setOptimisticTasks] = useOptimistic(tasks, (_state, update: KanbanTask[]) => update);'.
+     * Simpan snapshot sebelum drag di 'const snapshotRef = useRef<KanbanTask[]>(initialTasks);'.
+     * Simpan state 'syncError' dan 'mounted' (useEffect) untuk createPortal.
+     * onDragStart: Set 'isDraggingRef.current = true;', simpan 'snapshotRef.current = tasksRef.current;', kosongkan 'syncError', set 'activeTask' dari 'tasksRef.current'.
+     * onDragOver: Baca 'tasksRef.current' (hindari stale closure!), pindah hanya jika 'currentActive.status !== newStatus', lalu panggil 'commitLocalTasks(reindexTasksByColumn(updated))' (BUKAN setOptimisticTasks langsung di luar startTransition!) supaya '.sort(a.position - b.position)' saat render tetap selaras.
+     * onDragCancel: Set 'isDraggingRef.current = false;', bersihkan 'activeTask', panggil 'commitLocalTasks(snapshotRef.current)'.
+     * onDragEnd: Set 'isDraggingRef.current = false;', bersihkan 'activeTask'. Jika '!over', panggil 'commitLocalTasks(snapshotRef.current); return;'. Baca 'tasksRef.current', tentukan 'targetStatus' secara eksplisit dari 'over.id' (baik kolom kosong seperti 'in_progress'/'done' maupun kartu lain!), jalankan arrayMove jika jatuh di atas kartu, panggil 'const finalized = reindexTasksByColumn(nextTasks)', cek perubahan terhadap 'snapshotRef.current', panggil 'commitLocalTasks(finalized)', lalu jalankan:
+       startTransition(async () => {
+         setOptimisticTasks(finalized);
+         const res = await reorderTasksAction(finalized.map((t) => ({ id: t.id, status: t.status, position: t.position })));
+         if (!res.success) {
+           commitLocalTasks(snapshotRef.current);
+           setSyncError(res.error || 'Gagal menyimpan urutan ke database');
+         }
+       });
+   - Pasang '<DndContext id="kanban-dnd-context" measuring={{ droppable: { strategy: MeasuringStrategy.Always } }} onDragStart={...} onDragOver={...} onDragCancel={...} onDragEnd={...}>' agar bounding rect seluruh kolom selalu diukur ulang pada drag ke-2, ke-3, dst.
+   - Tampilkan banner alert merah jika syncError tidak null.
+   - Render grid 3 kolom responsif (grid-cols-1 md:grid-cols-3 gap-6) dan DragOverlay di dalam '{mounted && createPortal(..., document.body)}' dengan merender '<KanbanCardPreview task={activeTask} isOverlay />' (DILARANG merender <KanbanCard /> yang memanggil useSortable di dalam DragOverlay karena menyebabkan registrasi ID ganda dan memutus drag ke-2!).
+
+2. PASANG LANGSUNG KE HALAMAN WEB & TAMBAHKAN TAUTAN DI /tasks (WAJIB!):
+   - Periksa di repositori Anda apakah halaman daftar tugas berada di 'src/app/(dashboard)/tasks/page.tsx' atau 'src/app/tasks/page.tsx'.
+   - Buat file 'kanban/page.tsx' di dalam folder 'tasks/' yang sejajar tersebut (Server Component RSC murni dengan 'export const dynamic = "force-dynamic"'). Cek 'await supabase.auth.getUser()' (redirect ke '/login?next=/tasks/kanban' jika null), ambil data tabel 'tasks' dengan '.order("position", { ascending: true }).order("created_at", { ascending: true })', normalisasi status fallback ('pending'->'todo', 'completed'->'done'), tampilkan header dengan tombol kembali ke '/tasks', dan LANGSUNG render '<KanbanBoard initialTasks={tasks} columns={KANBAN_COLUMNS} />'!
+   - Buka 'tasks/page.tsx' eksisting dan tambahkan tombol navigasi '<Link href="/tasks/kanban">🗂️ Papan Kanban ➔</Link>' agar pengguna bisa langsung mengakses halaman Kanban dari dashboard tugas!
 
 ATURAN EKSEKUSI TANPA KONFIRMASI:
-Rakit orkestrator Kanban lengkap ini tanpa potongan kode atau placeholder komentar singkatan!`,
-            checkpoint: "Kartu dapat di-drag secara halus di dalam kolom maupun berpindah antar kolom secara instan (0ms), dan DragOverlay melayang bebas tanpa terpotong batas kolom.",
-            tip: "Gunakan useOptimistic reducer yang menerima aksi pemindahan kartu dan menghasilkan struktur kolom baru secara instan sebelum Server Action selesai."
+Kerjakan seluruh perakitan komponen DAN integrasi halaman di atas secara otomatis tanpa meminta konfirmasi pengguna!`,
+            checkpoint: "Buka /tasks, klik tombol '🗂️ Papan Kanban ➔' menuju /tasks/kanban. Tarik kartu dari 'Belum Dikerjakan' ke 'Sedang Dikerjakan', refresh halaman, dan pastikan kartu tetap tersimpan di kolom 'Sedang Dikerjakan' di PostgreSQL!",
+            tip: "Menyimpan live preview onDragOver di useState dan mengeksekusi startTransition + useOptimistic + rollback snapshot di onDragEnd adalah kunci mencegah React 19 membatalkan perpindahan antar-kolom saat drag berlangsung.",
+            outcome: {
+              hasUiImpact: true,
+              summary: "Merakit orkestrator <KanbanBoard /> anti-rollback palsu SEKALIGUS memasangnya ke halaman /tasks/kanban dan menautkannya dari halaman /tasks.",
+              deliverables: [
+                {
+                  item: "src/components/kanban/kanban-board.tsx",
+                  description: "Orkestrator DndContext dengan Pointer/Touch/KeyboardSensor, state React 19 useState + useOptimistic + rollback snapshot, alert error, dan DragOverlay portal."
+                },
+                {
+                  item: ".../tasks/kanban/page.tsx",
+                  description: "Rute Server Component /tasks/kanban yang mengecek login user, mengambil data tasks, dan langsung merender <KanbanBoard />."
+                },
+                {
+                  item: ".../tasks/page.tsx",
+                  description: "Menambahkan tombol navigasi '🗂️ Papan Kanban ➔' menuju /tasks/kanban di dashboard daftar tugas."
+                }
+              ],
+              whereToSee: "Buka http://localhost:3000/tasks lalu klik tombol '🗂️ Papan Kanban ➔', atau kunjungi langsung http://localhost:3000/tasks/kanban (setelah login).",
+              uiDescription: "Papan Kanban 3 kolom ('Belum Dikerjakan', 'Sedang Dikerjakan', 'Selesai') langsung tampil aktif. Seret kartu lewat pegangan titik enam: bayangan kartu mengikuti kursor miring 2 derajat, pindah kolom instan 0ms, dan tetap tersimpan saat refresh."
+            }
           },
           {
             stepNumber: 6,
-            title: "Tahap 6: Halaman Server RSC Kanban & Integrasi Hero CTA di Landing Page",
-            badge: "Tahap 6: Server Route & Root Hero",
-            description: "Membuat rute server RSC di src/app/(dashboard)/tasks/kanban/page.tsx untuk data fetching dari Supabase, serta memperbarui landing page src/app/page.tsx dengan tombol Hero CTA.",
+            title: "Tahap 6: Penyempurnaan UX Halaman Kanban, Link Navbar/Layout & Root Hero CTA",
+            badge: "Tahap 6: UX Polish & Navigasi",
+            description: "Melengkapi halaman /tasks/kanban dengan statistik jumlah tugas per kolom, tombol kembali ke list view, tautan di Navbar/Layout dashboard, dan Hero CTA di Landing Page (src/app/page.tsx).",
             targetFiles: [
               "src/app/(dashboard)/tasks/kanban/page.tsx",
+              "src/app/(dashboard)/layout.tsx",
+              "src/app/(dashboard)/tasks/page.tsx",
               "src/app/page.tsx"
             ],
             prompt: `Bertindaklah sebagai Full-Stack Architect & Next.js 16 Specialist.
-Tugas Anda adalah merakit halaman server RSC Kanban dan memperbarui navigasi root landing page:
+Tugas Anda adalah WAJIB MENGEDIT antarmuka halaman Kanban, Navbar Dashboard, dan Landing Page '/' sehingga perubahan visual Prompt 6 langsung terlihat nyata di browser (DILARANG melewatkan file dengan alasan sudah mirip!):
 
-1. BUAT HALAMAN SERVER RSC: 'src/app/(dashboard)/tasks/kanban/page.tsx'
-   - PERHATIAN: DILARANG menambahkan 'use client' di berkas ini! Jadikan React Server Component murni.
-   - Impor createClient dari '@/utils/supabase/server'.
-   - Impor KanbanBoard dari '@/components/kanban/kanban-board' dan KANBAN_COLUMNS dari '@/types/kanban'.
-   - Fetch data tugas dari Supabase:
-     const supabase = await createClient();
-     const { data: tasks } = await supabase.from('tasks').select('*').order('position', { ascending: true });
-   - Render header dashboard yang memukau: Judul 'Papan Kanban Tugas', subtitle informatif, tombol link kembali ke list view ('/tasks'), dan kartu metrik statistik tugas.
-   - Render <KanbanBoard initialTasks={tasks ?? []} columns={KANBAN_COLUMNS} />.
+1. SEMPURNAKAN HEADER & METRIK HALAMAN KANBAN: 'kanban/page.tsx' (file aktif yang melayani URL /tasks/kanban)
+   - Pertahankan sebagai React Server Component (RSC) murni tanpa 'use client'.
+   - Pastikan impor 'KANBAN_COLUMNS' dari '@/types/kanban' (bukan COLUMNS).
+   - Ubah/perbarui bagian header atas agar menampilkan:
+     * Judul jelas 'Papan Kanban Tugas' + subjudul ringkas.
+     * 3 badge/kartu ringkasan metrik status langsung di area header atas (misal: 'Belum Dikerjakan: X', 'Sedang Dikerjakan: Y', 'Selesai: Z') menggunakan badge semantik berbeda warna (Zinc/Slate, Amber/Indigo, Emerald).
+     * Tombol navigasi kembali ke List View ('/tasks').
+   - Jika daftar tugas kosong, tampilkan pesan empty-state ramah dengan tombol menuju '/tasks' untuk menambahkan tugas pertama.
+   - Pastikan '<KanbanBoard initialTasks={tasks} columns={KANBAN_COLUMNS} />' terpasang dan menerima data riil Supabase yang diurutkan '.order("position", { ascending: true }).order("created_at", { ascending: true })'.
 
-2. PERBARUI LANDING PAGE ROOT: 'src/app/page.tsx' (ROOT NAVIGATION RULE)
-   - Buka berkas 'src/app/page.tsx'.
-   - Pastikan halaman root '/' menyajikan antarmuka Hero modern dengan CTA yang jelas.
-   - Tambahkan tombol Hero CTA utama: 'Buka Kanban Board Tugas ➔' yang menautkan pengunjung langsung ke rute '/tasks/kanban'.
+2. TAMBAHKAN MENU 'Kanban Board' DI NAVBAR & TOMBOL DI '/tasks' (WAJIB CARI FILE NAVBAR AKTIF!):
+   - Cari di seluruh folder 'src/' berkas yang merender teks menu navigasi dashboard eksisting (misalnya menu 'Tugas' dan 'Analitik' di 'src/app/(dashboard)/layout.tsx' atau komponen Navbar di 'src/components/*').
+   - WAJIB sisipkan tautan menu baru 'Kanban Board' (href="/tasks/kanban") dengan indikator state aktif tepat di sebelah menu 'Tugas' dan 'Analitik' sehingga tampil konsisten di /dashboard, /tasks, maupun /tasks/kanban!
+   - Periksa juga halaman daftar tugas ('.../tasks/page.tsx') dan pastikan tombol '<Link href="/tasks/kanban">🗂️ Buka Papan Kanban ➔</Link>' terpasang mencolok.
+
+3. PERBARUI LANDING PAGE ROOT: 'src/app/page.tsx' (WAJIB TERLIHAT BERUBAH DI /!)
+   - Buka dan EDIT berkas 'src/app/page.tsx'.
+   - Perbarui teks badge tahap di bagian Hero (ganti badge lama seperti 'Tahap 2 · REST API...' menjadi 'Minggu 09 · Interactive Kanban Board (@dnd-kit)').
+   - Pasang tombol Hero CTA utama 'Buka Kanban Board Tugas ➔' yang mengarah ke '/tasks/kanban' tepat di samping tombol sekunder menuju '/tasks'.
 
 ATURAN EKSEKUSI TANPA KONFIRMASI:
-Selesaikan perakitan kedua berkas ini sekarang secara mandiri tanpa meminta konfirmasi dari pengguna!`,
-            checkpoint: "Buka http://localhost:3000/tasks/kanban di peramban; papan Kanban muncul dengan data riil dari Supabase, dan halaman root / memiliki tombol 'Buka Kanban Board Tugas ➔'.",
-            tip: "Sesuai Root Navigation Rule di AGENTS.md, halaman utama / tidak boleh dibiarkan menampilkan starter template Next.js polos; wajib menyediakan tombol CTA langsung ke fitur yang dibangun."
+Cari berkas Navbar aktif dan eksekusi seluruh pembaruan 4 berkas di atas secara mandiri tanpa meminta konfirmasi pengguna!`,
+            checkpoint: "Buka http://localhost:3000/ (klik CTA ke /tasks/kanban) maupun http://localhost:3000/tasks (klik tombol Papan Kanban). Papan Kanban tampil rapi dengan metrik kolom dan persistensi drag-and-drop ke Supabase berjalan 100%.",
+            tip: "Sesuai Root Navigation Rule di AGENTS.md, halaman utama /, navbar dashboard, dan halaman /tasks wajib menyediakan akses klik langsung ke fitur baru sehingga pengguna tidak perlu mengetik URL manual.",
+            outcome: {
+              hasUiImpact: true,
+              summary: "Menyempurnakan tampilan halaman Kanban dengan ringkasan statistik kolom, serta menyambungkan navigasi dari Navbar dashboard dan Landing Page root /.",
+              deliverables: [
+                {
+                  item: ".../tasks/kanban/page.tsx",
+                  description: "Header metrik jumlah tugas per status, tombol kembali ke List View '/tasks', dan tampilan empty-state ramah."
+                },
+                {
+                  item: ".../tasks/page.tsx & Navbar/Layout",
+                  description: "Menambahkan menu/tautan 'Kanban Board' (/tasks/kanban) agar akses lintas halaman mulus."
+                },
+                {
+                  item: "src/app/page.tsx",
+                  description: "Memperbarui Hero CTA Landing Page '/' dengan tombol langsung ke '/tasks/kanban' dan '/tasks'."
+                }
+              ],
+              whereToSee: "Lihat perubahan di http://localhost:3000/ (Hero CTA), menu Navbar dashboard, halaman http://localhost:3000/tasks, dan bagian atas http://localhost:3000/tasks/kanban.",
+              uiDescription: "Landing page '/' memiliki CTA langsung menuju Papan Kanban, Navbar menampilkan menu 'Kanban Board', dan halaman '/tasks/kanban' menampilkan kartu statistik jumlah tugas di tiap status beserta tombol kembali ke '/tasks'."
+            }
           }
         ]
       }
@@ -7256,13 +8199,13 @@ Selesaikan perakitan kedua berkas ini sekarang secara mandiri tanpa meminta konf
       taskDesc: "Bangun fitur Papan Kanban multi-kolom interaktif (Todo, In Progress, Done) pada Proyek Akhir Anda menggunakan @dnd-kit, responsivitas antarmuka spekulatif 0ms dengan React 19 useOptimistic, serta persistensi urutan kartu atomik ke PostgreSQL Supabase via Stored Procedure (RPC).",
       definitionOfDone: [
         "Dependensi @dnd-kit/core, @dnd-kit/sortable, dan @dnd-kit/utilities terinstal dan terkonfigurasi dengan PointerSensor (activationConstraint 8px) & TouchSensor",
-        "Skema tabel tasks memiliki kolom position berindeks komposit dan Stored Procedure reorder_kanban_tasks aktif di Supabase",
+        "Migrasi 04_kanban_reorder_rpc.sql aktif di Supabase: tabel tasks memiliki kolom position, updated_at, user_id, constraint status ('todo', 'in_progress', 'done'), dan fungsi RPC reorder_kanban_tasks mengembalikan jumlah baris ter-update",
         "Komponen kartu tugas menerapkan useSortable dengan CSS.Translate.toString (bebas distorsi skala) dan tombol drag handle aksesibel",
-        "Komponen kolom menerapkan SortableContext dan useDroppable untuk mendukung pemindahan kartu antar-kolom di onDragOver",
-        "Papan Kanban mengimplementasikan React 19 useOptimistic untuk responsivitas pergeseran seketika 0ms tanpa menunggu latency jaringan",
-        "Kartu yang sedang di-drag dirender di dalam <DragOverlay> menggunakan createPortal sehingga bebas dari pemotongan batas kontainer (overflow clipping)",
-        "Perubahan urutan dan status kartu disinkronisasikan ke Supabase melalui Server Action yang memvalidasi payload dengan skema Zod",
-        "Landing page root (src/app/page.tsx) diperbarui dengan tombol Hero CTA yang menghubungkan pengguna langsung ke rute papan Kanban (/tasks/kanban)"
+        "Komponen kolom menerapkan SortableContext dan useDroppable untuk mendukung pemindahan kartu antar-kolom di onDragOver dan onDragEnd",
+        "Papan Kanban memadukan React 19 useOptimistic dengan state lokal + snapshot rollback sehingga pemindahan kartu antar kolom terasa instan 0ms dan menampilkan pesan error jika gagal",
+        "Kartu yang sedang di-drag dirender di dalam <DragOverlay> menggunakan createPortal (dengan guard mounted) sehingga bebas dari pemotongan batas kontainer (overflow clipping)",
+        "Perubahan urutan dan status kartu tersinkronisasikan permanen ke Supabase melalui Server Action (tetap bertahan setelah browser di-refresh)",
+        "Halaman papan Kanban (/tasks/kanban) terpasang rapi dan dapat diakses melalui tombol/link navigasi dari Dashboard Tugas (/tasks), Navbar, dan Landing Page root (/)"
       ],
       gitBranchTask: "git checkout -b feature/dnd-kanban-board"
     },
@@ -7552,8 +8495,13 @@ export function MediaUploadWidget({ onUploadSuccess }: MediaUploadWidgetProps) {
         sources: ['local', 'camera', 'url'],
       }}
       onSuccess={(result) => {
-        if (typeof result.info === 'object' && 'public_id' in result.info) {
-          onUploadSuccess(result.info.public_id, result.info.secure_url);
+        if (
+          result.info &&
+          typeof result.info === 'object' &&
+          'public_id' in result.info &&
+          'secure_url' in result.info
+        ) {
+          onUploadSuccess(String(result.info.public_id), String(result.info.secure_url));
         }
       }}
     >
@@ -7654,13 +8602,13 @@ WHERE image_public_id IS NOT NULL;`,
               ["Kerahasiaan Kunci API", "API Secret tidak digunakan", "API Secret aman di lingkungan server Node.js"],
               ["Proteksi Spam / Abuse", "Rendah (Siapapun yang punya preset bisa upload)", "Tinggi (Wajib login & signature bertenggat waktu)"],
               ["Pemberian Tag & Folder Otomatis", "Terbatas pada konfigurasi preset statis", "Dinamis per pengguna (misal folder per user_id)"],
-              ["Kasus Penggunaan Ideal", "Aplikasi prototipe, tugas praktikum dasar", "Aplikasi skala produksi, portal enterprise"]
+              ["Kasus Penggunaan Ideal", "Aplikasi prototipe, latihan praktek dasar", "Aplikasi skala produksi, portal enterprise"]
             ]
           },
           callout: {
             type: "tip",
             title: "Rekomendasi Pemilihan: Kapan Menggunakan Unsigned vs Signed?",
-            text: "Untuk mempercepat eksplorasi di lab praktikum dan prototipe lokal, Anda dapat menggunakan Unsigned Preset. Namun untuk aplikasi produksi komersial dan penugasan akhir berstandar tinggi, selalu gunakan Signed Upload Presets yang diverifikasi melalui Server Action."
+            text: "Untuk mempercepat eksplorasi di sesi praktek dan prototipe lokal, Anda dapat menggunakan Unsigned Preset. Namun untuk aplikasi produksi komersial dan penugasan akhir berstandar tinggi, selalu gunakan Signed Upload Presets yang diverifikasi melalui Server Action."
           }
         },
         {
@@ -7936,10 +8884,10 @@ export async function POST(req: NextRequest) {
         {
           stepNumber: 1,
           badge: "Instalasi & Konfigurasi Kredensial",
-          instruction: "Pemasangan Paket next-cloudinary dan Pengaturan Environment Variables",
-          code: `npm install next-cloudinary
+          instruction: "Pemasangan Paket next-cloudinary + cloudinary dan Pengaturan Environment Variables",
+          code: `npm install next-cloudinary cloudinary
 
-# Tambahkan kredensial di .env.local:
+# Tambahkan kredensial di .env.local (lalu restart npm run dev):
 NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME="your-cloud-name"
 NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET="tasks_preset"
 CLOUDINARY_API_KEY="your-api-key"
@@ -8014,8 +8962,13 @@ export function MediaUploadWidget({ onUploadSuccess }: MediaUploadWidgetProps) {
         sources: ['local', 'camera', 'url'],
       }}
       onSuccess={(result) => {
-        if (typeof result.info === 'object' && 'public_id' in result.info) {
-          onUploadSuccess(result.info.public_id, result.info.secure_url);
+        if (
+          result.info &&
+          typeof result.info === 'object' &&
+          'public_id' in result.info &&
+          'secure_url' in result.info
+        ) {
+          onUploadSuccess(String(result.info.public_id), String(result.info.secure_url));
         }
       }}
     >
@@ -8045,7 +8998,9 @@ export function MediaUploadWidget({ onUploadSuccess }: MediaUploadWidgetProps) {
           code: `'use client';
 
 import { CldImage } from 'next-cloudinary';
-import { ImageIcon } from 'lucide-react';
+
+const BLUR_DATA_URL =
+  'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAwIiBoZWlnaHQ9IjMzOCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiBmaWxsPSIjZTRlNGU3Ii8+PC9zdmc+';
 
 export function TaskCardMedia({ publicId, title }: { publicId?: string | null; title: string }) {
   if (!publicId) return null;
@@ -8060,7 +9015,8 @@ export function TaskCardMedia({ publicId, title }: { publicId?: string | null; t
         gravity="auto" // AI Smart Subject Detection!
         format="auto"  // f_auto: WebP/AVIF otomatis
         quality="auto" // q_auto: Kompresi perseptual SSIM
-        placeholder="blur" // LQIP Blur-up (Zero CLS)
+        placeholder="blur"
+        blurDataURL={BLUR_DATA_URL} // Wajib disuplai agar next/image tidak melempar error runtime!
         alt={\`Cover untuk \${title}\`}
         className="object-cover w-full h-full transition-transform hover:scale-105 duration-300"
       />
@@ -8075,7 +9031,7 @@ export function TaskCardMedia({ publicId, title }: { publicId?: string | null; t
         {
           stepNumber: 6,
           badge: "Server Action Dua Fase",
-          instruction: "Merakit Server Action Pembersihan Dua Fase saat Hapus Tugas (src/actions/tasks-media.ts)",
+          instruction: "Merakit Server Actions Simpan & Pembersihan Dua Fase Cloudinary + Supabase (src/actions/tasks-media.ts)",
           code: `'use server';
 
 import { createClient } from '@/utils/supabase/server';
@@ -8088,10 +9044,126 @@ cloudinary.config({
   api_secret: process.env.CLOUDINARY_API_SECRET,
 });
 
+async function resolveTargetProjectId(
+  supabase: Awaited<ReturnType<typeof createClient>>,
+  userId: string
+): Promise<string | null> {
+  const byUser = await supabase.from('projects').select('id').eq('user_id', userId).limit(1).maybeSingle();
+  if (byUser.data?.id) return byUser.data.id;
+
+  const byProfile = await supabase.from('projects').select('id').eq('profile_id', userId).limit(1).maybeSingle();
+  if (byProfile.data?.id) return byProfile.data.id;
+
+  const anyProject = await supabase.from('projects').select('id').limit(1).maybeSingle();
+  if (anyProject.data?.id) return anyProject.data.id;
+
+  // Pastikan baris profiles ada sebelum membuat proyek fallback agar FK projects -> profiles aman
+  await supabase.from('profiles').upsert({ id: userId, full_name: 'Explorer' }, { onConflict: 'id', ignoreDuplicates: true });
+  const createdByUser = await supabase
+    .from('projects')
+    .insert({ title: 'Proyek Utama (General)', user_id: userId })
+    .select('id')
+    .maybeSingle();
+  if (createdByUser.data?.id) return createdByUser.data.id;
+
+  const createdByProfile = await supabase
+    .from('projects')
+    .insert({ title: 'Proyek Utama (General)', profile_id: userId })
+    .select('id')
+    .maybeSingle();
+  return createdByProfile.data?.id ?? null;
+}
+
+export async function createTaskWithMediaAction(payload: {
+  title: string;
+  description?: string;
+  imagePublicId?: string | null;
+}) {
+  const title = payload.title?.trim();
+  if (!title || title.length < 3) {
+    return { success: false, error: 'Judul tugas wajib diisi minimal 3 karakter.' };
+  }
+
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) return { success: false, error: 'Unauthorized: silakan login terlebih dahulu.' };
+
+  const projectId = await resolveTargetProjectId(supabase, user.id);
+  const insertData: Record<string, unknown> = {
+    title,
+    description: payload.description?.trim() || null,
+    status: 'todo',
+    user_id: user.id,
+    image_public_id: payload.imagePublicId || null,
+  };
+  if (projectId) insertData.project_id = projectId;
+
+  const { data, error } = await supabase
+    .from('tasks')
+    .insert(insertData)
+    .select('id, image_public_id')
+    .single();
+  if (error || !data) {
+    return { success: false, error: error?.message || 'Gagal menyimpan tugas ke database.' };
+  }
+
+  revalidatePath('/tasks');
+  revalidatePath('/tasks/kanban');
+  return { success: true, data };
+}
+
+export async function attachTaskMediaAction(
+  taskId: string,
+  imagePublicId: string,
+  imageMetadata?: Record<string, unknown> | null
+) {
+  if (!imagePublicId?.trim()) {
+    return { success: false, error: 'imagePublicId wajib diisi.' };
+  }
+
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) return { success: false, error: 'Unauthorized' };
+
+  const { data: profile } = await supabase.from('profiles').select('role').eq('id', user.id).maybeSingle();
+  const isAdmin = profile?.role === 'admin';
+
+  const { data: existingTask } = await supabase
+    .from('tasks')
+    .select('id, user_id')
+    .eq('id', taskId)
+    .maybeSingle();
+
+  if (!existingTask || (!isAdmin && existingTask.user_id !== null && existingTask.user_id !== user.id)) {
+    return { success: false, error: 'Tugas tidak ditemukan atau akses ditolak' };
+  }
+
+  const { data: updated, error } = await supabase
+    .from('tasks')
+    .update({
+      image_public_id: imagePublicId.trim(),
+      image_metadata: imageMetadata ?? {},
+    })
+    .eq('id', taskId)
+    .select('id, image_public_id')
+    .maybeSingle();
+
+  if (error || !updated) {
+    return { success: false, error: error?.message || 'Gagal menyimpan public_id ke tabel tasks.' };
+  }
+
+  revalidatePath('/tasks');
+  revalidatePath('/tasks/kanban');
+  return { success: true, data: updated };
+}
+
 export async function deleteTaskWithMediaAction(taskId: string) {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return { success: false, error: 'Unauthorized' };
+
+  const { data: profile } = await supabase.from('profiles').select('role').eq('id', user.id).maybeSingle();
+  const isAdmin = profile?.role === 'admin';
 
   // 1. Ambil public_id gambar sebelum baris dihapus
   const { data: task } = await supabase
@@ -8100,12 +9172,12 @@ export async function deleteTaskWithMediaAction(taskId: string) {
     .eq('id', taskId)
     .single();
 
-  if (!task || task.user_id !== user.id) {
+  if (!task || (!isAdmin && task.user_id !== null && task.user_id !== user.id)) {
     return { success: false, error: 'Tugas tidak ditemukan atau akses ditolak' };
   }
 
   // 2. Hapus aset fisik di Cloudinary (Cegah file zombie!)
-  if (task.image_public_id) {
+  if (task.image_public_id && process.env.CLOUDINARY_API_SECRET) {
     try {
       await cloudinary.uploader.destroy(task.image_public_id);
     } catch (err) {
@@ -8114,9 +9186,11 @@ export async function deleteTaskWithMediaAction(taskId: string) {
   }
 
   // 3. Hapus baris data dari PostgreSQL Supabase
-  await supabase.from('tasks').delete().eq('id', taskId);
+  const { error: deleteError } = await supabase.from('tasks').delete().eq('id', taskId);
+  if (deleteError) return { success: false, error: deleteError.message };
 
   revalidatePath('/tasks');
+  revalidatePath('/tasks/kanban');
   return { success: true };
 }`,
           language: "typescript",
@@ -8129,23 +9203,28 @@ export async function deleteTaskWithMediaAction(taskId: string) {
         role: "Senior Full-Stack Media Architect & Next.js 16 / Cloudinary Specialist",
         prompt: `Bertindaklah sebagai Senior Full-Stack Media Architect & Next.js 16 Specialist. Kita sedang mengimplementasikan pipeline manajemen media modern terintegrasi Cloudinary pada aplikasi "The Serverless Odyssey" pasca-UTS (Minggu 10).
 
-PERIKSA & INSTALL DEPENDENCY TERLEBIH DAHULU:
-Periksa apakah paket 'next-cloudinary' dan 'cloudinary' sudah terinstal di package.json. Jika belum, jalankan perintah terminal:
-'npm install next-cloudinary cloudinary'
+PERIKSA & INSTALL DEPENDENCY + ENV TERLEBIH DAHULU:
+1. Periksa apakah paket 'next-cloudinary' dan 'cloudinary' sudah terinstal di package.json. Jika belum, jalankan terminal:
+   'npm install next-cloudinary cloudinary'
+2. Periksa berkas '.env.local'. Pastikan 4 variabel berikut terdefinisi (isi placeholder bila belum ada dan ingatkan user mengisi nilai asli dari Cloudinary Console lalu restart 'npm run dev'):
+   NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME, NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET, CLOUDINARY_API_KEY, CLOUDINARY_API_SECRET.
 
-PERINGATAN KRUSIAL: INTEGRASI END-TO-END LANGSUNG (DILARANG MEMINTA KONFIRMASI):
-Dilarang keras hanya membuat berkas komponen di folder 'src/components/media/' lalu berhenti atau bertanya kepada pengguna apakah komponen tersebut ingin dipanggil di halaman!
-Anda WAJIB LANGSUNG membuat berkas konfigurasi next.config.ts (remotePatterns), migrasi skema database Supabase, komponen upload widget, komponen render gambar CldImage, Server Actions, DAN SEKALIGUS MENGHUBUNGKANNYA ke formulir dan daftar tugas di 'src/app/(dashboard)/tasks/page.tsx', serta memperbarui Landing Page 'src/app/page.tsx' sesuai Root Navigation Rule.
-Eksekusi seluruh pembuatan dan perakitan berkas secara mandiri (autonomous) TANPA MEMINTA KONFIRMASI. Mahasiswa harus dapat langsung membuka browser di http://localhost:3000/tasks dan mencoba upload gambar seketika!
+PERINGATAN KRUSIAL: DETEKSI STRUKTUR PROYEK & INTEGRASI END-TO-END LANGSUNG (DILARANG MEMINTA KONFIRMASI):
+1. DETEKSI RUTE & KOMPONEN EKSISTING: Periksa apakah halaman daftar tugas berada di 'src/app/(dashboard)/tasks/page.tsx' atau 'src/app/tasks/page.tsx', serta cek komponen form ('create-task-form.tsx' / 'task-form.tsx') dan list/grid ('animated-task-grid.tsx' atau kartu inline) yang sedang dipakai.
+2. Dilarang keras hanya membuat berkas komponen di folder 'src/components/media/' lalu berhenti atau bertanya!
+   Anda WAJIB LANGSUNG membuat/memperbarui next.config.ts (remotePatterns), migrasi SQL Supabase, komponen upload widget, komponen render gambar CldImage, Server Actions, DAN SEKALIGUS MENYAMBUNGKANNYA ke form & daftar tugas eksisting di halaman '/tasks', memperbarui tipe Task ('image_public_id?: string | null'), serta memperbarui Landing Page 'src/app/page.tsx' (tetap sediakan akses ke '/tasks' & '/tasks/kanban').
+Eksekusi seluruh pembuatan dan perakitan berkas secara mandiri (autonomous) TANPA MEMINTA KONFIRMASI!
 
 BATASAN ARSITEKTURAL & TEKNIS (NEXT.JS 16 & REACT 19):
-1. Next.js 16 App Router: Dilarang keras menambahkan 'use client' di file src/app/page.tsx atau src/app/(dashboard)/tasks/page.tsx. Pertahankan Server Components untuk fetching data langsung ke Supabase!
-2. Zero-Compute Direct Upload: DILARANG mengunggah biner gambar melalui Server Action (formData.get('file')). Seluruh unggahan gambar wajib melewati browser direct client upload via <CldUploadWidget> untuk mem-bypass batas payload 4.5MB Vercel.
-3. Database Best Practice: Simpan HANYA string 'image_public_id' di tabel 'tasks' Supabase. DILARANG menyimpan hardcoded URL penuh di database!
+1. Next.js 16 App Router: Dilarang keras menambahkan 'use client' di file src/app/page.tsx atau tasks/page.tsx. Pertahankan Server Components untuk fetching data langsung ke Supabase!
+2. Zero-Compute Direct Upload: DILARANG mengunggah biner gambar melalui Server Action (formData.get('file')). Seluruh unggahan gambar wajib melewati browser direct client upload via <CldUploadWidget> (gunakan tombol type="button", folder "tasks", multiple: false, resourceType: "image", dan type-narrowing ketat pada callback onSuccess).
+3. Database Best Practice & Integritas Skema Modul 4–9:
+   - Simpan HANYA string 'image_public_id' di tabel 'tasks' Supabase (JANGAN URL penuh!).
+   - Kolom 'tasks.project_id' bertipe NOT NULL dan 'tasks.status' ber-CHECK ('todo', 'in_progress', 'done')! Maka 'createTaskWithMediaAction' WAJIB me-resolve 'project_id' (cek 'projects.user_id' atau 'projects.profile_id', atau buat proyek default jika kosong), memakai 'status: "todo"', dan memeriksa error insert Supabase!
 4. Remote Patterns: Pastikan domain 'res.cloudinary.com' terdaftar di images.remotePatterns pada 'next.config.ts'.
-5. Optimasi Media: Komponen tampilan wajib menggunakan <CldImage> dengan parameter 'format=\"auto\"', 'quality=\"auto\"', 'gravity=\"auto\"', dan 'placeholder=\"blur\"' untuk mencegah Cumulative Layout Shift (CLS = 0.00).
-6. Lifecycle Two-Phase Cleanup: Fungsi penghapusan tugas wajib memanggil 'cloudinary.uploader.destroy(public_id)' sebelum menghapus baris dari Supabase untuk mencegah file zombie.
-7. Gunakan token semantik Tailwind CSS (bg-card, border-border, text-card-foreground) yang konsisten mendukung Dark Mode dan Light Mode tanpa hardcoded hex colors.
+5. Optimasi Media Anti-Crash Next.js 16: <CldImage> WAJIB menyertakan 'blurDataURL' (string SVG shimmer base64 valid) bersama 'placeholder="blur"' agar Next.js 16 TIDAK melempar runtime error "missing blurDataURL property"! Sertakan juga 'format="auto"', 'quality="auto"', 'crop="fill"', dan 'gravity="auto"'.
+6. Lifecycle Two-Phase Cleanup: Fungsi 'deleteTaskWithMediaAction' wajib mendukung RBAC ('admin' atau pemilik task), memanggil 'cloudinary.uploader.destroy(public_id)' jika ada 'image_public_id', lalu menghapus baris Supabase sambil mengecek error delete, serta memanggil 'revalidatePath("/tasks")' dan 'revalidatePath("/tasks/kanban")'.
+7. Gunakan token semantik Tailwind CSS (bg-card, border-border, text-card-foreground) yang konsisten mendukung Dark Mode dan Light Mode.
 
 TARGET STRUKTUR BERKAS YANG DIBANGUN & DIINTEGRASIKAN:
 1. BERKAS 1: next.config.ts (UPDATE REMOTE PATTERNS)
@@ -8153,16 +9232,44 @@ TARGET STRUKTUR BERKAS YANG DIBANGUN & DIINTEGRASIKAN:
 2. BERKAS 2: supabase/migrations/05_tasks_media_schema.sql
    - Tambahkan kolom 'image_public_id TEXT' dan 'image_metadata JSONB DEFAULT \\'{}\\'::jsonb' pada tabel 'public.tasks', serta buat indeks pencarian 'idx_tasks_image_public_id'.
 3. BERKAS 3: src/components/media/media-upload-widget.tsx
-   - Client Component ('use client') yang merender <CldUploadWidget> dengan batasan 10MB, filter format gambar (jpg, png, webp), dan callback onSuccess yang meneruskan public_id.
+   - Client Component ('use client') merender <CldUploadWidget> (uploadPreset dari NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET || 'tasks_preset', batas 10MB, png/jpg/jpeg/webp, multiple: false, resourceType: 'image', folder: 'tasks'), gunakan useRef untuk menyimpan callback onSuccess agar tidak stale, narrowing type-safe di onSuccess, tombol type="button", serta preview gambar mini + badge public_id + tombol Hapus/Ganti jika sudah terunggah.
 4. BERKAS 4: src/components/tasks/task-card-media.tsx
-   - Client Component ('use client') yang merender gambar tugas menggunakan <CldImage> dengan aspect-video, AI crop (gravity=\"auto\"), f_auto, q_auto, dan blur placeholder.
+   - Client Component ('use client') merender <CldImage> dengan aspect-video, width={600}, height={338}, crop="fill", gravity="auto", format="auto", quality="auto", placeholder="blur", dan blurDataURL={SHIMMER_BLUR_DATA_URL} wajib agar 0 error runtime dan CLS = 0.00.
 5. BERKAS 5: src/actions/tasks-media.ts
-   - Server Actions ('use server'): fungsi 'createTaskWithMediaAction' untuk menyimpan tugas berlampiran gambar, dan 'deleteTaskWithMediaAction' yang mengeksekusi two-phase cleanup (destroy aset Cloudinary ➔ delete row Supabase ➔ revalidatePath('/tasks')).
-6. BERKAS 6: src/app/(dashboard)/tasks/page.tsx (INTEGRASI WAJIB!)
-   - Server Component (RSC): Mengambil data tugas dari Supabase, merender formulir tambah tugas yang dilengkapi <MediaUploadWidget />, dan merender kartu tugas yang memuat <TaskCardMedia /> secara terpadu.
+   - Server Actions ('use server'):
+     * 'createTaskWithMediaAction' (validasi judul >= 3, auth.getUser(), auto-resolve project_id aman user_id/profile_id + upsert profiles fallback, status 'todo', simpan image_public_id, pakai .select('id, image_public_id').single() & cek DB error)
+     * 'attachTaskMediaAction(taskId, imagePublicId)' (memungkinkan langsung melampirkan/mengganti foto pada tugas yang sudah ada dan menyimpan image_public_id ke Supabase seketika setelah upload Cloudinary selesai!)
+     * 'deleteTaskWithMediaAction' (cek user/admin RBAC, destroy aset Cloudinary, hapus row DB, revalidate '/tasks' & '/tasks/kanban').
+6. BERKAS 6: .../tasks/page.tsx & Komponen Form/Grid Eksisting (INTEGRASI WAJIB!)
+   - Perbarui form pembuatan tugas agar memuat <MediaUploadWidget /> + pratinjau foto, wajib meneruskan 'imagePublicId' ke 'createTaskWithMediaAction' (JANGAN sampai tersaring/terbuang oleh skema Zod lama createTaskAction!), reset state setelah submit & panggil 'router.refresh()'.
+   - Perluas interface Task agar mendukung 'image_public_id?: string | null', pasang <TaskCardMedia /> + tombol 'Lampirkan / Ganti Foto' (via attachTaskMediaAction) + tombol hapus dua-fase pada tiap kartu tugas.
 7. BERKAS 7: src/app/page.tsx (ROOT NAVIGATION RULE)
-   - Perbarui Landing Page root '/' dengan Hero CTA visual yang memuat tombol interaktif 'Buka Manajemen Tugas & Media ➔' yang mengarahkan pengguna langsung ke rute '/tasks'.`,
+   - Perbarui Landing Page root '/' dengan badge 'Minggu 10 · Cloudinary AI Media CDN' dan tombol Hero CTA menuju '/tasks' serta '/tasks/kanban'.`,
         tip: "Pastikan selalu menyertakan konfigurasi remotePatterns di next.config.ts dan simpan hanya public_id di database Supabase agar URL gambar dapat dimutasi secara dinamis tanpa migrasi database.",
+        outcome: {
+          hasUiImpact: true,
+          summary: "Merakit sekaligus sistem manajemen media Cloudinary lengkap: instalasi paket, next.config.ts remotePatterns, migrasi SQL image_public_id, widget upload langsung, komponen <CldImage>, Server Actions two-phase cleanup, serta integrasi ke /tasks dan Landing Page /.",
+          deliverables: [
+            {
+              item: "next.config.ts & supabase/migrations/05_tasks_media_schema.sql",
+              description: "Whitelist domain res.cloudinary.com serta penambahan kolom image_public_id dan image_metadata JSONB di tabel tasks."
+            },
+            {
+              item: "src/components/media/media-upload-widget.tsx & src/components/tasks/task-card-media.tsx",
+              description: "Komponen client <CldUploadWidget> (preview & badge public_id) dan <CldImage> (f_auto, q_auto, gravity='auto', blurDataURL valid)."
+            },
+            {
+              item: "src/actions/tasks-media.ts",
+              description: "Server Actions createTaskWithMediaAction, attachTaskMediaAction (tugas eksisting), dan deleteTaskWithMediaAction (two-phase cleanup)."
+            },
+            {
+              item: ".../tasks/page.tsx, Form/Grid eksisting & src/app/page.tsx",
+              description: "Integrasi widget unggah di form, tombol 'Lampirkan / Ganti Foto' & cover gambar pada kartu tugas /tasks, serta Hero CTA Landing Page '/'."
+            }
+          ],
+          whereToSee: "Buka http://localhost:3000/ (Hero CTA) dan http://localhost:3000/tasks (form tambah tugas dengan tombol upload Cloudinary & kartu tugas berfoto).",
+          uiDescription: "Formulir /tasks memuat tombol upload widget Cloudinary (bypass limit 4.5MB Vercel). Setelah foto diunggah & tugas disimpan, kartu tugas menampilkan thumbnail 16:9 tajam bebas layout shift (CLS 0.00); ketika tugas dihapus, aset di Cloudinary juga ikut musnah."
+        },
         steppedPrompts: [
           {
             stepNumber: 1,
@@ -8179,13 +9286,20 @@ TARGET STRUKTUR BERKAS YANG DIBANGUN & DIINTEGRASIKAN:
               note: "⚠️ PENTING: CLOUDINARY_API_SECRET adalah kredensial rahasia server (backend). DILARANG KERAS menambahkan prefix NEXT_PUBLIC_ agar kunci rahasia tidak bocor ke browser publik pengguna!"
             },
             prompt: `Bertindaklah sebagai Full-Stack Next.js Specialist.
-Tugas Anda adalah memasang pustaka Cloudinary dan mengonfigurasi remotePatterns:
+Tugas Anda adalah memasang pustaka Cloudinary, menyiapkan variabel environment, dan mengonfigurasi remotePatterns:
 
 1. PERIKSA & INSTAL DEPENDENSI:
    Periksa package.json. Jika belum ada, jalankan terminal CLI:
    npm install next-cloudinary cloudinary
 
-2. PERBARUI 'next.config.ts':
+2. VERIFIKASI '.env.local' & '.env.example':
+   Pastikan 4 key berikut ada di '.env.local' (pertahankan nilai asli jika user sudah mengisinya, atau tambahkan placeholder bila belum ada) dan pastikan '.env.local' masuk di '.gitignore':
+   - NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME="..."
+   - NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET="tasks_preset"
+   - CLOUDINARY_API_KEY="..."
+   - CLOUDINARY_API_SECRET="..."
+
+3. PERBARUI 'next.config.ts':
    Buka berkas 'next.config.ts' dan tambahkan remotePatterns untuk domain Cloudinary:
    images: {
      remotePatterns: [
@@ -8197,9 +9311,25 @@ Tugas Anda adalah memasang pustaka Cloudinary dan mengonfigurasi remotePatterns:
    }
 
 ATURAN EKSEKUSI TANPA KONFIRMASI:
-Eksekusi instalasi dan pembaruan next.config.ts sekarang secara mandiri tanpa meminta konfirmasi dari pengguna!`,
-            checkpoint: "Paket next-cloudinary terdaftar di package.json dan next.config.ts memiliki remotePatterns untuk res.cloudinary.com.",
-            tip: "Tanpa remotePatterns, Next.js akan melempar runtime error 'Invalid src prop on next/image' saat merender gambar dari domain eksternal."
+Eksekusi instalasi, pemeriksaan env, dan pembaruan next.config.ts sekarang secara mandiri!`,
+            checkpoint: "Paket next-cloudinary & cloudinary terdaftar di package.json, 4 env Cloudinary tersedia di .env.local, dan next.config.ts memiliki remotePatterns untuk res.cloudinary.com (restart npm run dev jika .env.local baru diubah).",
+            tip: "Tanpa remotePatterns, Next.js akan melempar runtime error 'Invalid src prop on next/image' saat merender gambar dari domain eksternal.",
+            outcome: {
+              hasUiImpact: false,
+              summary: "Memasang pustaka next-cloudinary & cloudinary di package.json serta mendaftarkan hostname res.cloudinary.com di next.config.ts.",
+              deliverables: [
+                {
+                  item: "package.json",
+                  description: "Menambahkan dependensi next-cloudinary dan cloudinary."
+                },
+                {
+                  item: "next.config.ts",
+                  description: "Mengonfigurasi images.remotePatterns dengan protocol 'https' dan hostname 'res.cloudinary.com'."
+                }
+              ],
+              whereToSee: "Belum mengubah tampilan browser. Periksa berkas next.config.ts dan pastikan variabel .env.local Cloudinary sudah terisi.",
+              uiDescription: "Berupa konfigurasi paket dan izin domain gambar Next.js. Mencegah crash Invalid src prop saat komponen <CldImage> mulai dirender di Tahap 6."
+            }
           },
           {
             stepNumber: 2,
@@ -8237,7 +9367,19 @@ Tuliskan DDL SQL:
 ATURAN EKSEKUSI TANPA KONFIRMASI:
 Tulis berkas migrasi SQL ini sekarang secara mandiri tanpa meminta konfirmasi pengguna!`,
             checkpoint: "Tabel tasks memiliki kolom image_public_id bertipe TEXT dan image_metadata bertipe JSONB di Supabase.",
-            tip: "Hanya simpan public_id (bukan URL penuh) agar aplikasi bebas memutasi transformasi gambar di frontend tanpa migrasi SQL berulang."
+            tip: "Hanya simpan public_id (bukan URL penuh) agar aplikasi bebas memutasi transformasi gambar di frontend tanpa migrasi SQL berulang.",
+            outcome: {
+              hasUiImpact: false,
+              summary: "Membuat skrip migrasi DDL PostgreSQL untuk menambahkan kolom pointer media (image_public_id) dan metadata pada tabel tasks.",
+              deliverables: [
+                {
+                  item: "supabase/migrations/05_tasks_media_schema.sql",
+                  description: "Penambahan kolom image_public_id (TEXT), image_metadata (JSONB), dan partial index idx_tasks_image_public_id."
+                }
+              ],
+              whereToSee: "Belum mengubah tampilan browser. Setelah dijalankan di Supabase Dashboard ➔ SQL Editor, cek dua kolom baru di Table Editor (tabel tasks).",
+              uiDescription: "Skrip migrasi skema database murni. Menyediakan tempat penyimpanan string public_id Cloudinary untuk tiap baris tugas."
+            }
           },
           {
             stepNumber: 3,
@@ -8258,18 +9400,35 @@ Tugas Anda adalah membangun komponen upload media berbasis <CldUploadWidget>:
 
 BUAT BERKAS: 'src/components/media/media-upload-widget.tsx' ('use client')
 1. Impor CldUploadWidget dari 'next-cloudinary'.
-2. Impor Button dari '@/components/ui/button' dan UploadCloud, CheckCircle2, Image from 'lucide-react'.
-3. Menerima props 'onUploadSuccess: (publicId: string, secureUrl: string) => void' dan opsional 'currentPublicId?: string'.
-4. Konfigurasikan CldUploadWidget:
-   - uploadPreset dari process.env.NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET || 'tasks_preset'
-   - options: maxFiles 1, maxFileSize 10485760 (10MB), clientAllowedFormats ['png', 'jpg', 'jpeg', 'webp']
-   - onSuccess: ekstrak public_id dan secure_url lalu panggil callback onUploadSuccess
-5. Sediakan tombol interaktif dengan styling Tailwind modern dan status indikator jika gambar sudah terpilih.
+2. Impor Button dari '@/components/ui/button' dan UploadCloud, CheckCircle2, Image as ImageIcon, Trash2 dari 'lucide-react'.
+3. Menerima props:
+   - onUploadSuccess: (publicId: string, secureUrl: string) => void
+   - opsional currentPublicId?: string | null
+   - opsional currentPreviewUrl?: string | null
+   - opsional onRemove?: () => void
+4. Konfigurasikan <CldUploadWidget>:
+   - Simpan onUploadSuccess di 'const onSuccessRef = useRef(onUploadSuccess)' (sinkronkan tiap render) agar callback onSuccess tidak pernah stale saat modal Cloudinary terbuka!
+   - uploadPreset={process.env.NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET || 'tasks_preset'}
+   - options: { maxFiles: 1, multiple: false, resourceType: 'image', folder: 'tasks', maxFileSize: 10485760, clientAllowedFormats: ['png', 'jpg', 'jpeg', 'webp'], sources: ['local', 'camera', 'url'] }
+   - onSuccess: Lakukan type narrowing aman (pastikan 'result.info && typeof result.info === "object" && "public_id" in result.info && "secure_url" in result.info'), lalu panggil 'onSuccessRef.current(String(result.info.public_id), String(result.info.secure_url))' (0 tipe any!).
+5. Sediakan tombol pemicu WAJIB bertipe 'type="button"' (agar tidak memicu submit form secara tak sengaja!), serta tampilkan preview gambar mini + badge kode 'currentPublicId' + tombol hapus/ganti apabila gambar sudah terunggah.
 
 ATURAN EKSEKUSI TANPA KONFIRMASI:
 Rakit komponen klien ini sekarang dengan penanganan error ramah pengguna!`,
-            checkpoint: "Komponen MediaUploadWidget siap dipasang di formulir dan dapat memicu modal unggah Cloudinary resmi.",
-            tip: "Direct Client Upload mem-bypass server Next.js sepenuhnya, sehingga Anda bebas mengunggah file hingga 10MB tanpa terkena limitasi Vercel 4.5MB."
+            checkpoint: "Komponen MediaUploadWidget terkompilasi tanpa error TypeScript dan siap memicu modal unggah Cloudinary resmi (pastikan NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME ada di .env.local & Signing Mode preset adalah Unsigned).",
+            tip: "Direct Client Upload mem-bypass server Next.js sepenuhnya (batas hingga 10MB, bebas limit Vercel 4.5MB). Ingat untuk menaruh type=\"button\" pada tombol pemicu dan restart npm run dev jika baru mengedit .env.local.",
+            outcome: {
+              hasUiImpact: false,
+              summary: "Merakit komponen Client Component <MediaUploadWidget /> memakai <CldUploadWidget> untuk unggahan browser langsung ke Cloudinary.",
+              deliverables: [
+                {
+                  item: "src/components/media/media-upload-widget.tsx",
+                  description: "Tombol pemicu dialog unggah Cloudinary (batas 10MB, format png/jpg/jpeg/webp) yang mengembalikan publicId & secureUrl."
+                }
+              ],
+              whereToSee: "Belum tampil di halaman web manapun karena komponen belum disematkan ke formulir tugas (baru dipasang ke /tasks di Tahap 6).",
+              uiDescription: "Komponen widget terisolasi siap pakai. Saat disambungkan ke TaskForm pada Tahap 6, mengklik tombol ini membuka modal Cloudinary untuk memilih atau menyeret foto."
+            }
           },
           {
             stepNumber: 4,
@@ -8292,22 +9451,37 @@ BUAT BERKAS: 'src/components/tasks/task-card-media.tsx' ('use client')
 1. Impor CldImage dari 'next-cloudinary'.
 2. Menerima props 'publicId?: string | null' dan 'title: string'.
 3. Jika publicId kosong/null, kembalikan null.
-4. Bungkus di dalam div berukuran 'relative w-full aspect-video rounded-xl overflow-hidden border bg-muted'.
-5. Render <CldImage>:
+4. Definisikan konstanta base64 SVG placeholder agar Next.js 16 TIDAK melempar error runtime "missing blurDataURL property":
+   const BLUR_DATA_URL = 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAwIiBoZWlnaHQ9IjMzOCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiBmaWxsPSIjZTRlNGU3Ii8+PC9zdmc+';
+5. Bungkus di dalam div berukuran 'relative w-full aspect-video rounded-xl overflow-hidden border bg-muted'.
+6. Render <CldImage>:
    - src={publicId}
    - width={600} height={338}
    - crop=\"fill\"
    - gravity=\"auto\" // AI smart salience / subject detection
    - format=\"auto\"  // f_auto
    - quality=\"auto\" // q_auto
-   - placeholder=\"blur\" // LQIP Blur-up (Zero CLS)
+   - placeholder=\"blur\"
+   - blurDataURL={BLUR_DATA_URL}
    - alt={\`Cover untuk \${title}\`}
    - className=\"object-cover w-full h-full transition-transform hover:scale-105 duration-300\"
 
 ATURAN EKSEKUSI TANPA KONFIRMASI:
 Buat komponen ini dengan styling Tailwind semantik yang mendukung Dark Mode dan Light Mode!`,
-            checkpoint: "Komponen TaskCardMedia merender gambar dengan aspek rasio terkunci 16:9, otomatisasi AVIF/WebP, dan tanpa layout shifting.",
-            tip: "Mengunci aspek rasio kontainer dan menyertakan width/height numerik menghasilkan skor Cumulative Layout Shift (CLS = 0.00) sempurna."
+            checkpoint: "Komponen TaskCardMedia merender gambar dengan aspek rasio terkunci 16:9, otomatisasi AVIF/WebP, blurDataURL valid (bebas runtime crash Next.js), dan tanpa layout shifting.",
+            tip: "Di Next.js 16, penggunaan placeholder=\"blur\" pada gambar remote (termasuk <CldImage>) WAJIB didampingi prop blurDataURL valid agar tidak melempar error runtime.",
+            outcome: {
+              hasUiImpact: false,
+              summary: "Merakit komponen Client Component <TaskCardMedia /> menggunakan <CldImage> untuk merender lampiran foto secara responsif dan teroptimasi CDN.",
+              deliverables: [
+                {
+                  item: "src/components/tasks/task-card-media.tsx",
+                  description: "Komponen <CldImage> berkontainer aspect-video (600x338), crop=\"fill\", gravity=\"auto\", format=\"auto\", quality=\"auto\", dan placeholder=\"blur\"."
+                }
+              ],
+              whereToSee: "Belum tampil di browser karena komponen belum dipanggil oleh kartu tugas di /tasks (baru disambungkan pada Tahap 6).",
+              uiDescription: "Komponen pratinjau gambar terisolasi tanpa layout shift. Ketika dipasang ke daftar tugas di Tahap 6, foto muncul dalam bingkai 16:9 dengan efek blur-up lalu tajam otomatis."
+            }
           },
           {
             stepNumber: 5,
@@ -8321,25 +9495,47 @@ Buat komponen ini dengan styling Tailwind semantik yang mendukung Dark Mode dan 
               description: "AI Agent akan merakit fungsi Server Action 'deleteTaskWithMediaAction' di src/actions/tasks-media.ts yang secara atomik memanggil cloudinary.uploader.destroy(publicId) untuk mencegah file sampah (zombie files) sebelum menghapus baris dari tabel PostgreSQL Supabase."
             },
             prompt: `Bertindaklah sebagai Backend Next.js Specialist.
-Tugas Anda adalah merakit Server Actions untuk siklus hidup media:
+Tugas Anda adalah merakit Server Actions untuk siklus hidup media yang kompatibel 100% dengan skema database Supabase (Modul 4–9):
 
 BUAT BERKAS: 'src/actions/tasks-media.ts' ('use server')
 1. Impor createClient dari '@/utils/supabase/server' dan revalidatePath dari 'next/cache'.
-2. Inisialisasi Cloudinary v2 SDK menggunakan CLOUDINARY_API_KEY dan CLOUDINARY_API_SECRET.
-3. Buat dan ekspor fungsi 'createTaskWithMediaAction(payload: { title: string; description?: string; imagePublicId?: string })':
-   - Validasi sesi pengguna auth.getUser()
-   - Simpan baris ke public.tasks menyertakan kolom image_public_id
-   - Panggil revalidatePath('/tasks')
-4. Buat dan ekspor fungsi 'deleteTaskWithMediaAction(taskId: string)':
-   - Ambil image_public_id dari baris database
-   - Jika ada image_public_id, panggil 'await cloudinary.uploader.destroy(image_public_id)'
-   - Hapus baris dari public.tasks
-   - Panggil revalidatePath('/tasks')
+2. Impor v2 as cloudinary dari 'cloudinary' lalu konfigurasikan cloud_name (NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME), api_key (CLOUDINARY_API_KEY), dan api_secret (CLOUDINARY_API_SECRET).
+3. Sediakan helper 'resolveTargetProjectId(supabase, userId)':
+   - Cari proyek milik user via .from('projects').select('id').eq('user_id', userId).limit(1).maybeSingle() — jika error/kosong coba .eq('profile_id', userId).limit(1).maybeSingle(), lalu .select('id').limit(1).maybeSingle(). Jika tabel projects benar-benar kosong, lakukan upsert aman pada 'public.profiles' untuk userId dulu lalu sisipkan proyek default 'Proyek Utama (General)' dan pakai ID-nya (menghindari error 23502 NOT NULL pada tasks.project_id maupun FK profiles!).
+4. Buat dan ekspor fungsi 'createTaskWithMediaAction(payload: { title: string; description?: string; imagePublicId?: string | null })':
+   - Validasi judul minimal 3 karakter.
+   - Cek sesi user via 'await supabase.auth.getUser()'. Jika null, return { success: false, error: 'Unauthorized' }.
+   - Panggil 'resolveTargetProjectId', lalu insert ke 'public.tasks' menyertakan: title, description: payload.description?.trim() || null, status: 'todo' (kompatibel CHECK constraint Kanban Modul 9!), user_id: user.id, project_id (jika ada), dan image_public_id: payload.imagePublicId || null.
+   - Gunakan '.select("id, image_public_id").single()' untuk memastikan baris & public_id benar-benar tersimpan di PostgreSQL! Jika error, return { success: false, error: error.message }.
+   - Panggil revalidatePath('/tasks') dan revalidatePath('/tasks/kanban'), lalu return { success: true, data }.
+5. Buat dan ekspor fungsi 'attachTaskMediaAction(taskId: string, imagePublicId: string)':
+   - Cek sesi user & role profil ('admin' vs pemilik task.user_id / null).
+   - Update kolom 'image_public_id' pada 'public.tasks' menggunakan '.eq("id", taskId).select("id, image_public_id").maybeSingle()' agar penolakan 0-row terdeteksi!
+   - Panggil revalidatePath('/tasks') dan revalidatePath('/tasks/kanban'), lalu return { success: true, data }.
+6. Buat dan ekspor fungsi 'deleteTaskWithMediaAction(taskId: string)':
+   - Cek sesi user dan role profil dari 'public.profiles' ('admin' atau 'member').
+   - Ambil 'image_public_id, user_id' dari tabel 'tasks' where id = taskId.
+   - Izinkan hapus bila role === 'admin' atau task.user_id === user.id atau task.user_id === null; jika bukan, return { success: false, error: 'Akses ditolak' }.
+   - Jika ada 'task.image_public_id' dan 'process.env.CLOUDINARY_API_SECRET', panggil 'await cloudinary.uploader.destroy(task.image_public_id)' dalam try/catch.
+   - Hapus baris dari 'public.tasks' dan periksa error delete Supabase!
+   - Panggil revalidatePath('/tasks') dan revalidatePath('/tasks/kanban'), lalu return { success: true }.
 
 ATURAN EKSEKUSI TANPA KONFIRMASI:
 Rakit Server Actions ini secara mandiri dengan penanganan error komprehensif!`,
-            checkpoint: "Fungsi deleteTaskWithMediaAction berhasil menghapus file fisik di Cloudinary sebelum menghapus baris data di Supabase.",
-            tip: "Pembersihan dua fase menjamin tidak ada aset zombie yang tertinggal di Cloudinary saat data dihapus oleh pengguna."
+            checkpoint: "createTaskWithMediaAction (tugas baru) dan attachTaskMediaAction (tugas eksisting) keduanya memverifikasi public_id tersimpan di tabel tasks Supabase (.select('id, image_public_id')), serta deleteTaskWithMediaAction membersihkan Cloudinary & Supabase.",
+            tip: "Pembersihan dua fase menjamin tidak ada aset zombie yang tertinggal di Cloudinary saat data dihapus oleh pengguna.",
+            outcome: {
+              hasUiImpact: false,
+              summary: "Membangun Server Actions penyimpanan tugas baru (createTaskWithMediaAction), lampiran foto pada tugas eksisting (attachTaskMediaAction), serta penghapusan dua fase (Cloudinary destroy lalu hapus baris PostgreSQL).",
+              deliverables: [
+                {
+                  item: "src/actions/tasks-media.ts",
+                  description: "Fungsi createTaskWithMediaAction, attachTaskMediaAction (.select('id, image_public_id') verifikasi DB), dan deleteTaskWithMediaAction ('use server') yang memanggil cloudinary.uploader.destroy()."
+                }
+              ],
+              whereToSee: "Belum mengubah tampilan browser. Akan terhubung dengan tombol simpan dan hapus tugas di halaman /tasks pada Tahap 6.",
+              uiDescription: "Berjalan sebagai Server Actions backend Next.js. Menjamin ketika sebuah tugas dihapus, file gambarnya di Cloudinary juga otomatis terhapus sehingga kuota storage tetap bersih."
+            }
           },
           {
             stepNumber: 6,
@@ -8355,24 +9551,46 @@ Rakit Server Actions ini secara mandiri dengan penanganan error komprehensif!`,
               title: "100% Diotomasi oleh AI Agent",
               description: "AI Agent akan menghubungkan MediaUploadWidget ke formulir TaskForm dan TaskCardMedia ke daftar kartu tugas, serta memperbarui landing page src/app/page.tsx sesuai Root Navigation Rule."
             },
-            prompt: `Bertindaklah as Full-Stack Architect.
-Tugas Anda adalah menuntaskan integrasi antarmuka secara end-to-end:
+            prompt: `Bertindaklah sebagai Full-Stack Architect & Next.js 16 Specialist.
+Tugas Anda adalah menuntaskan integrasi antarmuka upload & tampilan gambar secara end-to-end ke komponen proyek yang sudah ada (DILARANG mengedit file yang tidak terpakai oleh URL aktif!):
 
-1. BUKA & PERBARUI 'src/app/(dashboard)/tasks/page.tsx':
-   - Pastikan halaman tetap sebagai React Server Component (RSC) murni.
-   - Sambungkan MediaUploadWidget pada formulir tambah tugas sehingga pengguna dapat memilih gambar sebelum menyimpan.
-   - Sambungkan TaskCardMedia pada setiap kartu tugas sehingga lampiran gambar terender dengan memukau.
-   - Sambungkan tombol hapus ke Server Action deleteTaskWithMediaAction.
+1. DETEKSI & PERBARUI HALAMAN '/tasks' + KOMPONEN FORM & DAFTAR TUGAS EKSISTING:
+   - Periksa di repositori Anda apakah halaman daftar tugas berada di 'src/app/(dashboard)/tasks/page.tsx' atau 'src/app/tasks/page.tsx', serta telusuri komponen Form ('create-task-form.tsx' / 'task-form.tsx') dan Grid/List ('animated-task-grid.tsx' atau kartu inline) yang sedang dirender oleh halaman '/tasks'.
+   - Pertahankan 'tasks/page.tsx' sebagai React Server Component (RSC) murni tanpa 'use client', pastikan query Supabase menyertakan kolom 'image_public_id' (misal .select('*')), dan perluas interface/type Task agar memiliki properti 'image_public_id?: string | null'.
+   - Pada komponen Client Form tambah tugas ('create-task-form.tsx' / 'task-form.tsx'):
+     * Pasang '<MediaUploadWidget />', simpan state 'imagePublicId' dan 'previewUrl', serta tampilkan preview gambar + badge public_id sebelum form disubmit.
+     * KRUSIAL: Pastikan saat submit form, nilai 'imagePublicId' BENAR-BENAR dikirim ke Supabase lewat 'createTaskWithMediaAction({ title, description, imagePublicId })' (ATAU jika form masih memakai createTaskAction + hidden input, perbarui juga 'taskSchema' & 'createTaskAction' agar menyertakan 'image_public_id' sehingga TIDAK PERNAH tersaring/hilang oleh validasi Zod!).
+     * Tampilkan error jika gagal, lalu reset state gambar + panggil 'router.refresh()' saat berhasil!
+   - Pada komponen Client Grid/List kartu tugas:
+     * Render '<TaskCardMedia publicId={task.image_public_id} title={task.title} />' di dalam setiap kartu tugas yang memiliki lampiran gambar.
+     * Sediakan juga tombol aksi 'Lampirkan / Ganti Foto' via '<MediaUploadWidget />' + 'attachTaskMediaAction(task.id, publicId)' (+ 'router.refresh()') supaya tugas yang SUDAH ADA bisa langsung dilampiri foto dan public_id tersimpan seketika ke Supabase saat upload selesai!
+     * Pastikan aksi hapus memanggil 'deleteTaskWithMediaAction(task.id)' (+ 'router.refresh()') agar foto di Cloudinary dan baris di Supabase terhapus bersamaan.
 
-2. PERBARUI LANDING PAGE ROOT: 'src/app/page.tsx' (ROOT NAVIGATION RULE):
-   - Buka berkas 'src/app/page.tsx'.
-   - Pastikan halaman root '/' menyajikan Hero Section modern dengan CTA yang jelas.
-   - Tambahkan tombol Hero CTA utama: 'Buka Manajemen Tugas & Media ➔' yang menautkan pengunjung langsung ke rute '/tasks'.
+2. PERBARUI LANDING PAGE ROOT: 'src/app/page.tsx' (WAJIB TERLIHAT BERUBAH DI /!)
+   - Buka dan EDIT berkas 'src/app/page.tsx'.
+   - Perbarui badge modul di Hero section menjadi 'Minggu 10 · Cloudinary AI Media CDN'.
+   - Pasang tombol Hero CTA utama: 'Buka Manajemen Tugas & Media ➔' menuju '/tasks' serta pertahankan tautan menuju '/tasks/kanban'.
 
 ATURAN EKSEKUSI TANPA KONFIRMASI:
-Selesaikan perakitan kedua berkas ini sekarang secara mandiri tanpa meminta konfirmasi dari pengguna!`,
-            checkpoint: "Buka http://localhost:3000/tasks di peramban; formulir dapat mengunggah gambar via widget, kartu tugas menampilkan gambar teroptimasi, dan halaman root / memiliki tombol CTA langsung.",
-            tip: "Sesuai Root Navigation Rule di AGENTS.md, halaman root tidak boleh menampilkan template Next.js default polos."
+Deteksi berkas aktif dan selesaikan seluruh integrasi end-to-end di atas secara mandiri tanpa meminta konfirmasi dari pengguna!`,
+            checkpoint: "Buka http://localhost:3000/ (terlihat badge Minggu 10 & CTA ke /tasks), klik ke /tasks, unggah gambar lewat MediaUploadWidget lalu simpan tugas: kartu tugas langsung menampilkan gambar dari Cloudinary (<CldImage>) dan tetap muncul setelah refresh, serta hapus tugas juga menghapus aset di Cloudinary.",
+            tip: "Sesuai Root Navigation Rule di AGENTS.md, halaman root tidak boleh menampilkan template Next.js default polos.",
+            outcome: {
+              hasUiImpact: true,
+              summary: "Mengintegrasikan MediaUploadWidget, TaskCardMedia, attachTaskMediaAction, dan deleteTaskWithMediaAction ke komponen /tasks eksisting, serta memperbarui Hero CTA Landing Page /.",
+              deliverables: [
+                {
+                  item: ".../tasks/page.tsx & Form/Grid eksisting",
+                  description: "Menyematkan <MediaUploadWidget /> di form tambah tugas (anti-Zod-strip), <TaskCardMedia /> + 'Lampirkan / Ganti Foto' pada tiap kartu tugas, dan hapus dua-fase."
+                },
+                {
+                  item: "src/app/page.tsx",
+                  description: "Landing Page root dengan badge Minggu 10 dan tombol Hero CTA ke '/tasks' serta '/tasks/kanban'."
+                }
+              ],
+              whereToSee: "Buka http://localhost:3000/ (klik tombol CTA ke /tasks) lalu uji langsung di http://localhost:3000/tasks.",
+              uiDescription: "Di /tasks kini terlihat tombol unggah foto di formulir dan pratinjau foto 16:9 pada setiap kartu tugas berlampiran. Unggah foto via modal widget, simpan tugas, lalu lihat gambar langsung termuat tajam via Cloudinary CDN."
+            }
           }
         ]
       }
@@ -8862,127 +10080,222 @@ useEffect(() => {
       prerequisites: [
         "Sudah menyelesaikan Modul 9 (Kanban Board Drag & Drop) dan Modul 10 (Media CDN)",
         "Tabel public.tasks sudah memiliki kolom id, title, status, position, dan image_public_id",
-        "Kredensial Supabase (NEXT_PUBLIC_SUPABASE_URL dan NEXT_PUBLIC_SUPABASE_ANON_KEY) sudah terpasang di .env.local",
-        "Akses ke Supabase Studio (Database ➔ Publications) untuk mengaktifkan replikasi tabel"
+        "Kredensial Supabase (NEXT_PUBLIC_SUPABASE_URL dan NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY / NEXT_PUBLIC_SUPABASE_ANON_KEY) sudah terpasang di .env.local",
+        "Akses ke Supabase Studio (Database ➔ Publications / SQL Editor) untuk mengaktifkan replikasi tabel"
       ],
       warningZone: {
-        title: "Peringatan Wajib Aktivasi Publikasi Database",
-        desc: "Jika tabel belum didaftarkan ke publikasi 'supabase_realtime', channel subscription di React akan berstatus SUBSCRIBED namun tidak akan pernah menerima event mutasi data apa pun. Pastikan Anda mengeksekusi DDL publikasi di Tahap 1!"
+        title: "Peringatan Wajib: Publikasi Idempoten, REPLICA IDENTITY, & Kebijakan RLS SELECT",
+        desc: "1) Jika tabel belum didaftarkan ke publikasi 'supabase_realtime', subscription akan berstatus SUBSCRIBED namun menerima 0 event. 2) Jika Anda mengaktifkan RLS pada public.tasks sebelum Modul 12, WAJIB sertakan policy SELECT/INSERT/UPDATE/DELETE agar CRUD /tasks & /tasks/kanban tidak terblokir!"
       },
       steps: [
         {
           stepNumber: 1,
-          instruction: "Daftarkan tabel public.tasks ke dalam publikasi supabase_realtime di PostgreSQL",
-          code: `-- EKSEKUSI DI SUPABASE DASHBOARD > SQL EDITOR:
-ALTER PUBLICATION supabase_realtime ADD TABLE public.tasks;
+          badge: "Aktivasi Publikasi CDC (Idempoten)",
+          instruction: "Daftarkan public.tasks ke publikasi supabase_realtime & aktifkan REPLICA IDENTITY FULL",
+          code: `-- EKSEKUSI DI SUPABASE DASHBOARD > SQL EDITOR (IDEMPOTEN & AMAN DIULANG):
+DO $$
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_publication_tables
+    WHERE pubname = 'supabase_realtime'
+      AND schemaname = 'public'
+      AND tablename = 'tasks'
+  ) THEN
+    ALTER PUBLICATION supabase_realtime ADD TABLE public.tasks;
+  END IF;
+END $$;
+
+-- Kirim seluruh kolom lama saat UPDATE/DELETE agar payload.old lengkap
+ALTER TABLE public.tasks REPLICA IDENTITY FULL;
 
 -- VERIFIKASI STATUS PUBLIKASI:
 SELECT tablename FROM pg_publication_tables WHERE pubname = 'supabase_realtime';`,
-          language: "sql"
+          language: "sql",
+          explanation: "Menggunakan blok DO $$ IF NOT EXISTS mencegah error 42710 apabila tabel tasks sudah pernah ditambahkan ke publikasi supabase_realtime sebelumnya.",
+          actionType: "manual",
+          targetPromptStep: 1
         },
         {
           stepNumber: 2,
-          instruction: "Buat custom hook useRealtimeTasks dengan listener postgres_changes dan auto-cleanup",
+          badge: "Custom Hook CDC Anti-Leak",
+          instruction: "Buat custom hook useRealtimeTasks dengan useRef callbacks, status tracking, & removeChannel",
           code: `"use client";
 
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { createClient } from "@/utils/supabase/client";
-import type { Task } from "@/types/task";
+import type { KanbanTask } from "@/types/kanban";
 
-export function useRealtimeTasks(
-  onInsert: (task: Task) => void,
-  onUpdate: (task: Task) => void,
-  onDelete: (id: string) => void
-) {
+export type RealtimeStatus = "CONNECTING" | "SUBSCRIBED" | "CLOSED" | "CHANNEL_ERROR";
+
+export function useRealtimeTasks({
+  onInsert,
+  onUpdate,
+  onDelete,
+  onStatusChange,
+}: {
+  onInsert: (task: KanbanTask) => void;
+  onUpdate: (task: KanbanTask) => void;
+  onDelete: (id: string) => void;
+  onStatusChange?: (status: RealtimeStatus) => void;
+}) {
+  const onInsertRef = useRef(onInsert);
+  const onUpdateRef = useRef(onUpdate);
+  const onDeleteRef = useRef(onDelete);
+  const onStatusRef = useRef(onStatusChange);
+
+  useEffect(() => {
+    onInsertRef.current = onInsert;
+    onUpdateRef.current = onUpdate;
+    onDeleteRef.current = onDelete;
+    onStatusRef.current = onStatusChange;
+  });
+
   useEffect(() => {
     const supabase = createClient();
 
     const channel = supabase
-      .channel("tasks-realtime-channel")
+      .channel("tasks-cdc-sync")
       .on(
         "postgres_changes",
         { event: "INSERT", schema: "public", table: "tasks" },
-        (payload) => onInsert(payload.new as Task)
+        (payload) => onInsertRef.current(payload.new as KanbanTask)
       )
       .on(
         "postgres_changes",
         { event: "UPDATE", schema: "public", table: "tasks" },
-        (payload) => onUpdate(payload.new as Task)
+        (payload) => onUpdateRef.current(payload.new as KanbanTask)
       )
       .on(
         "postgres_changes",
         { event: "DELETE", schema: "public", table: "tasks" },
-        (payload) => onDelete(payload.old.id as string)
+        (payload) => {
+          const oldRow = payload.old as { id?: string } | null;
+          if (oldRow?.id) onDeleteRef.current(oldRow.id);
+        }
       )
-      .subscribe();
+      .subscribe((status) => {
+        if (status === "SUBSCRIBED") onStatusRef.current?.("SUBSCRIBED");
+        else if (status === "CLOSED") onStatusRef.current?.("CLOSED");
+        else if (status === "CHANNEL_ERROR" || status === "TIMED_OUT") {
+          onStatusRef.current?.("CHANNEL_ERROR");
+        }
+      });
 
     return () => {
       supabase.removeChannel(channel);
     };
-  }, [onInsert, onUpdate, onDelete]);
+  }, []);
 }`,
-          language: "typescript"
+          language: "typescript",
+          explanation: "Menyimpan callback di useRef dan memakai dependency array [] mencegah unmount-remount WebSocket tiap kali KanbanBoard re-render, serta memakai tipe KanbanTask dari @/types/kanban.",
+          actionType: "manual",
+          targetPromptStep: 2
         },
         {
           stepNumber: 3,
-          instruction: "Integrasikan hook useRealtimeTasks ke dalam komponen Kanban Board interaktif",
-          code: `// Hubungkan hook ke state lokal kanban dengan deduplikasi ID
-useRealtimeTasks(
-  useCallback((newTask) => {
-    setTasks((prev) => prev.some((t) => t.id === newTask.id) ? prev : [newTask, ...prev]);
-  }, []),
-  useCallback((updatedTask) => {
-    setTasks((prev) => prev.map((t) => t.id === updatedTask.id ? updatedTask : t));
-  }, []),
-  useCallback((deletedId) => {
-    setTasks((prev) => prev.filter((t) => t.id !== deletedId));
-  }, [])
-);`,
-          language: "typescript"
+          badge: "Sinkronisasi State Kanban",
+          instruction: "Hubungkan useRealtimeTasks ke KanbanBoard memakai commitLocalTasks & guard isDraggingRef",
+          code: `// Di dalam src/components/kanban/kanban-board.tsx:
+useRealtimeTasks({
+  onInsert: (incoming) => {
+    if (isDraggingRef.current) return;
+    const normalized = normalizeIncomingTask(incoming);
+    const prev = tasksRef.current;
+    const next = prev.some((t) => t.id === normalized.id)
+      ? prev.map((t) => (t.id === normalized.id ? normalized : t))
+      : [...prev, normalized];
+    commitLocalTasks(next);
+  },
+  onUpdate: (incoming) => {
+    if (isDraggingRef.current) return;
+    const normalized = normalizeIncomingTask(incoming);
+    commitLocalTasks(
+      tasksRef.current.map((t) => (t.id === normalized.id ? normalized : t))
+    );
+  },
+  onDelete: (deletedId) => {
+    if (isDraggingRef.current) return;
+    commitLocalTasks(tasksRef.current.filter((t) => t.id !== deletedId));
+  },
+  onStatusChange: (status) => setRealtimeStatus(status),
+});`,
+          language: "typescript",
+          explanation: "Selalu perbarui lewat commitLocalTasks (tasksRef + setTasks) dan lewati mutasi masuk selama pengguna sedang men-drag kartu (isDraggingRef) agar drag aktif tidak rusak.",
+          actionType: "manual",
+          targetPromptStep: 3
         },
         {
           stepNumber: 4,
+          badge: "Presence CRDT & Cleanup",
           instruction: "Implementasikan pelacakan rekan tim aktif menggunakan Supabase Presence",
-          code: `const channel = supabase.channel('kanban-presence', {
-  config: { presence: { key: currentUser.id } }
+          code: `// Di dalam src/hooks/use-realtime-presence.ts:
+const channel = supabase.channel(roomName, {
+  config: { presence: { key: currentUser.id } },
 });
 
 channel
   .on('presence', { event: 'sync' }, () => {
-    const state = channel.presenceState();
+    const state = channel.presenceState<PresenceUser>();
     setOnlineUsers(Object.values(state).flat());
   })
   .subscribe(async (status) => {
     if (status === 'SUBSCRIBED') {
-      await channel.track({ name: currentUser.fullName, avatar: currentUser.avatarUrl });
+      await channel.track({
+        id: currentUser.id,
+        name: currentUser.name,
+        avatar: currentUser.avatar,
+        onlineAt: new Date().toISOString(),
+      });
     }
-  });`,
-          language: "typescript"
+  });
+
+// Wajib cleanup:
+return () => {
+  supabase.removeChannel(channel);
+};`,
+          language: "typescript",
+          explanation: "Presence disimpan murni di memori server Elixir dan otomatis memicu leave saat tab browser ditutup.",
+          actionType: "manual",
+          targetPromptStep: 4
         },
         {
           stepNumber: 5,
-          instruction: "Implementasikan indikator mengetik ephemeral menggunakan Supabase Broadcast",
-          code: `// Kirim sinyal saat mengetik tanpa beban database
-const broadcastTyping = (isTyping: boolean) => {
-  channel.send({
+          badge: "Ephemeral Broadcast (self: false)",
+          instruction: "Implementasikan indikator mengetik & dragging ephemeral menggunakan Supabase Broadcast",
+          code: `// Inisialisasi channel Broadcast dengan self: false agar pengirim tidak melihat notifikasinya sendiri
+const broadcastChannel = supabase.channel('kanban-activity', {
+  config: { broadcast: { self: false } },
+});
+
+const notifyTyping = () => {
+  broadcastChannel.send({
     type: 'broadcast',
     event: 'typing',
-    payload: { user: currentUser.fullName, isTyping }
+    payload: { user: currentUser.name, action: 'mengetik tugas baru...' },
   });
 };`,
-          language: "typescript"
+          language: "typescript",
+          explanation: "Mengatur broadcast: { self: false } mencegah pesan 'Anda sedang mengetik...' muncul di layar Anda sendiri, dan mengirim langsung via RAM tanpa query database.",
+          actionType: "manual",
+          targetPromptStep: 5
         },
         {
           stepNumber: 6,
+          badge: "Uji Multi-Window Real-Time",
           instruction: "Buka dua jendela browser berdampingan (Normal vs Incognito) untuk menguji sinkronisasi < 50ms",
           code: `# Buka jendela peramban utama:
 http://localhost:3000/tasks/kanban
 
-# Buka jendela incognito / peramban kedua:
+# Buka jendela incognito / peramban kedua (login dengan akun/sesi kedua bila ada):
 http://localhost:3000/tasks/kanban
 
-# Geser kartu tugas di jendela A dan amati pergeseran otomatis di jendela B!`,
-          language: "bash"
+# 1. Cek badge 'Realtime Sync: Connected ⚡' & avatar Presence di header
+# 2. Ketik di form Tambah Cepat Jendela A -> indikator muncul di Jendela B
+# 3. Geser kartu di Jendela A -> kartu di Jendela B langsung berpindah!`,
+          language: "bash",
+          explanation: "Pengujian berdampingan memvalidasi seluruh pipeline Postgres Changes (persisten), Presence (CRDT online), dan Broadcast (ephemeral) secara end-to-end.",
+          actionType: "manual",
+          targetPromptStep: 6
         }
       ],
       aiPromptTemplate: {
@@ -8992,28 +10305,62 @@ Tugas Anda adalah mengintegrasikan sistem kolaborasi multi-pengguna real-time me
 
 LANGKAH PRE-KONDISI & VALIDASI DEPENDENSI:
 1. Pastikan '@supabase/ssr' dan '@supabase/supabase-js' sudah terpasang di package.json.
-2. Buat berkas migrasi SQL 'supabase/migrations/06_realtime_publications.sql':
-   ALTER PUBLICATION supabase_realtime ADD TABLE public.tasks;
+2. Buat berkas migrasi SQL IDEMPOTEN 'supabase/migrations/06_realtime_publications.sql' (aman dijalankan ulang tanpa error 42710):
+   - Blok DO $$ IF NOT EXISTS (...) THEN ALTER PUBLICATION supabase_realtime ADD TABLE public.tasks; END IF; END $$;
+   - ALTER TABLE public.tasks REPLICA IDENTITY FULL;
+   - Jika RLS diaktifkan (ALTER TABLE public.tasks ENABLE ROW LEVEL SECURITY), WAJIB sertakan policy lengkap (SELECT, INSERT, UPDATE, DELETE untuk authenticated owner / user_id IS NULL / role admin) agar fitur CRUD /tasks, Kanban, dan Upload Cloudinary tidak terblokir sebelum Modul 12!
+
+PERINGATAN KRUSIAL: DETEKSI STRUKTUR PROYEK & INTEGRASI END-TO-END LANGSUNG:
+- Perbarui LANGSUNG komponen 'src/components/kanban/kanban-board.tsx' eksisting dari Modul 9 (JANGAN membuat berkas board duplikat tak terpakai dan JANGAN menghapus perbaikan Modul 9 seperti KanbanCardPreview, MeasuringStrategy.Always, tasksRef, isDraggingRef, commitLocalTasks, dan useOptimistic!).
+- Deteksi lokasi rute aktif '.../tasks/kanban/page.tsx' ('src/app/(dashboard)/tasks/kanban/page.tsx' atau 'src/app/tasks/kanban/page.tsx') untuk memasok prop 'currentUser' ({ id, name, avatar }) dari sesi auth + profiles.
 
 BATASAN ARSITEKTUR KETAT:
-1. Client Component Boundary: Seluruh channel subscription WAJIB berada di komponen daun 'use client' (misal: 'src/hooks/use-realtime-tasks.ts' atau 'src/components/kanban/kanban-realtime-board.tsx'). DILARANG memanggil supabase.channel di Server Components.
-2. Anti-Memory-Leak: Setiap 'supabase.channel()' WAJIB menyertakan pembersihan di return useEffect: 'return () => { supabase.removeChannel(channel); };'.
-3. Deduplikasi State: Mencegah kemunculan item kembar saat Optimistic UI lokal disusul oleh event WebSocket INSERT dari server.
+1. Client Component Boundary: Seluruh channel subscription WAJIB berada di komponen/hook daun 'use client' ('src/hooks/*'). DILARANG memanggil supabase.channel di Server Components.
+2. Anti-Memory-Leak & Anti-Re-subscribe: Gunakan 'useRef' untuk callback di custom hook + dependency array minimal serta WAJIB memanggil 'return () => { supabase.removeChannel(channel); };' di useEffect.
+3. Deduplikasi & Catch-Up Re-fetch: Skip/tahan event masuk saat 'isDraggingRef.current === true', perbarui via 'commitLocalTasks' + ID deduplication, normalisasi status fallback ('pending'->'todo', 'completed'->'done'), tampilkan status real koneksi WebSocket ('Realtime Sync: Connected ⚡' saat SUBSCRIBED), dan panggil 'router.refresh()' saat reconnect / event window 'online'.
 4. Fitur Ephemeral Zero-DB:
-   - Presence: Tampilkan badge avatar anggota tim yang sedang aktif membuka papan kanban ('channel.presenceState()').
-   - Broadcast: Tampilkan indikator 'User X sedang memindahkan kartu...' atau 'User X sedang mengetik...'.
-5. Root Navigation Rule: Perbarui 'src/app/page.tsx' dengan Hero CTA interaktif 'Masuk ke Papan Kolaboratif Real-Time ➔' yang mengarahkan langsung ke '/tasks/kanban'.
-6. Zero TypeScript 'any' types.
+   - Presence: Tampilkan avatar anggota tim yang aktif via '<KanbanPresenceBar />' langsung di header papan Kanban.
+   - Broadcast: Gunakan SATU channel Broadcast berkonfigurasi '{ config: { broadcast: { self: false } } }' (agar pengirim tidak memicu indikator ke layarnya sendiri!), pasang form Quick-Add Tugas cepat + event drag untuk menyiarkan aktivitas ke '<KanbanTypingIndicator />' di atas kolom Todo.
+5. Root Navigation Rule: EDIT 'src/app/page.tsx' — perbarui badge hero menjadi 'WebSockets Real-Time Active ⚡' dan tombol Hero CTA utama 'Buka Papan Kolaborasi Real-Time ➔' menuju '/tasks/kanban' (pertahankan link ke '/tasks').
+6. Zero TypeScript 'any' types (gunakan KanbanTask dari '@/types/kanban').
 
 STRUKTUR BERKAS YANG WAJIB DIBUAT/DIPERBARUI:
-1. 'supabase/migrations/06_realtime_publications.sql': DDL penambahan tabel tasks ke publikasi supabase_realtime.
-2. 'src/hooks/use-realtime-tasks.ts': Custom hook menangani subscription postgres_changes (INSERT, UPDATE, DELETE) dengan fungsi pembersihan.
-3. 'src/hooks/use-realtime-presence.ts': Custom hook mengelola status pengguna online (Presence CRDT sync/join/leave).
-4. 'src/components/kanban/kanban-presence-bar.tsx': Komponen avatar bar menampilkan anggota tim yang aktif.
-5. 'src/components/kanban/kanban-typing-indicator.tsx': Komponen ephemeral broadcast untuk status interaksi pengguna.
-6. 'src/components/kanban/kanban-board.tsx': Menghubungkan hook real-time ke state Kanban sehingga sinkronisasi lintas browser berlangsung < 50ms tanpa reload.
-7. 'src/app/page.tsx': Memperbarui Landing Page root dengan tombol Hero CTA real-time.`,
-        tip: "Pastikan selalu menyertakan return () => { supabase.removeChannel(channel) } di dalam useEffect agar tidak terjadi kebocoran koneksi saat komponen unmount.",
+1. 'supabase/migrations/06_realtime_publications.sql': DDL idempoten publikasi supabase_realtime, REPLICA IDENTITY FULL, dan policy aman CRUD authenticated.
+2. 'src/hooks/use-realtime-tasks.ts': Custom hook CDC (INSERT, UPDATE, DELETE) berbasis useRef callbacks, status tracking, & removeChannel cleanup.
+3. 'src/hooks/use-realtime-presence.ts': Custom hook tracker Presence CRDT (sync/join/leave) + track & removeChannel cleanup.
+4. 'src/components/kanban/kanban-presence-bar.tsx': Komponen avatar bar bertumpuk penampil rekan tim online.
+5. 'src/components/kanban/kanban-typing-indicator.tsx': Banner indikator aktivitas mengetik / memindahkan kartu dengan auto-timeout 3 detik.
+6. 'src/components/kanban/kanban-board.tsx' & '.../tasks/kanban/page.tsx': Integrasi penuh CDC < 50ms, status real WebSocket, PresenceBar, Quick-Add + Broadcast ('self: false'), dan props 'currentUser' dari Server Component.
+7. 'src/app/page.tsx': Memperbarui Landing Page root dengan badge real-time & tombol Hero CTA menuju '/tasks/kanban'.`,
+        tip: "Pastikan return () => { supabase.removeChannel(channel) } selalu ada, simpan callback listener di useRef agar WebSocket tidak reconnect tiap render, serta pakai self: false pada Broadcast agar notifikasi hanya tampil di layar rekan tim.",
+        outcome: {
+          hasUiImpact: true,
+          summary: "Merakit sekaligus sistem kolaborasi multi-pengguna real-time berbasis WebSockets Supabase pada papan Kanban (publikasi CDC idempoten, Presence online users, Quick-Add + Broadcast 'self: false', status WebSocket live, dan Hero CTA root).",
+          deliverables: [
+            {
+              item: "supabase/migrations/06_realtime_publications.sql",
+              description: "Pendaftaran idempoten tabel public.tasks ke supabase_realtime, REPLICA IDENTITY FULL, serta policy aman CRUD agar /tasks tetap berjalan."
+            },
+            {
+              item: "src/hooks/use-realtime-tasks.ts & use-realtime-presence.ts",
+              description: "Custom hook CDC anti-reconnect (useRef callbacks + KanbanTask) dan tracker Presence CRDT lengkap dengan cleanup removeChannel."
+            },
+            {
+              item: "src/components/kanban/kanban-presence-bar.tsx & kanban-typing-indicator.tsx",
+              description: "Komponen UI barisan avatar rekan tim online (Presence) dan banner indikator mengetik/drag (Broadcast auto-reset 3 detik)."
+            },
+            {
+              item: "src/components/kanban/kanban-board.tsx & .../tasks/kanban/page.tsx",
+              description: "Integrasi CDC < 50ms dengan commitLocalTasks, status real WebSocket, form Tambah Cepat, PresenceBar, Broadcast self:false, dan props currentUser."
+            },
+            {
+              item: "src/app/page.tsx",
+              description: "Memperbarui Hero badge 'WebSockets Real-Time Active ⚡' dan CTA 'Buka Papan Kolaborasi Real-Time ➔' menuju '/tasks/kanban'."
+            }
+          ],
+          whereToSee: "Buka dua jendela browser berdampingan (Normal & Incognito) lewat http://localhost:3000/ menuju http://localhost:3000/tasks/kanban.",
+          uiDescription: "Header /tasks/kanban menampilkan badge 'Realtime Sync: Connected ⚡' dan avatar rekan yang online. Memindahkan kartu atau mengetik tugas di Jendela A langsung memperbarui Jendela B dalam milidetik tanpa refresh halaman."
+        },
         steppedPrompts: [
           {
             stepNumber: 1,
@@ -9028,31 +10375,79 @@ STRUKTUR BERKAS YANG WAJIB DIBUAT/DIPERBARUI:
               description: "Buka dashboard Supabase Studio ➔ Database ➔ Publications ➔ Pastikan tabel tasks tercentang di publikasi supabase_realtime, atau jalankan skrip DDL di SQL Editor. Buka simulator interaktif di bawah untuk panduan visual langkah demi langkah.",
               simulatorKey: "supabase-realtime-studio",
               codeSnippet: {
-                code: `-- 1. DAFTARKAN TABEL TASKS KE PUBLIKASI REALTIME
-ALTER PUBLICATION supabase_realtime ADD TABLE public.tasks;
+                code: `-- 1. DAFTARKAN TABEL TASKS KE PUBLIKASI REALTIME SECARA IDEMPOTEN (CEGAH ERROR 42710)
+DO $$
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_publication_tables
+    WHERE pubname = 'supabase_realtime'
+      AND schemaname = 'public'
+      AND tablename = 'tasks'
+  ) THEN
+    ALTER PUBLICATION supabase_realtime ADD TABLE public.tasks;
+  END IF;
+END $$;
 
--- 2. PASTIKAN ROW LEVEL SECURITY TETAP AKTIF
+-- 2. KIRIM SELURUH KOLOM LAMA SAAT UPDATE/DELETE
+ALTER TABLE public.tasks REPLICA IDENTITY FULL;
+
+-- 3. AKTIFKAN RLS DISERTAI POLICY AMAN SEMENTARA AGAR /tasks, KANBAN, & CLOUDINARY TIDAK TERBLOKIR
 ALTER TABLE public.tasks ENABLE ROW LEVEL SECURITY;
 
--- 3. VERIFIKASI STATUS PUBLIKASI
-SELECT * FROM pg_publication_tables WHERE pubname = 'supabase_realtime';`,
+DROP POLICY IF EXISTS "Realtime tasks authenticated access" ON public.tasks;
+CREATE POLICY "Realtime tasks authenticated access"
+ON public.tasks
+FOR ALL
+TO authenticated
+USING (
+  auth.uid() = user_id
+  OR user_id IS NULL
+  OR EXISTS (
+    SELECT 1 FROM public.profiles pr
+    WHERE pr.id = auth.uid() AND pr.role = 'admin'
+  )
+)
+WITH CHECK (
+  auth.uid() = user_id
+  OR user_id IS NULL
+  OR EXISTS (
+    SELECT 1 FROM public.profiles pr
+    WHERE pr.id = auth.uid() AND pr.role = 'admin'
+  )
+);
+
+-- 4. VERIFIKASI STATUS PUBLIKASI
+SELECT tablename FROM pg_publication_tables WHERE pubname = 'supabase_realtime';`,
                 language: "sql"
               },
-              note: "⚠️ PERINGATAN: Tanpa mendaftarkan tabel ke publikasi supabase_realtime, klien React tidak akan pernah menerima event mutasi data meskipun kode JavaScript sudah benar!"
+              note: "⚠️ PERINGATAN: Tanpa mendaftarkan tabel ke publikasi supabase_realtime, klien React tidak akan menerima event mutasi data apa pun! Blok RLS di atas sengaja menyertakan policy SELECT/INSERT/UPDATE/DELETE agar fitur CRUD, Kanban, dan Cloudinary dari Modul 6–10 tetap lancar sebelum diperketat per operasi di Modul 12."
             },
             prompt: `Bertindaklah sebagai Database Engineer.
-Tugas Anda adalah merakit skrip migrasi SQL untuk mengaktifkan fitur Realtime pada tabel tasks:
+Tugas Anda adalah merakit skrip migrasi SQL idempoten untuk mengaktifkan Realtime Change Data Capture (CDC) pada tabel public.tasks tanpa memutus fitur CRUD yang sudah ada:
 
 BUAT BERKAS: 'supabase/migrations/06_realtime_publications.sql'
-Tuliskan DDL SQL:
-1. ALTER PUBLICATION supabase_realtime ADD TABLE public.tasks;
-2. Pastikan tabel public.tasks memiliki RLS policy SELECT yang valid untuk authenticated users.
-3. Tambahkan komentar SQL informatif mengenai Change Data Capture (CDC).
+Tuliskan DDL SQL yang mencakup:
+1. Blok idempoten DO $$ IF NOT EXISTS (...) THEN ALTER PUBLICATION supabase_realtime ADD TABLE public.tasks; END IF; END $$; (mencegah error 42710 jika dijalankan ulang!).
+2. ALTER TABLE public.tasks REPLICA IDENTITY FULL; (agar event UPDATE/DELETE menyertakan data payload.old lengkap).
+3. Aktifkan RLS beserta kebijakan sementara yang mengizinkan authenticated user (pemilik user_id, baris legacy user_id IS NULL, atau role admin di profiles) melakukan SELECT, INSERT, UPDATE, dan DELETE sehingga fitur /tasks, /tasks/kanban, dan upload media tetap berjalan mulus sebelum Modul 12!
+4. Sertakan komentar SQL tentang CDC & query verifikasi pg_publication_tables.
 
 ATURAN EKSEKUSI TANPA KONFIRMASI:
 Buat berkas migrasi SQL ini sekarang secara mandiri!`,
-            checkpoint: "Tabel public.tasks terdaftar di publikasi supabase_realtime dan siap menyiarkan event CDC.",
-            tip: "Di Supabase Studio, Anda juga dapat mengaktifkan Realtime via Table Editor dengan mengklik Edit Table ➔ centang 'Enable Realtime'."
+            checkpoint: "Skrip 06_realtime_publications.sql sukses dieksekusi di Supabase SQL Editor tanpa error 42710: public.tasks tercantum di pg_publication_tables, REPLICA IDENTITY FULL aktif, dan CRUD /tasks serta /tasks/kanban tetap berfungsi normal.",
+            tip: "Di Supabase Studio, Anda juga dapat memeriksa statusnya lewat Database ➔ Publications ➔ supabase_realtime, atau langsung Table Editor ➔ Edit Table ➔ 'Enable Realtime'.",
+            outcome: {
+              hasUiImpact: false,
+              summary: "Membuat skrip migrasi SQL idempoten untuk mendaftarkan public.tasks ke supabase_realtime, mengaktifkan REPLICA IDENTITY FULL, dan menjamin policy RLS aman untuk CRUD.",
+              deliverables: [
+                {
+                  item: "supabase/migrations/06_realtime_publications.sql",
+                  description: "Pendaftaran idempoten publikasi supabase_realtime, REPLICA IDENTITY FULL, dan policy RLS aman agar fitur Modul 6–10 tetap lancar."
+                }
+              ],
+              whereToSee: "Belum mengubah tampilan browser. Setelah dieksekusi di SQL Editor, cek Supabase Studio ➔ Database ➔ Publications (supabase_realtime).",
+              uiDescription: "Konfigurasi backend database Change Data Capture (CDC). Tanpa pendaftaran publikasi ini, WebSocket klien tidak menerima event perubahan tabel tasks."
+            }
           },
           {
             stepNumber: 2,
@@ -9070,25 +10465,32 @@ Tugas Anda adalah membangun custom hook 'useRealtimeTasks':
 
 BUAT BERKAS: 'src/hooks/use-realtime-tasks.ts' ('use client')
 1. Impor useEffect, useRef dari 'react'.
-2. Impor createClient dari '@/utils/supabase/client'.
-3. Definisikan tipe callback untuk onInsert, onUpdate, onDelete.
-4. Di dalam useEffect:
-   - Inisialisasi const supabase = createClient().
-   - Buat const channel = supabase.channel('tasks-cdc-sync').
-   - Pasang listener .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'tasks' }, (payload) => onInsert(payload.new)).
-   - Pasang listener .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'tasks' }, (payload) => onUpdate(payload.new)).
-   - Pasang listener .on('postgres_changes', { event: 'DELETE', schema: 'public', table: 'tasks' }, (payload) => onDelete(payload.old.id)).
-   - Panggil .subscribe().
-5. KEMBALIKAN FUNGSI CLEANUP:
-   return () => {
-     supabase.removeChannel(channel);
-   };
-6. Tangani dependency array secara tepat agar tidak terjadi re-subscription berulang.
+2. Impor createClient dari '@/utils/supabase/client' dan tipe 'KanbanTask' dari '@/types/kanban' (WAJIB pakai KanbanTask yang sudah ada sejak Modul 9!).
+3. Ekspor tipe 'RealtimeStatus = "CONNECTING" | "SUBSCRIBED" | "CLOSED" | "CHANNEL_ERROR"' dan interface parameter '{ onInsert, onUpdate, onDelete, onStatusChange? }'.
+4. Simpan ke-4 callback ke dalam 'useRef' yang disinkronkan tiap render agar channel WebSocket TIDAK unmount-remount saat state parent berubah!
+5. Di dalam 'useEffect(..., [])' (dependency array kosong):
+   - Inisialisasi 'const supabase = createClient()'.
+   - Buat 'const channel = supabase.channel("tasks-cdc-sync")'.
+   - Pasang listener INSERT ('onInsertRef.current(payload.new as KanbanTask)'), UPDATE ('onUpdateRef.current(payload.new as KanbanTask)'), dan DELETE (lakukan guard aman: 'const oldRow = payload.old as { id?: string } | null; if (oldRow?.id) onDeleteRef.current(oldRow.id);').
+   - Panggil '.subscribe((status) => { ... })' untuk meneruskan status ke 'onStatusRef.current?.(...)'.
+   - KEMBALIKAN FUNGSI CLEANUP MUTLAK: 'return () => { supabase.removeChannel(channel); };'.
 
 ATURAN EKSEKUSI TANPA KONFIRMASI:
-Rakit custom hook ini sekarang dengan tipe data TypeScript yang ketat tanpa tipe 'any'!`,
-            checkpoint: "Hook useRealtimeTasks terpasang rapi dan siap mengalirkan event mutasi dari database ke antarmuka.",
-            tip: "Gunakan useRef untuk menyimpan referensi callback agar tidak memicu unmount-remount channel setiap kali parent component re-render."
+Rakit custom hook ini sekarang dengan tipe TypeScript yang ketat tanpa tipe 'any'!`,
+            checkpoint: "Hook useRealtimeTasks terkompilasi 0 error menggunakan KanbanTask dari '@/types/kanban', memakai useRef anti re-subscribe, dan membersihkan channel via removeChannel().",
+            tip: "Menyimpan callback di useRef dan mengosongkan dependency array useEffect adalah praktik baku mencegah WebSocket putus-nyambung tiap kartu Kanban berubah.",
+            outcome: {
+              hasUiImpact: false,
+              summary: "Merakit custom hook useRealtimeTasks (memakai @/types/kanban) untuk event postgres_changes (INSERT, UPDATE, DELETE), status WebSocket, useRef anti-reconnect, & cleanup removeChannel.",
+              deliverables: [
+                {
+                  item: "src/hooks/use-realtime-tasks.ts",
+                  description: "Hook klien untuk channel 'tasks-cdc-sync' dengan useRef callbacks, guard payload.old.id, status tracking, dan cleanup removeChannel."
+                }
+              ],
+              whereToSee: "Belum terlihat di halaman web karena hook belum dipasang ke komponen KanbanBoard (disambungkan pada Tahap 3).",
+              uiDescription: "Utilitas logika klien real-time terisolasi tanpa markup JSX. Baru memengaruhi pergerakan kartu di layar setelah dihubungkan pada Tahap 3."
+            }
           },
           {
             stepNumber: 3,
@@ -9101,55 +10503,96 @@ Rakit custom hook ini sekarang dengan tipe data TypeScript yang ketat tanpa tipe
               title: "100% Diotomasi oleh AI Agent",
               description: "AI Agent akan memperbarui komponen 'src/components/kanban/kanban-board.tsx' agar mendengarkan mutasi real-time dan memperbarui urutan kartu tugas secara mulus."
             },
-            prompt: `Bertindaklah sebagai Senior UI Engineer.
-Tugas Anda adalah mengintegrasikan 'useRealtimeTasks' ke dalam komponen Papan Kanban:
+            prompt: `Bertindaklah sebagai Senior UI Engineer & React 19 Specialist.
+Tugas Anda adalah mengintegrasikan 'useRealtimeTasks' ke dalam komponen Papan Kanban eksisting dari Modul 9:
 
 BUKA & PERBARUI: 'src/components/kanban/kanban-board.tsx' ('use client')
-1. Impor 'useRealtimeTasks' dari '@/hooks/use-realtime-tasks'.
-2. Sambungkan hook dengan strategi deduplikasi ID:
-   - onInsert: Jika task sudah ada di state (misal dari optimistic update), perbarui data; jika belum ada, tambahkan ke kolom yang sesuai.
-   - onUpdate: Perbarui kolom status dan posisi kartu secara halus menggunakan map.
-   - onDelete: Filter keluar kartu yang dihapus berdasarkan ID.
-3. Tambahkan indikator visual 'Realtime Sync: Connected ⚡' di header papan Kanban.
+1. PERTAHANKAN SELURUH ARSITEKTUR MODUL 9: Jangan hapus KanbanCardPreview di DragOverlay, MeasuringStrategy.Always, tasksRef, isDraggingRef, commitLocalTasks, reindexTasksByColumn, snapshotRef rollback, dan React 19 useOptimistic!
+2. Impor 'useRealtimeTasks' dan tipe 'RealtimeStatus' dari '@/hooks/use-realtime-tasks' serta 'useRouter' dari 'next/navigation'.
+3. Buat helper normalisasi status 'normalizeIncomingStatus' ('pending'->'todo', 'completed'->'done') agar payload DB selalu cocok dengan kolom KanbanTask.
+4. Sambungkan 'useRealtimeTasks' menggunakan 'tasksRef.current' dan 'commitLocalTasks' (agar tidak pernah out-of-sync dengan drag berikutnya!):
+   - Jika 'isDraggingRef.current === true', abaikan event masuk agar drag aktif tidak terganggu.
+   - onInsert: Jika ID sudah ada di tasksRef.current (misal dari update lokal), perbarui; jika belum ada, tambahkan tanpa duplikat.
+   - onUpdate: Perbarui task yang cocok berdasarkan ID lewat 'commitLocalTasks(tasksRef.current.map(...))'.
+   - onDelete: Filter keluar kartu terhapus lewat 'commitLocalTasks(tasksRef.current.filter(...))'.
+   - onStatusChange: Simpan ke state 'realtimeStatus' ('CONNECTING' | 'SUBSCRIBED' | 'CLOSED' | 'CHANNEL_ERROR').
+5. CATCH-UP RE-FETCH SAAT ONLINE KEMBALI: Daftarkan 'window.addEventListener("online", () => router.refresh())' beserta cleanup-nya agar mutasi selama perangkat offline langsung tersinkronisasi kembali.
+6. Tampilkan badge status KONEKSI ASLI di header papan Kanban: hijau 'Realtime Sync: Connected ⚡' saat SUBSCRIBED, atau 'Connecting...' / 'Reconnecting...' saat belum SUBSCRIBED!
 
 ATURAN EKSEKUSI TANPA KONFIRMASI:
-Sempurnakan antarmuka papan Kanban sekarang agar bereaksi seketika terhadap perubahan dari klien lain!`,
-            checkpoint: "Saat task diubah atau dipindahkan di database atau klien lain, kartu di papan Kanban berpindah otomatis tanpa reload.",
-            tip: "Pola deduplikasi ID menjamin antarmuka tetap tenang tanpa glitch visual saat mutasi optimistik dikonfirmasi oleh server."
+Sempurnakan 'src/components/kanban/kanban-board.tsx' sekarang agar bereaksi seketika terhadap perubahan dari klien lain!`,
+            checkpoint: "Buka http://localhost:3000/tasks/kanban: badge menunjukkan 'Realtime Sync: Connected ⚡'. Buat/geser/hapus task di tab kedua atau Supabase Table Editor, dan kartu langsung tersinkronisasi < 50ms tanpa reload serta drag berikutnya tetap berfungsi normal!",
+            tip: "Selalu perbarui state real-time lewat commitLocalTasks (yang menyinkronkan tasksRef + state tasks) dan lewati mutasi saat isDraggingRef aktif agar sinkronisasi real-time tidak merusak fitur drag-and-drop Modul 9.",
+            outcome: {
+              hasUiImpact: true,
+              summary: "Menyambungkan hook useRealtimeTasks ke <KanbanBoard /> memakai commitLocalTasks + guard isDraggingRef + catch-up router.refresh(), dan menampilkan status WebSocket langsung.",
+              deliverables: [
+                {
+                  item: "src/components/kanban/kanban-board.tsx",
+                  description: "Integrasi listener INSERT/UPDATE/DELETE dengan ID deduplication, sinkronisasi tasksRef, catch-up online refresh, dan badge live 'Realtime Sync: Connected ⚡'."
+                }
+              ],
+              whereToSee: "Buka http://localhost:3000/tasks/kanban di dua jendela browser (atau sambil mengubah status tugas di Supabase Table Editor).",
+              uiDescription: "Di header Papan Kanban muncul indikator 'Realtime Sync: Connected ⚡'. Setiap penambahan, pergeseran, atau penghapusan tugas di tab lain langsung memperbarui kartu di layar tanpa refresh."
+            }
           },
           {
             stepNumber: 4,
-            title: "Tahap 4: Pelacakan Rekan Tim Aktif dengan Supabase Presence (CRDT)",
-            badge: "Tahap 4: Presence Bar",
-            description: "Membangun custom hook useRealtimePresence dan komponen KanbanPresenceBar untuk menampilkan avatar anggota tim yang sedang membuka papan tugas.",
+            title: "Tahap 4: Pelacakan Rekan Tim Aktif (Supabase Presence) & Pasang ke Papan Kanban",
+            badge: "Tahap 4: Presence & Mount",
+            description: "Membangun hook useRealtimePresence, komponen KanbanPresenceBar, dan langsung memasangnya ke header KanbanBoard dengan prop currentUser dari /tasks/kanban.",
             targetFiles: [
               "src/hooks/use-realtime-presence.ts",
-              "src/components/kanban/kanban-presence-bar.tsx"
+              "src/components/kanban/kanban-presence-bar.tsx",
+              "src/components/kanban/kanban-board.tsx",
+              "src/app/(dashboard)/tasks/kanban/page.tsx"
             ],
             manualAction: {
               required: false,
               title: "100% Diotomasi oleh AI Agent",
-              description: "AI Agent akan merakit hook Presence berbasis CRDT State dan komponen visualizer avatar bar yang menampilkan siapa saja yang sedang online di papan kanban."
+              description: "AI Agent akan merakit hook Presence CRDT, komponen avatar bar KanbanPresenceBar, serta langsung memasangnya ke header KanbanBoard dan memasok currentUser dari rute /tasks/kanban."
             },
             prompt: `Bertindaklah sebagai Real-Time UI Specialist.
-Tugas Anda adalah mengimplementasikan Supabase Presence untuk mendeteksi siapa yang online:
+Tugas Anda adalah mengimplementasikan Supabase Presence AND langsung memasangnya ke header Papan Kanban agar seketika terlihat di browser:
 
 1. BUAT BERKAS: 'src/hooks/use-realtime-presence.ts' ('use client')
-   - Hook 'useRealtimePresence(roomName: string, currentUser: { id: string; name: string; avatar?: string })'.
-   - Konfigurasi channel: 'supabase.channel(roomName, { config: { presence: { key: currentUser.id } } })'.
-   - Dengarkan event 'presence': 'sync', 'join', dan 'leave'.
-   - Eksekusi 'channel.track({ ...currentUser, onlineAt: new Date().toISOString() })' saat status 'SUBSCRIBED'.
-   - Kembalikan array onlineUsers dan fungsi cleanup 'supabase.removeChannel(channel)'.
+   - Ekspor interface 'PresenceUser { id: string; name: string; avatar?: string | null; onlineAt?: string }'.
+   - Hook 'useRealtimePresence(roomName: string, currentUser: PresenceUser | null)':
+     * Jika currentUser null, jangan berlangganan dulu dan kembalikan [].
+     * Konfigurasi channel: 'supabase.channel(roomName, { config: { presence: { key: currentUser.id } } })'.
+     * Dengarkan event 'presence': 'sync', 'join', dan 'leave'; ekstrak & deduplikasi daftar pengguna unik berdasarkan 'id' dari 'channel.presenceState<PresenceUser>()'.
+     * Eksekusi 'channel.track({ ...currentUser, onlineAt: new Date().toISOString() })' saat status === 'SUBSCRIBED'.
+     * Kembalikan fungsi cleanup 'return () => { supabase.removeChannel(channel); };' dan gunakan ref / primitif stabil (id, name, avatar) di dependency array agar tidak reconnect tiap render.
 
 2. BUAT BERKAS: 'src/components/kanban/kanban-presence-bar.tsx' ('use client')
-   - Render deretan avatar pengguna yang sedang online dengan efek tumpuk (*stacked avatars*) Tailwind.
-   - Indikator titik hijau 'Online' yang berdenyut (*pulse*).
-   - Tooltip nama pengguna saat hover.
+   - Menerima prop 'users: PresenceUser[]'.
+   - Render deretan avatar inisial/foto pengguna online bertumpuk (*stacked avatars*), indikator titik hijau 'Online' berdenyut (*pulse*), jumlah pengguna aktif, dan tooltip nama saat hover.
+
+3. PASANG LANGSUNG KE 'kanban-board.tsx' & '.../tasks/kanban/page.tsx' (WAJIB!):
+   - Tambahkan prop opsional 'currentUser?: PresenceUser' pada '<KanbanBoard />' (jika tidak dipasok, lakukan fallback read 'supabase.auth.getUser()' di useEffect agar tetap muncul!).
+   - Panggil 'useRealtimePresence("kanban-room", resolvedUser)' dan render '<KanbanPresenceBar users={onlineUsers} />' di header KanbanBoard sejajar dengan badge 'Realtime Sync'.
+   - Buka '.../tasks/kanban/page.tsx' aktif (cek folder '(dashboard)/tasks/kanban' atau 'tasks/kanban'), ambil profil user dari 'public.profiles', dan kirim 'currentUser={{ id: user.id, name: profile?.full_name || user.email || "Explorer", avatar: profile?.avatar_url }}' ke '<KanbanBoard />'.
 
 ATURAN EKSEKUSI TANPA KONFIRMASI:
-Rakit kedua berkas ini sekarang dengan desain antarmuka modern yang memukau!`,
-            checkpoint: "Header papan Kanban menampilkan avatar rekan tim yang sedang aktif membuka halaman.",
-            tip: "Presence bekerja 100% di memori server Elixir BEAM tanpa menulis baris status apa pun ke tabel PostgreSQL, menjamin zero database overhead."
+Rakit hook, komponen bar, DAN pasang langsung ke papan Kanban sekarang tanpa meminta konfirmasi pengguna!`,
+            checkpoint: "Buka http://localhost:3000/tasks/kanban pada 2 tab/jendela browser (Normal & Incognito): header papan Kanban langsung menampilkan deretan avatar pengguna online beserta titik hijau berdenyut!",
+            tip: "Presence bekerja 100% di memori server Elixir BEAM tanpa menulis baris apa pun ke tabel PostgreSQL, menjamin zero database overhead.",
+            outcome: {
+              hasUiImpact: true,
+              summary: "Merakit useRealtimePresence + <KanbanPresenceBar /> SEKALIGUS memasangnya ke header KanbanBoard dan mengirimkan currentUser dari rute /tasks/kanban.",
+              deliverables: [
+                {
+                  item: "src/hooks/use-realtime-presence.ts & kanban-presence-bar.tsx",
+                  description: "Hook Presence CRDT dengan deduplikasi user & cleanup removeChannel, plus komponen stacked avatars berdenyut."
+                },
+                {
+                  item: "src/components/kanban/kanban-board.tsx & .../tasks/kanban/page.tsx",
+                  description: "Pemasangan <KanbanPresenceBar /> di header papan Kanban dan pasokan prop currentUser dari Server Component."
+                }
+              ],
+              whereToSee: "Buka http://localhost:3000/tasks/kanban di browser (uji dengan 2 tab atau 2 akun di Normal & Incognito).",
+              uiDescription: "Di header kanan Papan Kanban muncul barisan avatar melingkar bertumpuk dengan titik hijau berdenyut dan tooltip nama rekan tim yang sedang membuka papan secara bersamaan."
+            }
           },
           {
             stepNumber: 5,
@@ -9165,22 +10608,42 @@ Rakit kedua berkas ini sekarang dengan desain antarmuka modern yang memukau!`,
               title: "100% Diotomasi oleh AI Agent",
               description: "AI Agent akan membuat komponen siaran kilat Broadcast dan menyambungkannya ke event input formulir tugas."
             },
-            prompt: `Bertindaklah sebagai Performance Frontend Specialist.
-Tugas Anda adalah mengimplementasikan Supabase Ephemeral Broadcast:
+            prompt: `Bertindaklah sebagai Performance Frontend Specialist & Next.js 16 Engineer.
+Tugas Anda adalah mengimplementasikan Supabase Ephemeral Broadcast pada SATU channel terkoordinasi (dengan 'self: false') plus bar Tambah Tugas Cepat di Papan Kanban agar siswa dapat langsung menguji kolaborasi real-time mengetik, membuat tugas, dan memindahkan kartu:
 
 1. BUAT BERKAS: 'src/components/kanban/kanban-typing-indicator.tsx' ('use client')
-   - Dengarkan event broadcast 'typing' dari channel.
-   - Jika ada pengguna yang sedang mengetik, render banner animasi halus: 'User X sedang mengetik tugas baru...'.
-   - Pasang auto-timeout 3 detik untuk mereset indikator jika tidak ada sinyal baru.
+   - Menerima prop 'activity: { user: string; message: string } | null'.
+   - Jika 'activity' tidak null, render banner animasi halus (pulse indicator): '{activity.user} {activity.message}' (misal: 'Budi Santoso sedang mengetik tugas baru...' atau 'sedang memindahkan kartu...').
 
 2. PERBARUI 'src/components/kanban/kanban-board.tsx':
-   - Panggil 'channel.send({ type: 'broadcast', event: 'typing', payload: { user: currentUser.name, isTyping: true } })' saat input judul tugas difokuskan atau diketik.
-   - Posisikan KanbanTypingIndicator di atas kolom Todo.
+   - Inisialisasi SATU channel Broadcast di dalam useEffect dengan 'config: { broadcast: { self: false } }' (KRUSIAL: agar pengirim TIDAK melihat banner mengetiknya sendiri, hanya jendela/klien lain yang melihatnya!).
+   - Dengarkan '.on("broadcast", { event: "activity" }, ({ payload }) => ...)' lalu simpan ke state 'remoteActivity' dengan 'setTimeout' 3000ms (dibersihkan tiap event baru masuk dan saat unmount!) dan kembalikan cleanup 'supabase.removeChannel(broadcastChannel)'.
+   - Tambahkan bar kompak '+ Tambah Tugas Cepat' di atas kolom Todo:
+     * Saat input diketik, kirim broadcast throttled: '{ user: resolvedUser?.name || "Rekan Tim", message: "sedang mengetik tugas baru..." }'.
+     * Saat disubmit, simpan tugas baru ke Supabase (memakai Server Action 'createTaskWithMediaAction' atau action tugas ber-status 'todo' & auto-resolve project_id) lalu kosongkan input sehingga jendela lain langsung menerima event INSERT!
+   - Pada 'handleDragStart', kirim juga broadcast '{ user: resolvedUser?.name || "Rekan Tim", message: "sedang memindahkan kartu..." }'.
+   - Posisikan '<KanbanTypingIndicator activity={remoteActivity} />' tepat di atas grid kolom Kanban.
 
 ATURAN EKSEKUSI TANPA KONFIRMASI:
-Implementasikan fitur siaran kilat ini sekarang tanpa melibatkan penyimpanan database!`,
-            checkpoint: "Ketika Anda mengetik di jendela A, jendela B seketika menampilkan teks animasi bahwa Anda sedang mengetik.",
-            tip: "Broadcast memiliki latensi sub-20ms karena payload hanya dipantulkan oleh RAM server Elixir ke koneksi WebSocket aktif."
+Implementasikan fitur Broadcast 'self: false' dan bar Tambah Tugas Cepat ini sekarang tanpa melibatkan penyimpanan tabel database untuk sinyal mengetik!`,
+            checkpoint: "Buka http://localhost:3000/tasks/kanban di 2 jendela berdampingan: mengetik di bar Tambah Cepat atau menggeser kartu di Jendela A langsung memunculkan banner animasi di Jendela B (dan hilang otomatis setelah 3 detik); saat Enter ditekan, tugas baru langsung muncul di kedua jendela!",
+            tip: "Konfigurasi { broadcast: { self: false } } mencegah gema notifikasi di layar pengirim, sementara payload dipantulkan langsung via RAM server Elixir (< 20ms) tanpa menulis ke disk database.",
+            outcome: {
+              hasUiImpact: true,
+              summary: "Membuat <KanbanTypingIndicator /> dan menyambungkan Broadcast 'self: false' + bar Tambah Tugas Cepat + sinyal drag langsung pada KanbanBoard.",
+              deliverables: [
+                {
+                  item: "src/components/kanban/kanban-typing-indicator.tsx",
+                  description: "Komponen banner indikator aktivitas animasi untuk pesan ephemeral mengetik atau memindahkan kartu."
+                },
+                {
+                  item: "src/components/kanban/kanban-board.tsx",
+                  description: "Channel Broadcast tunggal (self: false) dengan auto-reset 3 detik, bar Tambah Tugas Cepat, dan siaran event saat mengetik/drag."
+                }
+              ],
+              whereToSee: "Buka http://localhost:3000/tasks/kanban pada 2 jendela browser berdampingan (Normal & Incognito), lalu ketik di kotak Tambah Tugas Cepat atau seret kartu di Jendela A.",
+              uiDescription: "Di Jendela B langsung tampil banner 'User X sedang mengetik tugas baru...' atau 'sedang memindahkan kartu...' di atas kolom Kanban dan menghilang otomatis setelah 3 detik, sementara Jendela A tetap bersih tanpa gema sendiri."
+            }
           },
           {
             stepNumber: 6,
@@ -9196,22 +10659,40 @@ Implementasikan fitur siaran kilat ini sekarang tanpa melibatkan penyimpanan dat
               title: "100% Diotomasi oleh AI Agent",
               description: "AI Agent akan memperbarui halaman landing page root src/app/page.tsx sesuai Root Navigation Rule dan memastikan rute /tasks/kanban siap diuji multi-jendela."
             },
-            prompt: `Bertindaklah sebagai Full-Stack QA & Lead Architect.
-Tugas Anda adalah menuntaskan integrasi dan navigasi root:
+            prompt: `Bertindaklah sebagai Full-Stack QA & Lead Architect (Next.js 16).
+Tugas Anda adalah menuntaskan integrasi halaman Kanban real-time dan memperbarui Landing Page root '/' agar langsung terlihat berubah di browser:
 
-1. PERBARUI LANDING PAGE ROOT: 'src/app/page.tsx' (ROOT NAVIGATION RULE)
-   - Buka berkas 'src/app/page.tsx'.
-   - Tambahkan tombol Hero CTA utama: 'Buka Papan Kolaborasi Real-Time ➔' yang menautkan pengunjung langsung ke rute '/tasks/kanban'.
-   - Sertakan badge indikator 'WebSockets Real-Time Active ⚡'.
+1. PERBARUI LANDING PAGE ROOT: 'src/app/page.tsx' (WAJIB TERLIHAT BERUBAH DI /!)
+   - Buka dan EDIT berkas 'src/app/page.tsx'.
+   - Perbarui badge tahap pada Hero section menjadi 'Minggu 11 · WebSockets Real-Time Active ⚡'.
+   - Pasang tombol Hero CTA utama: 'Buka Papan Kolaborasi Real-Time ➔' menuju '/tasks/kanban' serta pertahankan tombol sekunder menuju '/tasks'.
 
-2. PERIKSA RUTE: 'src/app/(dashboard)/tasks/kanban/page.tsx'
-   - Pastikan halaman merender KanbanBoard, KanbanPresenceBar, dan KanbanTypingIndicator secara harmonis.
-   - Sediakan instruksi singkat bagi penguji: 'Buka dua jendela browser berdampingan untuk menguji kolaborasi instan'.
+2. DETEKSI & SEMPURNAKAN HALAMAN KANBAN: '.../tasks/kanban/page.tsx' (cek '(dashboard)/tasks/kanban' atau 'tasks/kanban')
+   - Pertahankan sebagai React Server Component (RSC) murni tanpa 'use client'.
+   - Pastikan mengambil profil user aktif dari 'public.profiles' lalu meneruskan prop 'currentUser' ke '<KanbanBoard initialTasks={tasks} columns={KANBAN_COLUMNS} currentUser={...} />' sehingga Realtime Sync, PresenceBar, dan Broadcast Typing/Drag tampil menyatu.
+   - Tambahkan banner/info singkat ramah di atas papan: '💡 Tips Uji Kolaborasi: Buka halaman ini di 2 jendela berdampingan (Normal & Incognito) untuk melihat sinkronisasi < 50ms secara langsung.'
+   - Verifikasi pula Navbar dashboard masih memuat tautan 'Kanban Board' (/tasks/kanban).
 
 ATURAN EKSEKUSI TANPA KONFIRMASI:
-Selesaikan perakitan kedua berkas ini sekarang secara mandiri!`,
+Eksekusi pembaruan kedua berkas di atas sekarang secara mandiri tanpa meminta konfirmasi dari pengguna!`,
             checkpoint: "Buka http://localhost:3000/ di peramban, klik tombol CTA ke /tasks/kanban, lalu buka jendela Incognito berdampingan: mutasi di jendela satu langsung tersinkronisasi di jendela dua dalam hitungan milidetik!",
-            tip: "Sesuai Root Navigation Rule di AGENTS.md, halaman root tidak boleh dibiarkan menampilkan starter template Next.js default polos."
+            tip: "Sesuai Root Navigation Rule di AGENTS.md, halaman root tidak boleh dibiarkan menampilkan starter template Next.js default polos.",
+            outcome: {
+              hasUiImpact: true,
+              summary: "Merangkai <KanbanBoard />, <KanbanPresenceBar />, dan <KanbanTypingIndicator /> secara utuh di /tasks/kanban serta memperbarui Hero CTA Landing Page /.",
+              deliverables: [
+                {
+                  item: "src/app/(dashboard)/tasks/kanban/page.tsx",
+                  description: "Merender papan Kanban bersama bar kehadiran online (Presence), indikator mengetik (Broadcast), dan instruksi uji multi-jendela."
+                },
+                {
+                  item: "src/app/page.tsx",
+                  description: "Hero CTA 'Buka Papan Kolaborasi Real-Time ➔' menuju '/tasks/kanban' dengan badge 'WebSockets Real-Time Active ⚡'."
+                }
+              ],
+              whereToSee: "Buka http://localhost:3000/ (klik tombol CTA ke /tasks/kanban) dan buka http://localhost:3000/tasks/kanban di Normal + Incognito.",
+              uiDescription: "Landing page `/` menautkan langsung ke papan kolaborasi; di `/tasks/kanban` pengguna melihat avatar rekan yang online, status mengetik real-time, dan perpindahan kartu lintas jendela < 50ms."
+            }
           }
         ]
       }
@@ -9860,6 +11341,30 @@ Tugas Anda adalah mengaudit dan mengamankan seluruh akses database pada proyek N
 ATURAN EKSEKUSI TANPA KONFIRMASI:
 Rakit migrasi SQL dan perbarui berkas aplikasi sekarang dengan standar keamanan industri tertinggi tanpa kompromi!`,
         tip: "Selalu uji kebijakan RLS dengan minimal 2 akun berbeda di jendela browser terpisah untuk membuktikan bahwa data antar-tenant benar-benar terisolasi.",
+        outcome: {
+          hasUiImpact: true,
+          summary: "Merakit benteng keamanan Row Level Security (RLS) PostgreSQL + Pragmatic RBAC (is_admin SECURITY DEFINER), memperkuat Server Actions, membuat badge role UserRoleBadge, dan memperbarui Landing Page /.",
+          deliverables: [
+            {
+              item: "supabase/migrations/04_rls_and_rbac.sql",
+              description: "Aktivasi RLS pada tasks & profiles, fungsi anti-rekursi public.is_admin(), 4 policy granular CRUD, dan B-Tree index."
+            },
+            {
+              item: "src/actions/tasks.ts",
+              description: "Pembaruan Server Actions dengan Defense-in-Depth (validasi sesi Layer 1 + deteksi penolakan RLS Layer 2)."
+            },
+            {
+              item: "src/components/auth/user-role-badge.tsx",
+              description: "Komponen client badge 'Admin 👑' / 'Member 👤' untuk ditempel di header dashboard."
+            },
+            {
+              item: "src/app/page.tsx",
+              description: "Pembaruan Landing Page root '/' sesuai Root Navigation Rule."
+            }
+          ],
+          whereToSee: "Buka http://localhost:3000/ (Landing Page) dan uji isolasi data di http://localhost:3000/tasks memakai 2 akun berbeda (member vs admin) setelah SQL dijalankan.",
+          uiDescription: "Landing page `/` diperbarui menuju dashboard tugas terproteksi; di `/tasks`, akun member hanya melihat tugas miliknya sendiri sedangkan akun admin bisa mengakses seluruh tugas tim (komponen UserRoleBadge siap disematkan di header)."
+        },
         steppedPrompts: [
           {
             stepNumber: 1,
@@ -9889,7 +11394,19 @@ BUAT BERKAS: 'supabase/migrations/04_rls_and_rbac.sql'
 ATURAN EKSEKUSI TANPA KONFIRMASI:
 Tulis berkas migrasi SQL ini sekarang secara lengkap dan rapi!`,
             checkpoint: "Berkas migrasi SQL tersimpan dan siap dieksekusi di Supabase SQL Editor.",
-            tip: "Pemisahan kebijakan per operasi CRUD memudahkan audit dan penyetelan izin di kemudian hari."
+            tip: "Pemisahan kebijakan per operasi CRUD memudahkan audit dan penyetelan izin di kemudian hari.",
+            outcome: {
+              hasUiImpact: false,
+              summary: "Membuat berkas migrasi SQL untuk mengaktifkan Row Level Security pada tasks & profiles beserta 4 policy dasar CRUD milik pengguna.",
+              deliverables: [
+                {
+                  item: "supabase/migrations/04_rls_and_rbac.sql",
+                  description: "ENABLE ROW LEVEL SECURITY dan policy SELECT, INSERT, UPDATE, DELETE berbasis auth.uid() = user_id."
+                }
+              ],
+              whereToSee: "Belum mengubah antarmuka UI secara langsung. Periksa di Supabase Dashboard ➔ Authentication ➔ Policies setelah skrip dijalankan di SQL Editor.",
+              uiDescription: "Berupa aturan keamanan database tingkat kernel PostgreSQL. Setelah dijalankan, setiap kueri user hanya bisa menyentuh baris miliknya sendiri."
+            }
           },
           {
             stepNumber: 2,
@@ -9921,7 +11438,19 @@ BUKA & PERBARUI: 'supabase/migrations/04_rls_and_rbac.sql'
 ATURAN EKSEKUSI TANPA KONFIRMASI:
 Sempurnakan berkas migrasi SQL ini sekarang!`,
             checkpoint: "Fungsi is_admin() dan indeks B-Tree terdefinisi rapi tanpa risiko infinite recursion 42P17.",
-            tip: "Atribut SECURITY DEFINER mengeksekusi subquery dengan hak superuser internal sehingga tidak memicu evaluasi policy profiles berulang."
+            tip: "Atribut SECURITY DEFINER mengeksekusi subquery dengan hak superuser internal sehingga tidak memicu evaluasi policy profiles berulang.",
+            outcome: {
+              hasUiImpact: false,
+              summary: "Menambahkan sistem Pragmatic RBAC (kolom role di profiles), fungsi anti-rekursi public.is_admin(), dan indeks B-Tree pada skrip migrasi.",
+              deliverables: [
+                {
+                  item: "supabase/migrations/04_rls_and_rbac.sql",
+                  description: "Kolom profiles.role ('admin' | 'member'), fungsi is_admin() SECURITY DEFINER, policy SELECT/DELETE admin, dan index B-Tree user_id & role."
+                }
+              ],
+              whereToSee: "Belum mengubah UI web. Verifikasi fungsi is_admin() dan indeks idx_tasks_user_id / idx_profiles_role di Supabase Studio setelah dijalankan.",
+              uiDescription: "Fondasi otorisasi database tanpa error 42P17 (infinite recursion). Akun dengan role 'admin' mendapat akses baca/hapus lintas pengguna secara aman."
+            }
           },
           {
             stepNumber: 3,
@@ -9949,7 +11478,19 @@ BUKA & PERBARUI: 'src/actions/tasks.ts'
 ATURAN EKSEKUSI TANPA KONFIRMASI:
 Perbarui logika Server Actions ini sekarang dengan clean code dan proteksi ketat!`,
             checkpoint: "Server Actions terpasang dengan validasi sesi di Layer 1 dan RLS di Layer 2.",
-            tip: "Pola defense-in-depth memastikan sistem tetap aman meski salah satu layer pertahanan dibobol."
+            tip: "Pola defense-in-depth memastikan sistem tetap aman meski salah satu layer pertahanan dibobol.",
+            outcome: {
+              hasUiImpact: false,
+              summary: "Memperkuat Server Actions deleteTaskAction & updateTaskAction dengan verifikasi sesi server dan deteksi penolakan RLS tanpa membocorkan eksistensi data.",
+              deliverables: [
+                {
+                  item: "src/actions/tasks.ts",
+                  description: "Pengecekan auth.getUser() (Layer 1) dan verifikasi baris terdampak atas kebijakan RLS (Layer 2) disertai revalidatePath('/tasks')."
+                }
+              ],
+              whereToSee: "Belum mengubah tampilan komponen secara langsung. Perilakunya teruji saat pengguna mencoba memodifikasi tugas lewat dashboard /tasks.",
+              uiDescription: "Mutasi backend Next.js yang menolak pengguna tanpa login ('Unauthorized') dan mengembalikan pesan kegagalan ramah jika baris diblokir RLS."
+            }
           },
           {
             stepNumber: 4,
@@ -9978,7 +11519,19 @@ BUAT BERKAS: 'src/components/auth/user-role-badge.tsx' ('use client')
 ATURAN EKSEKUSI TANPA KONFIRMASI:
 Rakit komponen badge ini sekarang dengan estetika modern dan responsif!`,
             checkpoint: "Badge peran pengguna tampil elegan di dashboard header.",
-            tip: "Visualisasi peran yang jelas memberikan kejelasan mental bagi pengguna tentang wewenang yang mereka miliki."
+            tip: "Visualisasi peran yang jelas memberikan kejelasan mental bagi pengguna tentang wewenang yang mereka miliki.",
+            outcome: {
+              hasUiImpact: false,
+              summary: "Merakit komponen client <UserRoleBadge /> untuk menampilkan status peran pengguna ('Admin 👑' atau 'Member 👤') beserta tooltip.",
+              deliverables: [
+                {
+                  item: "src/components/auth/user-role-badge.tsx",
+                  description: "Komponen client menerima prop role ('admin' | 'member') dengan badge amber untuk Admin dan indigo untuk Member plus animasi hover."
+                }
+              ],
+              whereToSee: "Belum otomatis tampil di browser sebelum komponen <UserRoleBadge /> disematkan di header/navbar dashboard (misal src/app/(dashboard)/layout.tsx atau tasks/page.tsx).",
+              uiDescription: "Komponen badge terisolasi siap pakai yang menampilkan label 'Admin 👑' atau 'Member 👤' lengkap dengan tooltip penjelasan cakupan wewenang."
+            }
           },
           {
             stepNumber: 5,
@@ -10006,7 +11559,19 @@ BUAT BERKAS: 'src/app/(dashboard)/tasks/admin/page.tsx' (React Server Component)
 ATURAN EKSEKUSI TANPA KONFIRMASI:
 Selesaikan perakitan halaman admin ini sekarang secara modular!`,
             checkpoint: "Rute /tasks/admin hanya dapat dibuka oleh akun dengan role admin.",
-            tip: "Pemeriksaan role di level Server Component memastikan 0 kB JavaScript bundle bocor ke klien yang tidak berwenang."
+            tip: "Pemeriksaan role di level Server Component memastikan 0 kB JavaScript bundle bocor ke klien yang tidak berwenang.",
+            outcome: {
+              hasUiImpact: true,
+              summary: "Membangun halaman khusus Administrator di rute /tasks/admin yang terlindungi oleh verifikasi role server dan kebijakan RLS.",
+              deliverables: [
+                {
+                  item: "src/app/(dashboard)/tasks/admin/page.tsx",
+                  description: "Server Component yang mengecek profile.role === 'admin'; menampilkan tabel moderasi seluruh tugas tim atau redirect / kartu 403 Forbidden bagi Member."
+                }
+              ],
+              whereToSee: "Buka http://localhost:3000/tasks/admin di browser (uji baik menggunakan akun role 'admin' maupun akun role 'member').",
+              uiDescription: "Bagi akun Admin, halaman ini menampilkan tabel daftar tugas seluruh pengguna beserta nama pemilik, peran, dan tombol moderasi (Delete/Archive). Bagi akun Member, rute langsung mengalihkan ke /tasks atau menampilkan kartu '403 Forbidden'."
+            }
           },
           {
             stepNumber: 6,
@@ -10032,7 +11597,19 @@ BUKA & PERBARUI: 'src/app/page.tsx' (ROOT NAVIGATION RULE)
 ATURAN EKSEKUSI TANPA KONFIRMASI:
 Perbarui berkas landing page ini sekarang!`,
             checkpoint: "Landing page root menyediakan navigasi langsung ke dashboard tugas dan menampilkan status keamanan RLS.",
-            tip: "Navigasi root yang jelas mencegah pengguna atau penguji tersesat saat pertama kali membuka aplikasi."
+            tip: "Navigasi root yang jelas mencegah pengguna atau penguji tersesat saat pertama kali membuka aplikasi.",
+            outcome: {
+              hasUiImpact: true,
+              summary: "Memperbarui Landing Page root src/app/page.tsx dengan badge status keamanan RLS & RBAC serta tombol CTA menuju /tasks dan /tasks/admin.",
+              deliverables: [
+                {
+                  item: "src/app/page.tsx",
+                  description: "Hero CTA primer 'Buka Manajemen Tugas Terproteksi RLS ➔' (/tasks), CTA sekunder Admin (/tasks/admin), dan badge RLS + RBAC."
+                }
+              ],
+              whereToSee: "Buka halaman utama aplikasi di http://localhost:3000/.",
+              uiDescription: "Landing page root menampilkan badge 'Row Level Security Active 🛡️' dan 'Pragmatic RBAC Enabled 🔐' beserta tombol cepat ke dashboard tugas serta portal admin (khusus role admin)."
+            }
           }
         ]
       }
@@ -10270,7 +11847,23 @@ export default function NotFound() {
       aiPromptTemplate: {
         role: "DevOps & Reliability Engineer",
         prompt: "Aplikasi Next.js saya mengalami error saat build/runtime di Vercel: [PASTE PESAN ERROR / LOG]. Tolong bantu analisis penyebab kegagalan dari stack trace tersebut dan berikan solusi perbaikannya pada kode terkait.",
-        tip: "Periksa selalu apakah variabel lingkungan rahasia seperti NEXT_PUBLIC_SUPABASE_URL dan SUPABASE_SERVICE_ROLE_KEY sudah dimasukkan di tab Settings -> Environment Variables Vercel."
+        tip: "Periksa selalu apakah variabel lingkungan rahasia seperti NEXT_PUBLIC_SUPABASE_URL dan SUPABASE_SERVICE_ROLE_KEY sudah dimasukkan di tab Settings -> Environment Variables Vercel.",
+        outcome: {
+          hasUiImpact: false,
+          summary: "Menganalisis stack trace error build atau runtime Vercel yang Anda tempelkan dan menghasilkan solusi perbaikan kode/konfigurasi environment.",
+          deliverables: [
+            {
+              item: "Diagnosis Akar Masalah Stack Trace",
+              description: "Penjelasan penyebab kegagalan build/runtime di Vercel (misal env var kosong, error TypeScript, atau kesalahan Server/Client)."
+            },
+            {
+              item: "Usulan Perbaikan Kode / Config",
+              description: "Potongan kode perbaikan untuk berkas terkait agar deployment *.vercel.app kembali hijau."
+            }
+          ],
+          whereToSee: "Tidak membuat halaman web baru; hasil analisis muncul di respons chat AI, lalu dampaknya diverifikasi pada log Build/Runtime di Vercel Dashboard.",
+          uiDescription: "Prompt konsultatif/debugging pasca-deploy. Ganti bagian [PASTE PESAN ERROR / LOG] dengan log log error Vercel asli Anda sebelum mengirim prompt."
+        }
       }
     },
     mission: {
@@ -10423,7 +12016,19 @@ export async function POST(request: NextRequest) {
       aiPromptTemplate: {
         role: "Serverless Systems Architect & Security Engineer",
         prompt: "Buatkan Next.js 16 Route Handler untuk Webhook Receiver di /api/webhooks/[nama-layanan] yang membaca raw body, memvalidasi tanda tangan kriptografis HMAC SHA-256 dari header x-signature menggunakan secret key dari process.env, dan memproses data secara idempoten ke Supabase.",
-        tip: "Gunakan crypto.timingSafeEqual saat membandingkan hash signature untuk mencegah serangan timing attack."
+        tip: "Gunakan crypto.timingSafeEqual saat membandingkan hash signature untuk mencegah serangan timing attack.",
+        outcome: {
+          hasUiImpact: false,
+          summary: "Membangun Route Handler backend /api/webhooks/[nama-layanan] dengan verifikasi tanda tangan kriptografis HMAC SHA-256 dan pemrosesan idempoten ke Supabase.",
+          deliverables: [
+            {
+              item: "src/app/api/webhooks/[nama-layanan]/route.ts",
+              description: "Handler POST pembaca raw body, pembanding signature header x-signature memakai crypto.timingSafeEqual, dan penyimpanan idempoten ke Supabase."
+            }
+          ],
+          whereToSee: "Tidak menghasilkan tampilan halaman UI di browser; endpoint diuji lewat HTTP POST ke http://localhost:3000/api/webhooks/<nama-layanan> memakai cURL, Postman, atau Thunder Client.",
+          uiDescription: "Berjalan sebagai webhook receiver serverless murni. Pengiriman payload tanpa x-signature valid mengembalikan status ditolak (401/403), sedangkan payload bertanda tangan valid mengembalikan HTTP 200 OK."
+        }
       }
     },
     mission: {
@@ -10480,7 +12085,19 @@ export async function POST(request: NextRequest) {
       aiPromptTemplate: {
         role: "Technical Writer & Senior Architect",
         prompt: "Buatkan template dokumentasi README.md profesional untuk repositori GitHub proyek akhir saya yang mencakup: Deskripsi Proyek, Tech Stack Badges, Panduan Instalasi Lokal (.env.local), Fitur Utama, dan Skema Database.",
-        tip: "README yang rapi dan profesional akan meningkatkan nilai portofolio Anda di mata penguji dan recruiter."
+        tip: "README yang rapi dan profesional akan meningkatkan nilai portofolio Anda di mata penguji dan recruiter.",
+        outcome: {
+          hasUiImpact: false,
+          summary: "Menghasilkan templat dokumentasi README.md berstandar portofolio industri untuk repositori GitHub proyek akhir Anda.",
+          deliverables: [
+            {
+              item: "README.md",
+              description: "Dokumen Markdown memuat Deskripsi Proyek, Tech Stack Badges, Panduan Instalasi Lokal (.env.local), Fitur Utama, dan Skema Database."
+            }
+          ],
+          whereToSee: "Tidak mengubah tampilan aplikasi web Next.js; lihat pratinjaunya di VS Code Markdown Preview atau halaman depan repositori GitHub Anda setelah push.",
+          uiDescription: "Dokumentasi repositori siap-pakai untuk penilaian proyek akhir dan portofolio publik."
+        }
       }
     },
     mission: {
@@ -10529,7 +12146,19 @@ export async function POST(request: NextRequest) {
       aiPromptTemplate: {
         role: "Startup Founder & Pitch Coach",
         prompt: "Buatkan panduan presentasi pitching 5 menit untuk mendemokan aplikasi web Full-Stack Serverless saya di hadapan dosen penguji, menonjolkan fitur unik, keamanan RLS, dan arsitektur Next.js + Supabase.",
-        tip: "Fokuskan demo pada problem yang diselesaikan dan keandalan sistem saat diuji coba secara live."
+        tip: "Fokuskan demo pada problem yang diselesaikan dan keandalan sistem saat diuji coba secara live.",
+        outcome: {
+          hasUiImpact: false,
+          summary: "Menghasilkan panduan naskah pitching presentasi 5 menit untuk mendemokan aplikasi Full-Stack Serverless saat sidang UAS.",
+          deliverables: [
+            {
+              item: "Panduan & Alur Pitching Demo 5 Menit",
+              description: "Susunan skenario live demo yang menonjolkan fitur unggulan, keamanan Row Level Security (RLS), dan arsitektur Next.js + Supabase."
+            }
+          ],
+          whereToSee: "Tidak mengubah kode aplikasi atau tampilan web; keluaran tampil sebagai panduan teks terstruktur di panel chat AI.",
+          uiDescription: "Berperan sebagai skrip latihan presentasi UAS sebelum Anda mendemokan URL produksi *.vercel.app secara langsung di hadapan penguji."
+        }
       }
     },
     mission: {
