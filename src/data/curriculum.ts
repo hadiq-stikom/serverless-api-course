@@ -10261,21 +10261,21 @@ return () => {
         {
           stepNumber: 5,
           badge: "Ephemeral Broadcast (self: false)",
-          instruction: "Implementasikan indikator mengetik & dragging ephemeral menggunakan Supabase Broadcast",
-          code: `// Inisialisasi channel Broadcast dengan self: false agar pengirim tidak melihat notifikasinya sendiri
+          instruction: "Implementasikan indikator mengetik & dragging ephemeral pada channel 'kanban-activity'",
+          code: `// Gunakan nama channel & event seragam di /tasks maupun /tasks/kanban ('kanban-activity')
 const broadcastChannel = supabase.channel('kanban-activity', {
   config: { broadcast: { self: false } },
 });
 
-const notifyTyping = () => {
+const notifyActivity = (message: string) => {
   broadcastChannel.send({
     type: 'broadcast',
-    event: 'typing',
-    payload: { user: currentUser.name, action: 'mengetik tugas baru...' },
+    event: 'activity',
+    payload: { user: currentUser.name, message },
   });
 };`,
           language: "typescript",
-          explanation: "Mengatur broadcast: { self: false } mencegah pesan 'Anda sedang mengetik...' muncul di layar Anda sendiri, dan mengirim langsung via RAM tanpa query database.",
+          explanation: "Mengatur broadcast: { self: false } mencegah pesan pantulan muncul di layar pengirim sendiri. Channel 'kanban-activity' dapat dipanggil baik dari Quick-Add/Drag di /tasks/kanban maupun dari Form Tambah Tugas utama di /tasks.",
           actionType: "manual",
           targetPromptStep: 5
         },
@@ -10320,7 +10320,7 @@ BATASAN ARSITEKTUR KETAT:
 3. Deduplikasi & Catch-Up Re-fetch: Skip/tahan event masuk saat 'isDraggingRef.current === true', perbarui via 'commitLocalTasks' + ID deduplication, normalisasi status fallback ('pending'->'todo', 'completed'->'done'), tampilkan status real koneksi WebSocket ('Realtime Sync: Connected ⚡' saat SUBSCRIBED), dan panggil 'router.refresh()' saat reconnect / event window 'online'.
 4. Fitur Ephemeral Zero-DB:
    - Presence: Tampilkan avatar anggota tim yang aktif via '<KanbanPresenceBar />' langsung di header papan Kanban.
-   - Broadcast: Gunakan SATU channel Broadcast berkonfigurasi '{ config: { broadcast: { self: false } } }' (agar pengirim tidak memicu indikator ke layarnya sendiri!), pasang form Quick-Add Tugas cepat + event drag untuk menyiarkan aktivitas ke '<KanbanTypingIndicator />' di atas kolom Todo.
+   - Broadcast: Gunakan SATU channel Broadcast bernama 'kanban-activity' berkonfigurasi '{ config: { broadcast: { self: false } } }' (agar pengirim tidak memicu indikator ke layarnya sendiri!). Pada 'KanbanBoard' (yang sebelumnya belum punya input form!), WAJIB tambahkan JSX bar '+ Tambah Tugas Cepat' (<input> + tombol 'Tambah') + sinyal 'onDragStart' untuk menyiarkan event 'activity' ke '<KanbanTypingIndicator />' di atas kolom Todo, SEKALIGUS sambungkan form Tambah Tugas utama di '/tasks' ('create-task-form.tsx' / 'task-form.tsx') agar ikut memancarkan event ke channel 'kanban-activity' saat pengguna mengetik di '/tasks'!
 5. Root Navigation Rule: EDIT 'src/app/page.tsx' — perbarui badge hero menjadi 'WebSockets Real-Time Active ⚡' dan tombol Hero CTA utama 'Buka Papan Kolaborasi Real-Time ➔' menuju '/tasks/kanban' (pertahankan link ke '/tasks').
 6. Zero TypeScript 'any' types (gunakan KanbanTask dari '@/types/kanban').
 
@@ -10330,7 +10330,7 @@ STRUKTUR BERKAS YANG WAJIB DIBUAT/DIPERBARUI:
 3. 'src/hooks/use-realtime-presence.ts': Custom hook tracker Presence CRDT (sync/join/leave) + track & removeChannel cleanup.
 4. 'src/components/kanban/kanban-presence-bar.tsx': Komponen avatar bar bertumpuk penampil rekan tim online.
 5. 'src/components/kanban/kanban-typing-indicator.tsx': Banner indikator aktivitas mengetik / memindahkan kartu dengan auto-timeout 3 detik.
-6. 'src/components/kanban/kanban-board.tsx' & '.../tasks/kanban/page.tsx': Integrasi penuh CDC < 50ms, status real WebSocket, PresenceBar, Quick-Add + Broadcast ('self: false'), dan props 'currentUser' dari Server Component.
+6. 'src/components/kanban/kanban-board.tsx', '.../tasks/kanban/page.tsx', & form '/tasks' eksisting: Integrasi penuh CDC < 50ms, status real WebSocket, PresenceBar, JSX form '+ Tambah Tugas Cepat' + Broadcast ('self: false'), wiring Broadcast dari form '/tasks', serta prop 'currentUser'.
 7. 'src/app/page.tsx': Memperbarui Landing Page root dengan badge real-time & tombol Hero CTA menuju '/tasks/kanban'.`,
         tip: "Pastikan return () => { supabase.removeChannel(channel) } selalu ada, simpan callback listener di useRef agar WebSocket tidak reconnect tiap render, serta pakai self: false pada Broadcast agar notifikasi hanya tampil di layar rekan tim.",
         outcome: {
@@ -10596,53 +10596,63 @@ Rakit hook, komponen bar, DAN pasang langsung ke papan Kanban sekarang tanpa mem
           },
           {
             stepNumber: 5,
-            title: "Tahap 5: Siaran Kilat Ephemeral Broadcast (Typing & Interaction Indicator)",
+            title: "Tahap 5: Siaran Kilat Ephemeral Broadcast + Bar Tambah Cepat (/tasks/kanban & /tasks)",
             badge: "Tahap 5: Ephemeral Broadcast",
-            description: "Mengimplementasikan siaran langsung berlatensi rendah tanpa database untuk menampilkan indikator saat pengguna lain sedang mengetik atau memindahkan kartu.",
+            description: "Membangun KanbanTypingIndicator, menambahkan JSX form Tambah Tugas Cepat di KanbanBoard (/tasks/kanban), menyiarkan event drag, serta menyambungkan form Tambah Tugas utama di /tasks ke channel Broadcast yang sama.",
             targetFiles: [
               "src/components/kanban/kanban-typing-indicator.tsx",
-              "src/components/kanban/kanban-board.tsx"
+              "src/components/kanban/kanban-board.tsx",
+              "src/components/tasks/create-task-form.tsx"
             ],
             manualAction: {
               required: false,
               title: "100% Diotomasi oleh AI Agent",
-              description: "AI Agent akan membuat komponen siaran kilat Broadcast dan menyambungkannya ke event input formulir tugas."
+              description: "AI Agent akan membuat KanbanTypingIndicator, menambahkan UI input '+ Tambah Tugas Cepat' langsung di atas papan Kanban (/tasks/kanban), menyiarkan aktivitas drag kartu, serta menghubungkan form Tambah Tugas di /tasks ke channel 'kanban-activity'."
             },
             prompt: `Bertindaklah sebagai Performance Frontend Specialist & Next.js 16 Engineer.
-Tugas Anda adalah mengimplementasikan Supabase Ephemeral Broadcast pada SATU channel terkoordinasi (dengan 'self: false') plus bar Tambah Tugas Cepat di Papan Kanban agar siswa dapat langsung menguji kolaborasi real-time mengetik, membuat tugas, dan memindahkan kartu:
+Tugas Anda adalah mengimplementasikan Supabase Ephemeral Broadcast ('self: false') di channel 'kanban-activity', menambahkan kotak Tambah Tugas Cepat di /tasks/kanban, DAN menyambungkan form Tambah Tugas eksisting di /tasks:
 
 1. BUAT BERKAS: 'src/components/kanban/kanban-typing-indicator.tsx' ('use client')
    - Menerima prop 'activity: { user: string; message: string } | null'.
    - Jika 'activity' tidak null, render banner animasi halus (pulse indicator): '{activity.user} {activity.message}' (misal: 'Budi Santoso sedang mengetik tugas baru...' atau 'sedang memindahkan kartu...').
 
-2. PERBARUI 'src/components/kanban/kanban-board.tsx':
-   - Inisialisasi SATU channel Broadcast di dalam useEffect dengan 'config: { broadcast: { self: false } }' (KRUSIAL: agar pengirim TIDAK melihat banner mengetiknya sendiri, hanya jendela/klien lain yang melihatnya!).
-   - Dengarkan '.on("broadcast", { event: "activity" }, ({ payload }) => ...)' lalu simpan ke state 'remoteActivity' dengan 'setTimeout' 3000ms (dibersihkan tiap event baru masuk dan saat unmount!) dan kembalikan cleanup 'supabase.removeChannel(broadcastChannel)'.
-   - Tambahkan bar kompak '+ Tambah Tugas Cepat' di atas kolom Todo:
-     * Saat input diketik, kirim broadcast throttled: '{ user: resolvedUser?.name || "Rekan Tim", message: "sedang mengetik tugas baru..." }'.
-     * Saat disubmit, simpan tugas baru ke Supabase (memakai Server Action 'createTaskWithMediaAction' atau action tugas ber-status 'todo' & auto-resolve project_id) lalu kosongkan input sehingga jendela lain langsung menerima event INSERT!
+2. PERBARUI 'src/components/kanban/kanban-board.tsx' (TAMBAHKAN UI INPUT + BROADCAST!):
+   - CATATAN PENTING: File 'kanban-board.tsx' dari Modul 9 sebelumnya BELUM memiliki kotak input tambah tugas! Anda WAJIB menambahkan elemen JSX '<form>' berisi '<input type="text" placeholder="+ Tambah tugas cepat ke Belum Dikerjakan..." />' dan tombol '<button type="submit">Tambah</button>' secara visual tepat di atas kolom Kanban!
+   - Inisialisasi SATU channel Broadcast bernama 'kanban-activity' di dalam useEffect dengan 'config: { broadcast: { self: false } }' (KRUSIAL: agar pengirim TIDAK melihat notifikasinya sendiri, hanya jendela lain yang melihatnya!).
+   - Dengarkan '.on("broadcast", { event: "activity" }, ({ payload }) => ...)' lalu simpan ke state 'remoteActivity' dengan 'setTimeout' 3000ms (bersihkan timer tiap event baru masuk & saat unmount) serta cleanup 'supabase.removeChannel(broadcastChannel)'.
+   - Pada JSX '<form>' Tambah Tugas Cepat di KanbanBoard:
+     * Pada 'onChange' / 'onFocus' input: kirim broadcast throttled: 'broadcastChannel.send({ type: "broadcast", event: "activity", payload: { user: resolvedUser?.name || "Rekan Tim", message: "sedang mengetik tugas baru..." } })'.
+     * Pada 'onSubmit': simpan tugas baru ke Supabase (memakai 'createTaskWithMediaAction' dari '@/actions/tasks-media' jika tersedia, atau Server Action tugas ber-status 'todo' & auto-resolve project_id) lalu kosongkan input sehingga semua tab/jendela lain langsung menerima event INSERT!
    - Pada 'handleDragStart', kirim juga broadcast '{ user: resolvedUser?.name || "Rekan Tim", message: "sedang memindahkan kartu..." }'.
-   - Posisikan '<KanbanTypingIndicator activity={remoteActivity} />' tepat di atas grid kolom Kanban.
+   - Posisikan '<KanbanTypingIndicator activity={remoteActivity} />' tepat di atas grid 3 kolom Kanban.
+
+3. SAMBUNGKAN JUGA FORM UTAMA DI '/tasks' (DETEKSI 'create-task-form.tsx' atau 'task-form.tsx'):
+   - Cari komponen Client Form yang merender kotak "Tambah Tugas" di rute '/tasks'.
+   - Buka channel 'kanban-activity' (config '{ broadcast: { self: false } }') beserta cleanup 'supabase.removeChannel(channel)', dan saat input judul tugas di '/tasks' diketik, ikut kirim broadcast '{ user: userName, message: "sedang mengetik tugas baru di /tasks..." }' sehingga penguji yang mengetik di '/tasks' juga langsung terlihat di '/tasks/kanban'!
 
 ATURAN EKSEKUSI TANPA KONFIRMASI:
-Implementasikan fitur Broadcast 'self: false' dan bar Tambah Tugas Cepat ini sekarang tanpa melibatkan penyimpanan tabel database untuk sinyal mengetik!`,
-            checkpoint: "Buka http://localhost:3000/tasks/kanban di 2 jendela berdampingan: mengetik di bar Tambah Cepat atau menggeser kartu di Jendela A langsung memunculkan banner animasi di Jendela B (dan hilang otomatis setelah 3 detik); saat Enter ditekan, tugas baru langsung muncul di kedua jendela!",
-            tip: "Konfigurasi { broadcast: { self: false } } mencegah gema notifikasi di layar pengirim, sementara payload dipantulkan langsung via RAM server Elixir (< 20ms) tanpa menulis ke disk database.",
+Tambahkan JSX bar Tambah Tugas Cepat di KanbanBoard, pasang sinyal drag, dan sambungkan form /tasks sekarang secara mandiri tanpa melibatkan penyimpanan database untuk sinyal mengetik!`,
+            checkpoint: "Buka http://localhost:3000/tasks/kanban di 2 jendela (Normal & Incognito): (A) ketik pada bar '+ Tambah tugas cepat...' di atas kolom Kanban atau seret kartu di Jendela 1 ➔ Jendela 2 memunculkan banner aktivitas (< 20ms, hilang setelah 3 detik); (B) buka /tasks di Jendela 1 dan ketik di form utama ➔ Jendela 2 di /tasks/kanban juga memunculkan indikator mengetik!",
+            tip: "Menyatukan channel 'kanban-activity' antara form /tasks dan bar Tambah Cepat + Drag di /tasks/kanban membuat indikator real-time langsung berfungsi dari halaman mana pun Anda mengetik.",
             outcome: {
               hasUiImpact: true,
-              summary: "Membuat <KanbanTypingIndicator /> dan menyambungkan Broadcast 'self: false' + bar Tambah Tugas Cepat + sinyal drag langsung pada KanbanBoard.",
+              summary: "Membuat <KanbanTypingIndicator />, menambahkan form '+ Tambah Tugas Cepat' langsung di KanbanBoard (/tasks/kanban) + sinyal drag, serta menyambungkan form Tambah Tugas utama di /tasks ke channel Broadcast 'kanban-activity'.",
               deliverables: [
                 {
                   item: "src/components/kanban/kanban-typing-indicator.tsx",
-                  description: "Komponen banner indikator aktivitas animasi untuk pesan ephemeral mengetik atau memindahkan kartu."
+                  description: "Banner indikator animasi untuk pesan ephemeral 'sedang mengetik...' atau 'sedang memindahkan kartu...'."
                 },
                 {
                   item: "src/components/kanban/kanban-board.tsx",
-                  description: "Channel Broadcast tunggal (self: false) dengan auto-reset 3 detik, bar Tambah Tugas Cepat, dan siaran event saat mengetik/drag."
+                  description: "Menambahkan JSX input '+ Tambah tugas cepat...' + tombol Tambah di atas papan, listener/sender Broadcast 'kanban-activity' (self: false), dan sinyal drag."
+                },
+                {
+                  item: "src/components/tasks/create-task-form.tsx (atau task-form.tsx)",
+                  description: "Menyambungkan input kotak Tambah Tugas utama di rute /tasks agar ikut memancarkan event Broadcast ke /tasks/kanban."
                 }
               ],
-              whereToSee: "Buka http://localhost:3000/tasks/kanban pada 2 jendela browser berdampingan (Normal & Incognito), lalu ketik di kotak Tambah Tugas Cepat atau seret kartu di Jendela A.",
-              uiDescription: "Di Jendela B langsung tampil banner 'User X sedang mengetik tugas baru...' atau 'sedang memindahkan kartu...' di atas kolom Kanban dan menghilang otomatis setelah 3 detik, sementara Jendela A tetap bersih tanpa gema sendiri."
+              whereToSee: "Uji di http://localhost:3000/tasks/kanban memakai 2 jendela (Normal & Incognito) lewat kotak '+ Tambah tugas cepat...' baru di atas kolom Kanban atau seret kartu — atau buka http://localhost:3000/tasks di Jendela A sambil memantau http://localhost:3000/tasks/kanban di Jendela B.",
+              uiDescription: "Papan Kanban (/tasks/kanban) kini memiliki kotak '+ Tambah tugas cepat...' di atas kolom. Saat diketik (baik dari /tasks/kanban maupun dari form utama di /tasks) atau saat kartu diseret di Jendela A, Jendela B memunculkan banner aktivitas animasi yang hilang otomatis setelah 3 detik."
             }
           },
           {
