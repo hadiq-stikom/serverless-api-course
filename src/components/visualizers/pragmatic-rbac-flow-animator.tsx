@@ -1,10 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { motion } from "framer-motion";
-import { Users, Crown, User, ShieldCheck, CheckCircle2, ArrowRight } from "lucide-react";
+import { Users, Crown, User, CheckCircle2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 
 export function PragmaticRbacFlowAnimator() {
   const [selectedRole, setSelectedRole] = useState<"member" | "admin">("member");
@@ -128,7 +126,7 @@ export function PragmaticRbacFlowAnimator() {
 
       {/* SQL Policy Snippet */}
       <div className="rounded-xl p-3.5 bg-zinc-900 border border-zinc-800 text-xs font-mono text-zinc-300 space-y-1">
-        <div className="text-zinc-500">// Kebijakan RLS yang Mengatur Wewenang Ini:</div>
+        <div className="text-zinc-500">{"// Kebijakan RLS yang Mengatur Wewenang Ini:"}</div>
         <div className="text-indigo-400">
           USING ( auth.uid() = user_id OR EXISTS (SELECT 1 FROM public.profiles WHERE id = auth.uid() AND role = &apos;admin&apos;) );
         </div>

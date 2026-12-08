@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { motion } from "framer-motion";
-import { Gauge, Zap, Database, AlertTriangle, CheckCircle2, Search } from "lucide-react";
+import { Gauge, Search } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 

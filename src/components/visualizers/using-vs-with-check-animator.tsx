@@ -1,8 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { motion } from "framer-motion";
-import { SplitSquareVertical, ArrowRight, ShieldCheck, ShieldAlert, CheckCircle2, XCircle } from "lucide-react";
+import { SplitSquareVertical, CheckCircle2, XCircle } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 
@@ -118,7 +117,7 @@ export function UsingVsWithCheckAnimator() {
 
       {/* SQL Command Preview */}
       <div className="font-mono text-xs rounded-xl p-3 bg-zinc-900 text-zinc-200 dark:bg-black border border-zinc-800 space-y-1">
-        <div className="text-zinc-500">// Kueri yang dieksekusi User A:</div>
+        <div className="text-zinc-500">{"// Kueri yang dieksekusi User A:"}</div>
         <div className="text-amber-300">{current.action};</div>
         <div className="text-zinc-400 font-sans text-[11px] pt-1">{current.desc}</div>
       </div>

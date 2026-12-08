@@ -135,7 +135,7 @@ import { OptimisticVsRealtimeSyncAnimator } from "@/components/visualizers/optim
 import { HeartbeatReconnectAnimator } from "@/components/visualizers/heartbeat-reconnect-animator";
 import { SupabaseRealtimeStudioSimulator } from "@/components/visualizers/supabase-realtime-studio-simulator";
 import { RlsTableDefenseAnimator } from "@/components/visualizers/rls-table-defense-animator";
-import { AnonKeyRiskAnimator } from "@/components/visualizers/anon-key-risk-animator";
+import { PublishableKeyRiskAnimator } from "@/components/visualizers/publishable-key-risk-animator";
 import { KernelWhereInjectionAnimator } from "@/components/visualizers/kernel-where-injection-animator";
 import { UsingVsWithCheckAnimator } from "@/components/visualizers/using-vs-with-check-animator";
 import { RlsReadInsertAnimator } from "@/components/visualizers/rls-read-insert-animator";
@@ -970,7 +970,7 @@ const MODULE_11_VISUALIZERS: Record<string, { key: string; title: string; subtit
 };
 
 const MODULE_12_VISUALIZERS: Record<string, { key: string; title: string; subtitle: string; component: React.ReactNode }> = {
-  // Pilar 1: Fondasi Row Level Security (RLS) & Ancaman Anon Key Expose
+  // Pilar 1: Fondasi Row Level Security (RLS) & Ancaman Publishable Key Expose
   "0-0": {
     key: "rls-table-defense",
     title: "Anatomi RLS: Table-Level Permissions vs Row-Level Isolation",
@@ -978,10 +978,10 @@ const MODULE_12_VISUALIZERS: Record<string, { key: string; title: string; subtit
     component: <RlsTableDefenseAnimator />,
   },
   "0-1": {
-    key: "anon-key-risk",
-    title: "Ancaman Serverless: Mengapa Anon Key Publik BUKAN Rahasia Keamanan",
-    subtitle: "Simulasi serangan eksploitasi peretas yang menembak PostgREST API langsung dari DevTools",
-    component: <AnonKeyRiskAnimator />,
+    key: "publishable-key-risk",
+    title: "Ancaman Serverless: Mengapa Publishable Key Publik BUKAN Rahasia Keamanan",
+    subtitle: "Simulasi serangan eksploitasi peretas yang menembak PostgREST API langsung dari DevTools memakai sb_publishable_...",
+    component: <PublishableKeyRiskAnimator />,
   },
   "0-2": {
     key: "kernel-where-injection",
@@ -1046,7 +1046,7 @@ const MODULE_12_VISUALIZERS: Record<string, { key: string; title: string; subtit
   "3-2": {
     key: "rls-audit-impersonation",
     title: "Playground Audit Keamanan: Simulasi Impersonasi Sesi Multi-Akun",
-    subtitle: "Audit akses antar-akun (Anon, Member A, Member B, Admin) serta isolasi Service Role Key",
+    subtitle: "Audit akses antar-akun (Publishable Only, Member A, Member B, Admin) serta isolasi Secret Key (sb_secret_...)",
     component: <RlsAuditImpersonationAnimator />,
   },
 };

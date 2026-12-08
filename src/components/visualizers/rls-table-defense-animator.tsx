@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { ShieldCheck, ShieldAlert, Database, Lock, Unlock, Eye, AlertTriangle, CheckCircle2 } from "lucide-react";
+import { ShieldCheck, ShieldAlert, Lock, Unlock, AlertTriangle, CheckCircle2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 
@@ -192,7 +192,7 @@ export function RlsTableDefenseAnimator() {
         <p className="text-[11px] opacity-90 leading-relaxed">
           {rlsEnabled
             ? "PostgreSQL kernel secara transparan menyuntikkan filter isolasi. Pengguna lain sama sekali tidak tahu keberadaan baris yang digembok."
-            : "Tanpa RLS, izin SELECT pada tabel bersifat publik (PostgREST mengekspos semua baris ke Anon Key). Informasi sensitif pengguna lain langsung terekspos di DevTools Network."}
+            : "Tanpa RLS, izin SELECT pada tabel bersifat publik (PostgREST mengekspos semua baris ke Publishable Key). Informasi sensitif pengguna lain langsung terekspos di DevTools Network."}
         </p>
       </div>
     </div>

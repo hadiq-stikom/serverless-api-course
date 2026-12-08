@@ -10841,9 +10841,9 @@ Eksekusi pembaruan kedua berkas di atas sekarang secara mandiri tanpa meminta ko
       {
         code: "CPMK 12.1",
         badge: "Fondasi RLS & Zero-Trust Client",
-        title: "Menganalisis Fondasi RLS & Mitigasi Risiko Anon Key",
-        desc: "Mampu membedakan izin tabel (`Table-Level Grants`) vs filter baris kernel (`Row Level Security`), serta mengevaluasi risiko kebocoran data jika `NEXT_PUBLIC_SUPABASE_ANON_KEY` terekspos tanpa proteksi `ALTER TABLE ... ENABLE ROW LEVEL SECURITY`.",
-        keywords: ["#RowLevelSecurity", "#AnonKey", "#ZeroTrust", "#KernelRewrite", "#MultiTenantLeak"]
+        title: "Menganalisis Fondasi RLS & Mitigasi Risiko Publishable Key",
+        desc: "Mampu membedakan izin tabel (`Table-Level Grants`) vs filter baris kernel (`Row Level Security`), serta mengevaluasi risiko kebocoran data jika `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (`sb_publishable_...`) terekspos tanpa proteksi `ALTER TABLE ... ENABLE ROW LEVEL SECURITY`.",
+        keywords: ["#RowLevelSecurity", "#PublishableKey", "#ZeroTrust", "#KernelRewrite", "#MultiTenantLeak"]
       },
       {
         code: "CPMK 12.2",
@@ -10868,19 +10868,19 @@ Eksekusi pembaruan kedua berkas di atas sekarang secara mandiri tanpa meminta ko
       }
     ],
     concepts: {
-      summary: "Row Level Security (RLS) adalah benteng pertahanan tertinggi dan mutlak dalam arsitektur serverless modern. Tanpa RLS, kunci publik 'NEXT_PUBLIC_SUPABASE_ANON_KEY' memungkinkan siapa pun melakukan dump seluruh isi database melalui PostgREST API langsung dari konsol peramban. RLS beroperasi langsung di dalam C-kernel PostgreSQL dengan memodifikasi Abstract Syntax Tree (AST) query secara transparan, menyuntikkan predikat keamanan tanpa membebani lapisan aplikasi. Dipadukan dengan arsitektur Pragmatic RBAC (Admin vs Member), mitigasi infinite recursion via SECURITY DEFINER, dan indeksasi B-Tree pada kolom foreign key, modul ini membimbing mahasiswa mengamankan data multi-tenant secara matematis dan berkinerja tinggi.",
+      summary: "Row Level Security (RLS) adalah benteng pertahanan tertinggi dan mutlak dalam arsitektur serverless modern. Tanpa RLS, kunci publik 'NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY' (sb_publishable_...) memungkinkan siapa pun melakukan dump seluruh isi database melalui PostgREST API langsung dari konsol peramban. RLS beroperasi langsung di dalam C-kernel PostgreSQL dengan memodifikasi Abstract Syntax Tree (AST) query secara transparan, menyuntikkan predikat keamanan tanpa membebani lapisan aplikasi. Dipadukan dengan arsitektur Pragmatic RBAC (Admin vs Member), mitigasi infinite recursion via SECURITY DEFINER, dan indeksasi B-Tree pada kolom foreign key, modul ini membimbing mahasiswa mengamankan data multi-tenant secara matematis dan berkinerja tinggi.",
       points: [
         { title: "Fondasi RLS & Zero-Trust Client", desc: "Mengunci akses tabel publik dan mengalihkan otorisasi ke tingkat baris data individual berdasarkan token JWT pengguna (auth.uid())." },
         { title: "Granularitas USING vs WITH CHECK", desc: "Membedakan filter pembacaan/penghapusan baris eksisting di disk dengan validasi data payload baru sebelum di-commit." },
         { title: "Pragmatic RBAC (Admin vs Member)", desc: "Menerapkan kontrol akses berbasis peran tunggal pada tabel profil dan fungsi SECURITY DEFINER untuk mencegah loop rekursi 42P17." },
         { title: "Performa B-Tree & Defense-in-Depth", desc: "Menjamin kueri RLS berskala O(log N) melalui indeks B-Tree serta memadukan validasi Server Actions Zod dengan kernel RLS." }
       ],
-      diagramNote: "HTTP Client (Anon Key) ➔ Supabase PostgREST Gateway ➔ PostgreSQL Engine (Query Rewriter) ➔ AST Modification: WHERE (auth.uid() = user_id OR is_admin()) ➔ B-Tree Index Scan (user_id) ➔ Filtered Tuples / 0 Rows Deleted (< 2ms)",
+      diagramNote: "HTTP Client (Publishable Key) ➔ Supabase PostgREST Gateway ➔ PostgreSQL Engine (Query Rewriter) ➔ AST Modification: WHERE (auth.uid() = user_id OR is_admin()) ➔ B-Tree Index Scan (user_id) ➔ Filtered Tuples / 0 Rows Deleted (< 2ms)",
       deepDiveSections: [
         {
-          title: "1. Fondasi Row Level Security (RLS) & Ancaman Anon Key Expose",
+          title: "1. Fondasi Row Level Security (RLS) & Ancaman Publishable Key Expose",
           badge: "Pilar 1: Zero-Trust Database",
-          content: "Dalam arsitektur serverless tradisional, backend bertindak sebagai gerbang tunggal (gatekeeper). Namun dalam arsitektur modern BaaS (Backend-as-a-Service), klien peramban berkomunikasi langsung dengan PostgREST API menggunakan 'anon key'. Jika tabel tidak diproteksi oleh Row Level Security, kunci publik ini dapat disalahgunakan untuk mengunduh seluruh baris data multi-tenant.",
+          content: "Dalam arsitektur serverless tradisional, backend bertindak sebagai gerbang tunggal (gatekeeper). Namun dalam arsitektur modern BaaS (Backend-as-a-Service), klien peramban berkomunikasi langsung dengan PostgREST API menggunakan 'Publishable Key' (format modern `sb_publishable_...` pengganti legacy `anon` key). Jika tabel tidak diproteksi oleh Row Level Security, kunci publik ini dapat disalahgunakan untuk mengunduh seluruh baris data multi-tenant.",
           subpoints: [
             {
               label: "Anatomi RLS: Dari Table-Level Permissions ke Row-Level Filters",
@@ -10901,23 +10901,23 @@ WHERE relname = 'tasks'; -- relrowsecurity = true`,
               caption: "Mengaktifkan Row Level Security pada tabel PostgreSQL"
             },
             {
-              label: "Ancaman Keamanan Serverless: Anon Key Publik vs Bahaya Full Table Dump",
-              text: "1. Hakikat NEXT_PUBLIC_SUPABASE_ANON_KEY:\n" +
-                    "Sesuai prefix 'NEXT_PUBLIC_', kunci Anon disematkan langsung ke dalam bundle JavaScript peramban dan dapat diinspeksi oleh siapa pun melalui DevTools (F12 ➔ Network/Console). Kunci ini berfungsi sebagai identitas gerbang API publik, BUKAN rahasia keamanan.\n\n" +
+              label: "Ancaman Keamanan Serverless: Publishable Key Publik vs Bahaya Full Table Dump",
+              text: "1. Hakikat NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY (`sb_publishable_...`):\n" +
+                    "Sesuai dokumentasi terbaru Supabase, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (format `sb_publishable_...`) resmi menggantikan legacy `anon` key. Karena membawa prefix `NEXT_PUBLIC_`, Publishable Key disematkan langsung ke dalam bundle JavaScript peramban dan dapat diinspeksi siapa pun lewat DevTools (F12 ➔ Network/Console). Kunci ini berfungsi sebagai identitas gerbang API publik (dipetakan ke peran Postgres `anon` saat belum login, atau `authenticated` saat membawa JWT), BUKAN rahasia keamanan.\n\n" +
                     "2. Eksploitasi Tanpa RLS:\n" +
-                    "Jika tabel 'tasks' tidak memiliki RLS, peretas cukup menyalin anon key lalu mengeksekusi 'fetch(\'https://xyz.supabase.co/rest/v1/tasks\', { headers: { apikey: anonKey } })'. PostgREST akan mengembalikan seluruh baris milik semua user (Data Breach total).\n\n" +
+                    "Publishable Key TIDAK mem-bypass RLS. Jika tabel `tasks` lupa diaktifkan RLS-nya, peretas cukup menyalin `sb_publishable_...` dari bundle browser lalu mengeksekusi `fetch('https://xyz.supabase.co/rest/v1/tasks', { headers: { apikey: publishableKey } })`. PostgREST akan mengembalikan seluruh baris milik semua user (Data Breach total).\n\n" +
                     "3. Postur Zero-Trust Client:\n" +
-                    "Prinsip 'Never Trust the Client': Anggap seluruh kode frontend dapat dimanipulasi peretas. Keamanan data harus ditegakkan di kernel database melalui RLS, bukan hanya melalui filter 'where user_id = ...' di sisi klien.",
+                    "Prinsip 'Never Trust the Client': Anggap seluruh kode frontend dapat dimanipulasi peretas. Keamanan data harus ditegakkan di kernel database melalui RLS, bukan hanya melalui filter `where user_id = ...` di sisi klien.",
               code: `// SIMULASI SERANGAN DEVTOOLS CONSOLE (HACKER DUMP):
-const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+const publishableKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
 const res = await fetch("https://xyz.supabase.co/rest/v1/tasks?select=*", {
-  headers: { "apikey": anonKey }
+  headers: { "apikey": publishableKey! }
 });
 const leak = await res.json(); 
-// JIKA RLS MATI: leak berisi data seluruh perusahaan!
+// JIKA RLS MATI: leak berisi data seluruh pengguna!
 // JIKA RLS AKTIF: leak berisi [] (0 baris, aman!)`,
               language: "typescript",
-              caption: "Perbedaan respon API saat RLS aktif vs tidak aktif menghadapi serangan langsung"
+              caption: "Perbedaan respon API memakai Publishable Key saat RLS aktif vs tidak aktif"
             },
             {
               label: "Mekanisme Kernel PostgreSQL: Injeksi Predikat WHERE Otomatis oleh Query Planner",
@@ -11038,7 +11038,7 @@ WITH CHECK (role = (SELECT role FROM public.profiles WHERE id = auth.uid()));`,
                     "2. Konstruksi Subquery EXISTS:\n" +
                     "Klausul disyaratkan dengan logika OR: 'auth.uid() = user_id OR EXISTS (SELECT 1 FROM public.profiles WHERE id = auth.uid() AND role = \'admin\')'.\n\n" +
                     "3. Evaluasi Sirkuit Pendek (Short-Circuit):\n" +
-                    "Jika baris tersebut adalah milik pengguna sendiri (kondisi pertama TRUE), PostgreSQL tidak perlu mengeksekusi subquery ke tabel profiles, menghemat siklus CPU CPU.",
+                    "Jika baris tersebut adalah milik pengguna sendiri (kondisi pertama TRUE), PostgreSQL tidak perlu mengeksekusi subquery ke tabel profiles, menghemat siklus CPU.",
               code: `-- KEBIJAKAN BACA DENGAN DUKUNGAN ADMIN RBAC:
 CREATE POLICY "Users can view own tasks or admin can view all"
 ON public.tasks FOR SELECT
@@ -11141,8 +11141,8 @@ export async function deleteTaskAction(taskId: string) {
                     "Pengembang wajib menguji kebijakan RLS menggunakan minimal dua akun berbeda (Andi dan Budi) untuk memverifikasi bahwa User A tidak dapat membaca atau memanipulasi data User B.\n\n" +
                     "2. Pengujian via SQL Editor SET LOCAL:\n" +
                     "Gunakan 'SET LOCAL ROLE authenticated;' dan 'SET LOCAL request.jwt.claim.sub = \'user-uuid-here\';' di SQL Editor untuk menyimulasikan sesi pengguna tertentu tanpa perlu bolak-balik login di browser.\n\n" +
-                    "3. Isolasi Service Role Key:\n" +
-                    "Service Role Key mem-bypass seluruh kebijakan RLS. Kunci ini HANYA boleh digunakan pada backend internal tepercaya (misal: Vercel Cron Jobs atau Worker latar belakang), DILARANG KERAS diekspos ke klien.",
+                    "3. Isolasi Secret Key (`SUPABASE_SECRET_KEY` / `sb_secret_...`):\n" +
+                    "Sesuai dokumentasi terbaru Supabase, Secret Key (`sb_secret_...`, pengganti legacy `service_role` key) mem-bypass seluruh kebijakan RLS (`BYPASSRLS`). Kunci ini HANYA boleh disimpan tanpa prefix `NEXT_PUBLIC_` dan dieksekusi di backend tepercaya (misal: Vercel Cron Jobs atau Webhook Worker). Bahkan Supabase secara otomatis menolak dengan HTTP 401 jika `sb_secret_...` terdeteksi dipakai langsung dari browser.",
               code: `-- SIMULASI IMPERSONASI PENGGUNA DI SQL EDITOR:
 BEGIN;
   -- Set sesi sebagai User A (Andi)
@@ -11168,7 +11168,7 @@ ROLLBACK;`,
       prerequisites: [
         "Proyek Supabase aktif dengan tabel public.tasks dan public.profiles",
         "Minimal 2 akun pengguna terdaftar di Supabase Auth (Andi dan Budi)",
-        "Kunci NEXT_PUBLIC_SUPABASE_ANON_KEY terkonfigurasi di file .env.local"
+        "Kunci NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY (sb_publishable_...) terkonfigurasi di file .env.local"
       ],
       steps: [
         {
@@ -11644,12 +11644,12 @@ Perbarui berkas landing page ini sekarang!`,
       questions: [
         {
           id: 1,
-          question: "Jelaskan perbedaan mendasar antara izin berbasis tabel (Table-Level Grants) dan Row Level Security (RLS) pada PostgreSQL. Mengapa dalam arsitektur BaaS/Serverless modern, mengekspos 'NEXT_PUBLIC_SUPABASE_ANON_KEY' tanpa mengaktifkan RLS dianggap sebagai kerentanan data breach yang fatal?",
-          rubric: "Mahasiswa wajib menjelaskan: 1) Table-Level Grants: izin klasik (GRANT SELECT, INSERT) yang bersifat all-or-nothing pada seluruh tabel; siapa pun yang memiliki peran tersebut dapat membaca seluruh baris data. 2) Row Level Security (RLS): evaluasi filter kondisi boolean pada setiap baris data individual di dalam kernel database; hanya baris yang menghasilkan TRUE yang dikembalikan ke pemanggil. 3) Ancaman Anon Key: Anon key bersifat publik di bundle JavaScript browser; jika RLS mati, siapa pun dapat menyalin anon key lalu menembak endpoint PostgREST API (misal /rest/v1/tasks) dari DevTools untuk men-dump seluruh data multi-tenant milik semua pengguna.",
+          question: "Jelaskan perbedaan mendasar antara izin berbasis tabel (Table-Level Grants) dan Row Level Security (RLS) pada PostgreSQL. Mengapa dalam arsitektur BaaS/Serverless modern, mengekspos 'NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY' (sb_publishable_...) tanpa mengaktifkan RLS dianggap sebagai kerentanan data breach yang fatal?",
+          rubric: "Mahasiswa wajib menjelaskan: 1) Table-Level Grants: izin klasik (GRANT SELECT, INSERT) yang bersifat all-or-nothing pada seluruh tabel; siapa pun yang memiliki peran tersebut dapat membaca seluruh baris data. 2) Row Level Security (RLS): evaluasi filter kondisi boolean pada setiap baris data individual di dalam kernel database; hanya baris yang menghasilkan TRUE yang dikembalikan ke pemanggil. 3) Ancaman Publishable Key: Publishable Key (sb_publishable_..., pengganti modern legacy anon key) bersifat publik di bundle JavaScript browser dan tidak mem-bypass RLS; jika RLS mati, siapa pun dapat menyalin publishable key lalu menembak endpoint PostgREST API (misal /rest/v1/tasks) dari DevTools untuk men-dump seluruh data multi-tenant milik semua pengguna.",
           keyConcepts: [
             "Table-Level Grants vs Row Level Security",
             "All-or-Nothing Access vs Per-Row Boolean Evaluation",
-            "NEXT_PUBLIC_SUPABASE_ANON_KEY Public Exposure",
+            "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY Public Exposure",
             "PostgREST Direct API Data Dumping",
             "Zero Trust Client Architecture"
           ],

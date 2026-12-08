@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { motion } from "framer-motion";
-import { RefreshCw, AlertOctagon, CheckCircle2, ShieldCheck, ArrowRight, Zap } from "lucide-react";
+import { RefreshCw, AlertOctagon, CheckCircle2, Zap } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 

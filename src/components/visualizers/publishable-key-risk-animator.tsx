@@ -2,11 +2,11 @@
 
 import { useState } from "react";
 import { motion } from "framer-motion";
-import { Terminal, ShieldX, ShieldCheck, Key, Play, AlertOctagon, CheckCircle2 } from "lucide-react";
+import { Terminal, ShieldX, ShieldCheck, Key, Play } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 
-export function AnonKeyRiskAnimator() {
+export function PublishableKeyRiskAnimator() {
   const [hasRls, setHasRls] = useState(false);
   const [isExecuting, setIsExecuting] = useState(false);
   const [responseOutput, setResponseOutput] = useState<string | null>(null);
@@ -23,8 +23,8 @@ Content-Type: application/json
 Content-Range: */0
 
 []
-// ✅ Aman: PostgREST mengevaluasi RLS.
-// Anon key tanpa token JWT hanya membaca data public yang diizinkan (0 baris privat terekspos).`);
+// ✅ Aman: PostgREST mengevaluasi RLS untuk peran Postgres 'anon'.
+// Publishable Key (sb_publishable_...) tanpa token JWT pengguna hanya bisa membaca baris publik yang diizinkan policy (0 baris privat terekspos).`);
       } else {
         setResponseOutput(`HTTP/1.1 200 OK
 Content-Type: application/json
@@ -36,7 +36,7 @@ Content-Range: 0-4/5
   { "id": "3", "user_id": "u3", "title": "Password Vault Backup", "amount": 0 }
 ]
 // 🚨 DATA BREACH MASIF!
-// Seluruh baris dari seluruh tenant berhasil di-dump melalui DevTools Console!`);
+// Seluruh baris dari seluruh tenant berhasil di-dump memakai Publishable Key melalui DevTools Console!`);
       }
     }, 900);
   };
@@ -51,11 +51,11 @@ Content-Range: 0-4/5
               <Key className="w-4 h-4" />
             </span>
             <h4 className="font-bold text-sm sm:text-base text-zinc-900 dark:text-zinc-100">
-              Ancaman Serverless: Mengapa Anon Key Publik BUKAN Rahasia Keamanan
+              Ancaman Serverless: Mengapa Publishable Key Publik BUKAN Rahasia Keamanan
             </h4>
           </div>
           <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
-            Simulasi serangan peretas yang mengambil <code>NEXT_PUBLIC_SUPABASE_ANON_KEY</code> dari bundle browser dan menembak REST API PostgREST
+            Simulasi serangan peretas yang mengambil <code>NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY</code> (<code>sb_publishable_...</code>) dari bundle browser dan menembak REST API PostgREST
           </p>
         </div>
 
@@ -77,16 +77,16 @@ Content-Range: 0-4/5
           </div>
 
           <div className="rounded-lg bg-zinc-900 p-3 font-mono text-xs text-zinc-200 overflow-x-auto space-y-1">
-            <p className="text-zinc-400">// Mengambil Anon Key dari bundle JS:</p>
+            <p className="text-zinc-400">{"// Mengambil Publishable Key dari bundle JS:"}</p>
             <p className="text-amber-300">
-              const anonKey = &quot;eyJh...92k&quot;;
+              const publishableKey = &quot;sb_publishable_abc123_demo&quot;;
             </p>
-            <p className="text-zinc-400 mt-2">// Menembak PostgREST API langsung:</p>
+            <p className="text-zinc-400 mt-2">{"// Menembak PostgREST API langsung:"}</p>
             <p className="text-emerald-400">
               fetch(&quot;https://xyz.supabase.co/rest/v1/tasks&quot;, &#123;
             </p>
             <p className="pl-4 text-zinc-300">
-              headers: &#123; &quot;apikey&quot;: anonKey &#125;
+              headers: &#123; &quot;apikey&quot;: publishableKey &#125;
             </p>
             <p className="text-emerald-400">&#125;);</p>
           </div>
@@ -149,7 +149,7 @@ Content-Range: 0-4/5
               </motion.div>
             ) : (
               <div className="py-12 text-center text-zinc-500 space-y-1">
-                <p>Klik tombol di sebelah kiri untuk menguji request HTTP menggunakan Anon Key.</p>
+                <p>Klik tombol di sebelah kiri untuk menguji request HTTP menggunakan Publishable Key.</p>
                 <p className="text-[11px] text-zinc-600">Amati bagaimana PostgREST merespons saat RLS aktif vs tidak aktif.</p>
               </div>
             )}
@@ -158,11 +158,11 @@ Content-Range: 0-4/5
           <div className="pt-3 border-t border-zinc-800 text-[11px] text-zinc-400">
             {hasRls ? (
               <span className="text-emerald-400 flex items-center gap-1">
-                <ShieldCheck className="w-3.5 h-3.5" /> Anon Key bertindak sebagai pintu masuk terisolasi.
+                <ShieldCheck className="w-3.5 h-3.5" /> Publishable Key bertindak sebagai pintu masuk terisolasi RLS.
               </span>
             ) : (
               <span className="text-rose-400 flex items-center gap-1">
-                <ShieldX className="w-3.5 h-3.5" /> Anon Key tanpa RLS = Kunci pintu brankas yang tertinggal!
+                <ShieldX className="w-3.5 h-3.5" /> Publishable Key tanpa RLS = Kunci pintu brankas yang tertinggal!
               </span>
             )}
           </div>
@@ -171,4 +171,3 @@ Content-Range: 0-4/5
     </div>
   );
 }
-

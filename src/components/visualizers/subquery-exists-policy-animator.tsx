@@ -1,10 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { motion } from "framer-motion";
-import { Search, Database, ArrowRight, CheckCircle2, XCircle, ShieldCheck } from "lucide-react";
+import { Search } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 
 export function SubqueryExistsPolicyAnimator() {
   const [currentUser, setCurrentUser] = useState<"user_budi" | "user_siti">("user_budi");

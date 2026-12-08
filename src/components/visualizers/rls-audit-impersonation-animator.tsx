@@ -1,24 +1,23 @@
 "use client";
 
 import { useState } from "react";
-import { motion } from "framer-motion";
-import { ShieldAlert, User, ShieldCheck, Key, Eye, EyeOff, CheckCircle2, Lock } from "lucide-react";
+import { User, Eye } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 
 export function RlsAuditImpersonationAnimator() {
-  const [impersonatedPersona, setImpersonatedPersona] = useState<"anon" | "member_andi" | "member_budi" | "admin_siti" | "service_role">("member_andi");
+  const [impersonatedPersona, setImpersonatedPersona] = useState<"publishable_guest" | "member_andi" | "member_budi" | "admin_siti" | "secret_key">("member_andi");
 
   const personas = {
-    anon: {
-      name: "Unauthenticated (Public Anon)",
-      tokenType: "Anon Key Tanpa JWT (auth.uid() = NULL)",
+    publishable_guest: {
+      name: "Unauthenticated (Publishable Key Only)",
+      tokenType: "Publishable Key (sb_publishable_...) Tanpa JWT Sesi (Postgres role: anon, auth.uid() = NULL)",
       badge: "Public Client",
       badgeColor: "bg-zinc-100 text-zinc-800 dark:bg-zinc-800 dark:text-zinc-200",
       visibleTasks: 0,
       canEditOwn: false,
       canEditAny: false,
-      expl: "Tidak memiliki token autentikasi. Karena RLS aktif dan tidak ada policy anon yang mengizinkan, 0 tugas dikembalikan.",
+      expl: "Hanya mengirim Publishable Key tanpa token JWT pengguna sehingga dipetakan ke peran Postgres anon. Karena RLS aktif dan tidak ada policy publik yang mengizinkan, 0 tugas dikembalikan.",
     },
     member_andi: {
       name: "Member Andi",
@@ -50,15 +49,15 @@ export function RlsAuditImpersonationAnimator() {
       canEditAny: true,
       expl: "Lolos policy admin (EXISTS role = 'admin'). Dapat melihat dan memoderasi seluruh 5 tugas di dalam database.",
     },
-    service_role: {
-      name: "Service Role Key (Backend Server)",
-      tokenType: "Admin Bypass Key (role: 'service_role')",
+    secret_key: {
+      name: "Secret Key (Backend Server Only)",
+      tokenType: "Server-Only Secret Key (sb_secret_... / BYPASSRLS)",
       badge: "RLS Bypass (Server Only)",
       badgeColor: "bg-rose-100 text-rose-800 dark:bg-rose-950 dark:text-rose-300",
       visibleTasks: 5,
       canEditOwn: true,
       canEditAny: true,
-      expl: "Service Role Key secara otomatis mem-bypass seluruh kebijakan RLS. DILARANG KERAS diekspos ke klien!",
+      expl: "Secret Key (SUPABASE_SECRET_KEY / sb_secret_...) secara otomatis mem-bypass seluruh kebijakan RLS. DILARANG KERAS diekspos ke klien atau memakai prefix NEXT_PUBLIC_!",
     },
   };
 
@@ -78,7 +77,7 @@ export function RlsAuditImpersonationAnimator() {
             </h4>
           </div>
           <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
-            Beralih persona secara dinamis untuk menguji audit kebocoran data antar-pengguna dan proteksi Service Role Key
+            Beralih persona secara dinamis untuk menguji audit kebocoran data antar-pengguna dan proteksi Secret Key
           </p>
         </div>
 
@@ -93,11 +92,11 @@ export function RlsAuditImpersonationAnimator() {
         <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
           <Button
             size="sm"
-            variant={impersonatedPersona === "anon" ? "default" : "outline"}
-            onClick={() => setImpersonatedPersona("anon")}
+            variant={impersonatedPersona === "publishable_guest" ? "default" : "outline"}
+            onClick={() => setImpersonatedPersona("publishable_guest")}
             className="text-xs h-8 cursor-pointer"
           >
-            1. Public Anon
+            1. Publishable Only
           </Button>
           <Button
             size="sm"
@@ -125,11 +124,11 @@ export function RlsAuditImpersonationAnimator() {
           </Button>
           <Button
             size="sm"
-            variant={impersonatedPersona === "service_role" ? "destructive" : "outline"}
-            onClick={() => setImpersonatedPersona("service_role")}
+            variant={impersonatedPersona === "secret_key" ? "destructive" : "outline"}
+            onClick={() => setImpersonatedPersona("secret_key")}
             className="text-xs h-8 cursor-pointer font-bold text-rose-600 dark:text-rose-400"
           >
-            5. Service Role
+            5. Secret Key
           </Button>
         </div>
       </div>

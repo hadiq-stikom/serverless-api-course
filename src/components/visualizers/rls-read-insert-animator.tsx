@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { motion } from "framer-motion";
-import { FilePlus, ShieldCheck, UserCheck, AlertTriangle, CheckCircle2, XCircle } from "lucide-react";
+import { FilePlus, AlertTriangle, CheckCircle2, XCircle } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 
@@ -137,7 +137,7 @@ export function RlsReadInsertAnimator() {
         <div className="md:col-span-6 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-900 text-zinc-100 p-4 font-mono text-xs flex flex-col justify-between space-y-4">
           <div className="space-y-2">
             <span className="text-zinc-400 text-[11px] block border-b border-zinc-800 pb-2">
-              // Definisi Policy PostgreSQL di Database:
+              {"// Definisi Policy PostgreSQL di Database:"}
             </span>
             <pre className="text-zinc-300 text-[11px] leading-relaxed">
 {`CREATE POLICY "Users can insert own tasks"

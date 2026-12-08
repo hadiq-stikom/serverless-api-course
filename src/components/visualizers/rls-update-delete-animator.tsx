@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { motion } from "framer-motion";
-import { Trash2, Edit3, ShieldAlert, CheckCircle2, ShieldCheck, EyeOff } from "lucide-react";
+import { Trash2, Edit3, ShieldAlert, CheckCircle2, EyeOff } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 

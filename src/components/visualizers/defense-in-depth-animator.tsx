@@ -1,8 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { motion } from "framer-motion";
-import { Layers, ShieldCheck, ShieldAlert, ArrowRight, CheckCircle2, XCircle, AlertTriangle } from "lucide-react";
+import { Layers, CheckCircle2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 
@@ -20,8 +19,8 @@ export function DefenseInDepthAnimator() {
       verdict: "Aman di Gerbang Pertama (Aplikasi)",
     },
     unauthorized_action: {
-      title: "Vektor 2: Mutasi Tanpa Sesi Login (Anon)",
-      payload: "createTaskAction() tanpa cookie auth",
+      title: "Vektor 2: Mutasi Tanpa Sesi Login (Unauthenticated)",
+      payload: "createTaskAction() tanpa cookie auth (hanya Publishable Key)",
       layer1Status: "BLOCKED",
       layer1Msg: "Ditangkap oleh createServerClient() auth.getUser() di Server Action. Mengembalikan { error: 'Unauthorized' }.",
       layer2Status: "UNREACHED",
@@ -30,7 +29,7 @@ export function DefenseInDepthAnimator() {
     },
     bypass_api: {
       title: "Vektor 3: Penyerang Melewati Next.js & Menembak REST API Langsung",
-      payload: "curl -X DELETE /rest/v1/tasks?id=eq.99 -H 'apikey: anon_key'",
+      payload: "curl -X DELETE /rest/v1/tasks?id=eq.99 -H 'apikey: sb_publishable_...'",
       layer1Status: "BYPASSED",
       layer1Msg: "Layer 1 (Server Action / Next.js) DILANGKAHI SEPENUHNYA karena hacker menembak langsung ke endpoint Supabase!",
       layer2Status: "BLOCKED",
@@ -97,7 +96,7 @@ export function DefenseInDepthAnimator() {
 
       {/* Payload Display */}
       <div className="font-mono text-xs rounded-xl p-3 bg-zinc-900 text-zinc-200 border border-zinc-800 space-y-1">
-        <span className="text-zinc-500 block text-[11px]">// Vektor Serangan Aktif:</span>
+        <span className="text-zinc-500 block text-[11px]">{"// Vektor Serangan Aktif:"}</span>
         <span className="text-amber-300 font-bold">{current.title}</span>
         <div className="text-zinc-400 text-[11px] pt-1">Payload: {current.payload}</div>
       </div>
