@@ -11173,37 +11173,49 @@ ROLLBACK;`,
       steps: [
         {
           stepNumber: 1,
-          instruction: "Pemeriksaan Keberadaan Kolom user_id & Aktivasi Row Level Security",
-          code: `-- 1. Pastikan tabel tasks memiliki kolom foreign key user_id bertipe UUID
+          instruction: "Pemeriksaan Kolom user_id, Pembersihan Policy Lama & Aktivasi Row Level Security (<NN>_rls_and_rbac.sql)",
+          code: `-- File: supabase/migrations/<NN>_rls_and_rbac.sql
+-- Gunakan nomor urut berikutnya setelah migrasi terakhir di repo (misal 07_ atau 09_)
+-- 1. Pastikan tabel tasks memiliki kolom foreign key user_id bertipe UUID
 ALTER TABLE public.tasks 
 ADD COLUMN IF NOT EXISTS user_id UUID REFERENCES auth.users(id) ON DELETE CASCADE;
 
--- 2. Aktifkan Row Level Security pada tabel tasks
+-- 2. Aktifkan Row Level Security pada tabel tasks dan profiles
 ALTER TABLE public.tasks ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.profiles ENABLE ROW LEVEL SECURITY;
 
--- 3. Aktifkan Row Level Security pada tabel profiles
-ALTER TABLE public.profiles ENABLE ROW LEVEL SECURITY;`,
+-- 3. Bersihkan policy sementara/longgar dari migrasi sebelumnya (misal realtime_publications)
+DROP POLICY IF EXISTS "Realtime tasks authenticated access" ON public.tasks;`,
           language: "sql",
-          explanation: "Perintah ALTER TABLE ENABLE RLS mengunci seluruh akses publik. Setelah RLS aktif, tidak ada baris yang dapat dibaca atau dimutasi hingga ada kebijakan (policy) eksplisit yang dibuat.",
+          explanation: "Migrasi Modul 12 wajib diberi nomor urut berikutnya setelah migrasi terakhir di supabase/migrations/ (misal 07_rls_and_rbac.sql atau 09_rls_and_rbac.sql) agar selalu dieksekusi SETELAH migrasi Realtime. Pembersihan policy sementara memastikan aturan longgar (seperti user_id IS NULL) tidak tertinggal.",
           badge: "Langkah 1: Kunci RLS",
           actionType: "manual"
         },
         {
           stepNumber: 2,
-          instruction: "Menerapkan Kebijakan Granular CRUD Dasar (SELECT, INSERT, UPDATE, DELETE)",
+          instruction: "Menerapkan Kebijakan Granular CRUD Dasar (SELECT, INSERT + Validasi Relasi, UPDATE, DELETE)",
           code: `-- Policy 1: Pengguna hanya boleh membaca tugas miliknya sendiri
 CREATE POLICY "tasks_select_own"
 ON public.tasks FOR SELECT
 TO authenticated
 USING (auth.uid() = user_id);
 
--- Policy 2: Pengguna hanya boleh membuat tugas untuk dirinya sendiri (Anti-Spoofing)
+-- Policy 2: Pengguna hanya boleh membuat tugas miliknya & pada proyek miliknya
 CREATE POLICY "tasks_insert_own"
 ON public.tasks FOR INSERT
 TO authenticated
-WITH CHECK (auth.uid() = user_id);
+WITH CHECK (
+  auth.uid() = user_id
+  AND (
+    project_id IS NULL
+    OR EXISTS (
+      SELECT 1 FROM public.projects p
+      WHERE p.id = project_id AND p.user_id = auth.uid()
+    )
+  )
+);
 
--- Policy 3: Pengguna hanya boleh mengubah tugas miliknya
+-- Policy 3: Pengguna hanya boleh mengubah tugas miliknya (tanpa alih kepemilikan)
 CREATE POLICY "tasks_update_own"
 ON public.tasks FOR UPDATE
 TO authenticated
@@ -11216,24 +11228,35 @@ ON public.tasks FOR DELETE
 TO authenticated
 USING (auth.uid() = user_id);`,
           language: "sql",
-          explanation: "Empat kebijakan CRUD terpisah menjamin isolasi penuh data tenant. Perhatikan penggunaan simultan USING dan WITH CHECK pada UPDATE untuk mencegah transfer kepemilikan baris.",
+          explanation: "Empat kebijakan CRUD terpisah menjamin isolasi penuh data tenant. Klausa WITH CHECK pada INSERT juga memverifikasi kepemilikan project_id agar user tidak bisa menyelipkan tugas ke proyek milik pengguna lain.",
           badge: "Langkah 2: CRUD Policy",
           actionType: "manual"
         },
         {
           stepNumber: 3,
-          instruction: "Menambahkan Kolom role pada public.profiles & Konfigurasi Pragmatic RBAC",
+          instruction: "Menambahkan Kolom role & Proteksi Anti-Privilege Escalation pada public.profiles",
           code: `-- 1. Tambah kolom role dengan default 'member'
 ALTER TABLE public.profiles 
 ADD COLUMN IF NOT EXISTS role TEXT NOT NULL DEFAULT 'member'
 CHECK (role IN ('admin', 'member'));
 
--- 2. Tetapkan akun dosen/pengembang utama sebagai admin
+-- 2. Policy profiles: hanya pemilik yang bisa mengedit profil tanpa mengubah role
+DROP POLICY IF EXISTS "Users can update own profile" ON public.profiles;
+CREATE POLICY "profiles_update_own_safe"
+ON public.profiles FOR UPDATE
+TO authenticated
+USING (auth.uid() = id)
+WITH CHECK (
+  auth.uid() = id
+  AND role = (SELECT p.role FROM public.profiles p WHERE p.id = auth.uid())
+);
+
+-- 3. Tetapkan akun pengembang utama sebagai admin
 UPDATE public.profiles 
 SET role = 'admin' 
 WHERE id = (SELECT id FROM auth.users ORDER BY created_at ASC LIMIT 1);`,
           language: "sql",
-          explanation: "Pola Pragmatic RBAC menambahkan 1 kolom role ber-constraint ketat pada tabel profil, menghindari kompleksitas sistem multi-tabel korporat.",
+          explanation: "Pola Pragmatic RBAC menambahkan 1 kolom role ber-constraint ketat pada tabel profil. Klausa WITH CHECK (ditambah trigger guard_profile_role() bila sudah ada dari migrasi sebelumnya) mencegah member menaikkan role-nya sendiri menjadi admin.",
           badge: "Langkah 3: Skema RBAC",
           actionType: "manual"
         },
@@ -11254,14 +11277,20 @@ AS $$
   );
 $$;
 
--- Perbarui kebijakan tasks agar Admin dapat melihat seluruh tugas tim
+-- Perbarui kebijakan SELECT, UPDATE, DELETE pada tasks agar mendukung Admin Global Scope
 DROP POLICY IF EXISTS "tasks_select_own" ON public.tasks;
 CREATE POLICY "tasks_select_policy"
 ON public.tasks FOR SELECT
 TO authenticated
 USING (auth.uid() = user_id OR public.is_admin());
 
--- Perbarui kebijakan delete agar Admin dapat menghapus tugas yang melanggar
+DROP POLICY IF EXISTS "tasks_update_own" ON public.tasks;
+CREATE POLICY "tasks_update_policy"
+ON public.tasks FOR UPDATE
+TO authenticated
+USING (auth.uid() = user_id OR public.is_admin())
+WITH CHECK (auth.uid() = user_id OR public.is_admin());
+
 DROP POLICY IF EXISTS "tasks_delete_own" ON public.tasks;
 CREATE POLICY "tasks_delete_policy"
 ON public.tasks FOR DELETE
@@ -11289,7 +11318,7 @@ ON public.profiles(role);`,
         },
         {
           stepNumber: 6,
-          instruction: "Audit Keamanan Berlapis & Integrasi Status RBAC pada Antarmuka Next.js 16",
+          instruction: "Audit Keamanan Berlapis & Deteksi 0-Row RLS pada Server Actions Next.js 16",
           code: `// src/actions/tasks.ts - Contoh Server Action yang terlindungi berlapis
 "use server";
 
@@ -11304,21 +11333,27 @@ export async function deleteTaskSecurelyAction(taskId: string) {
     return { success: false, error: "Unauthorized: Silakan login terlebih dahulu" };
   }
 
-  // Eksekusi mutasi ke Supabase (RLS Kernel otomatis menolak jika bukan pemilik atau bukan admin)
-  const { error } = await supabase
+  // Eksekusi mutasi ke Supabase (RLS Kernel mengembalikan 0 baris jika bukan pemilik/admin)
+  const { data, error } = await supabase
     .from("tasks")
     .delete()
-    .eq("id", taskId);
+    .eq("id", taskId)
+    .select("id")
+    .maybeSingle();
 
   if (error) {
     return { success: false, error: error.message };
   }
+  if (!data) {
+    return { success: false, error: "Tugas tidak ditemukan atau Anda tidak memiliki akses." };
+  }
 
   revalidatePath("/tasks");
+  revalidatePath("/tasks/kanban");
   return { success: true };
 }`,
           language: "typescript",
-          explanation: "Server Actions bekerja harmonis dengan RLS. Jika pengguna biasa mencoba menghapus ID milik orang lain, RLS secara senyap menghasilkan 0 baris terhapus tanpa merusak sistem.",
+          explanation: "Server Actions bekerja harmonis dengan RLS. Menggunakan .select('id').maybeSingle() memungkinkan Layer 1 mendeteksi penolakan senyap 0-baris dari RLS tanpa membocorkan eksistensi ID milik pengguna lain.",
           badge: "Langkah 6: Defense-in-Depth",
           actionType: "manual"
         }
@@ -11326,299 +11361,331 @@ export async function deleteTaskSecurelyAction(taskId: string) {
       aiPromptTemplate: {
         role: "Principal Database Security Architect & PostgreSQL Specialist",
         prompt: `Bertindaklah sebagai Principal Database Security Architect & PostgreSQL Specialist.
-Tugas Anda adalah mengaudit dan mengamankan seluruh akses database pada proyek Next.js 16 'The Serverless Odyssey':
+Tugas Anda adalah mengaudit dan mengamankan seluruh akses database pada proyek Next.js 16 'The Serverless Odyssey' (melanjutkan seluruh migrasi sebelumnya di repo):
 
-1. KONTEKS & TUJUAN:
-   - Proyek menggunakan Supabase PostgreSQL dengan Next.js 16 App Router dan Server Actions.
-   - Tabel 'public.tasks' dan 'public.profiles' wajib diamankan dengan Row Level Security (RLS).
-   - Menerapkan arsitektur Pragmatic RBAC (Admin vs Member) menggunakan satu kolom 'role' pada 'public.profiles'.
+1. INSPEKSI PRE-KONDISI REPOSITORY (WAJIB!):
+   - Periksa seluruh berkas di 'supabase/migrations/', catat nomor awalan terbesar yang sudah ada (misal 06_realtime_publications.sql atau 08_realtime_publications.sql), periksa nama policy sementara/longgar yang pernah dibuat, trigger yang sudah ada (misal guard_profile_role()), serta struktur kolom tabel 'public.tasks', 'public.profiles', dan 'public.projects'.
+   - JANGAN me-rename file migrasi lama yang sudah ada (karena berisiko memutus riwayat 'supabase db push' pada DB yang sudah ter-migrasi); cukup buat file migrasi baru dengan nomor urut berikutnya!
+   - Periksa rute aktif '/tasks' ('src/app/(dashboard)/tasks' atau 'src/app/tasks') dan 'src/proxy.ts'.
 
-2. SPESIFIKASI KEBIJAKAN SQL (MIGRASI 04_rls_and_rbac.sql):
-   - Aktifkan RLS pada tabel 'tasks' dan 'profiles' via 'ALTER TABLE ... ENABLE ROW LEVEL SECURITY;'.
-   - Buat fungsi helper 'public.is_admin()' dengan atribut 'SECURITY DEFINER' dan 'SET search_path = public' untuk mencegah error infinite recursion 42P17.
+2. SPESIFIKASI KEBIJAKAN SQL (BUAT BERKAS BARU: 'supabase/migrations/<NN>_rls_and_rbac.sql'):
+   - Ganti '<NN>' dengan nomor urut berikutnya setelah migrasi terbesar di 'supabase/migrations/' (misal '07_rls_and_rbac.sql' jika terakhir '06_*', atau '09_rls_and_rbac.sql' jika terakhir '08_*') agar selalu dieksekusi PALING AKHIR setelah migrasi Realtime!
+   - Aktifkan RLS pada tabel 'tasks' dan 'profiles' (serta 'projects' bila ada) via 'ALTER TABLE ... ENABLE ROW LEVEL SECURITY;'.
+   - Hapus ('DROP POLICY IF EXISTS') seluruh policy sementara/longgar sebelumnya termasuk '"Realtime tasks authenticated access"' (dari migrasi Realtime) dan policy longgar dari migrasi legacy/claim bila ada (yang masih meloloskan user_id IS NULL).
+   - Tambahkan kolom 'role TEXT NOT NULL DEFAULT '\''member'\'' CHECK (role IN ('\''admin'\'', '\''member'\''))' pada 'public.profiles' jika belum ada, dan PERTAHANKAN trigger anti-eskalasi yang sudah ada (seperti guard_profile_role()) ditambah policy UPDATE 'profiles' yang mencegah member mengubah kolom role-nya sendiri.
+   - Buat fungsi helper 'public.is_admin()' dengan atribut 'SECURITY DEFINER' dan 'SET search_path = public' STABLE untuk mencegah error infinite recursion 42P17.
    - Buat kebijakan granular SELECT, INSERT, UPDATE, DELETE pada 'tasks':
      * SELECT: 'USING (auth.uid() = user_id OR public.is_admin())'
-     * INSERT: 'WITH CHECK (auth.uid() = user_id)'
+     * INSERT: 'WITH CHECK (auth.uid() = user_id)' dan validasi kepemilikan 'project_id' (sesuai kolom pemilik pada 'public.projects' di repo, atau 'project_id IS NULL')
      * UPDATE: 'USING (auth.uid() = user_id OR public.is_admin()) WITH CHECK (auth.uid() = user_id OR public.is_admin())'
      * DELETE: 'USING (auth.uid() = user_id OR public.is_admin())'
    - Buat indeks B-Tree pada 'tasks(user_id)' dan 'profiles(role)'.
 
-3. PEMBARUAN BERKAS CLIENT & SERVER ACTIONS:
-   - Perbarui 'src/actions/tasks.ts' dengan pertahanan berlapis (Layer 1 validasi sesi + Layer 2 RLS).
-   - Buat komponen badge role 'src/components/auth/user-role-badge.tsx' ('use client') untuk menampilkan badge 'Admin 👑' atau 'Member 👤'.
+3. PEMBARUAN BERKAS SERVER ACTIONS, PROXY & UI RBAC:
+   - Perkuat semua Server Actions tugas eksisting ('src/actions/tasks.ts', dan bila ada 'tasks-media.ts' / 'kanban.ts') dengan pertahanan berlapis (Layer 1 validasi sesi 'auth.getUser()', hapus fallback proyek milik user lain & hapus izin 'user_id IS NULL' bagi member biasa, plus deteksi 0-baris RLS dengan '.select("id").maybeSingle()').
+   - Pastikan 'src/proxy.ts' melindungi '/tasks', '/tasks/kanban', dan '/tasks/admin' agar pengunjung tanpa login diarahkan ke '/login'.
+   - Buat komponen 'src/components/auth/user-role-badge.tsx' ('use client') dan pasang langsung di header dashboard/tasks aktif.
+   - Buat halaman Admin Panel '...(tasks)/admin/page.tsx' (RSC) yang mengambil tugas & profil secara aman (Map lookup tanpa bergantung relasi FK PostgREST) serta hanya bisa dibuka oleh role 'admin'.
    - Perbarui Root Landing Page 'src/app/page.tsx' sesuai Root Navigation Rule.
 
 ATURAN EKSEKUSI TANPA KONFIRMASI:
-Rakit migrasi SQL dan perbarui berkas aplikasi sekarang dengan standar keamanan industri tertinggi tanpa kompromi!`,
-        tip: "Selalu uji kebijakan RLS dengan minimal 2 akun berbeda di jendela browser terpisah untuk membuktikan bahwa data antar-tenant benar-benar terisolasi.",
+Rakit migrasi SQL berurutan <NN>_rls_and_rbac.sql dan perbarui seluruh berkas aplikasi sekarang secara menyeluruh dan aman!`,
+        tip: "Setelah AI Agent membuat <NN>_rls_and_rbac.sql (misal 07_ atau 09_), jangan lupa mengeksekusi skrip SQL tersebut di Supabase Dashboard ➔ SQL Editor (atau supabase db push), lalu uji dengan 2 akun berbeda (member vs admin)!",
         outcome: {
           hasUiImpact: true,
-          summary: "Merakit benteng keamanan Row Level Security (RLS) PostgreSQL + Pragmatic RBAC (is_admin SECURITY DEFINER), memperkuat Server Actions, membuat badge role UserRoleBadge, dan memperbarui Landing Page /.",
+          summary: "Merakit migrasi berurutan <NN>_rls_and_rbac.sql (nomor urut setelah migrasi terakhir di repo; menghapus policy longgar lama, RLS ketat, anti-eskalasi role, is_admin SECURITY DEFINER, validasi project_id, B-Tree index), memperkuat Server Actions & proxy, memasang <UserRoleBadge />, membuat Admin Panel /tasks/admin, dan memperbarui Landing Page /.",
           deliverables: [
             {
-              item: "supabase/migrations/04_rls_and_rbac.sql",
-              description: "Aktivasi RLS pada tasks & profiles, fungsi anti-rekursi public.is_admin(), 4 policy granular CRUD, dan B-Tree index."
+              item: "supabase/migrations/<NN>_rls_and_rbac.sql (misal 07_ atau 09_)",
+              description: "Aktivasi RLS di urutan terakhir, pembersihan policy longgar lama, fungsi anti-rekursi public.is_admin(), 4 policy granular CRUD + validasi relasi project_id, proteksi role profiles, dan B-Tree index."
             },
             {
-              item: "src/actions/tasks.ts",
-              description: "Pembaruan Server Actions dengan Defense-in-Depth (validasi sesi Layer 1 + deteksi penolakan RLS Layer 2)."
+              item: "src/actions/tasks.ts & src/proxy.ts",
+              description: "Pertahanan berlapis (validasi sesi Layer 1, deteksi 0-baris RLS Layer 2, perbaikan resolveTargetProjectId, dan proteksi rute /tasks & /tasks/admin)."
             },
             {
-              item: "src/components/auth/user-role-badge.tsx",
-              description: "Komponen client badge 'Admin 👑' / 'Member 👤' untuk ditempel di header dashboard."
+              item: "src/components/auth/user-role-badge.tsx & Header Dashboard",
+              description: "Komponen client badge 'Admin 👑' / 'Member 👤' yang langsung terpasang di header dashboard."
             },
             {
-              item: "src/app/page.tsx",
-              description: "Pembaruan Landing Page root '/' sesuai Root Navigation Rule."
+              item: ".../tasks/admin/page.tsx & src/app/page.tsx",
+              description: "Halaman moderasi Admin Panel (/tasks/admin) dan pembaruan Landing Page root '/' sesuai Root Navigation Rule."
             }
           ],
-          whereToSee: "Buka http://localhost:3000/ (Landing Page) dan uji isolasi data di http://localhost:3000/tasks memakai 2 akun berbeda (member vs admin) setelah SQL dijalankan.",
-          uiDescription: "Landing page `/` diperbarui menuju dashboard tugas terproteksi; di `/tasks`, akun member hanya melihat tugas miliknya sendiri sedangkan akun admin bisa mengakses seluruh tugas tim (komponen UserRoleBadge siap disematkan di header)."
+          whereToSee: "Buka http://localhost:3000/ (Landing Page), masuk ke /tasks dan /tasks/admin setelah menjalankan berkas migrasi <NN>_rls_and_rbac.sql di Supabase SQL Editor.",
+          uiDescription: "Header dashboard menampilkan badge 'Admin 👑' atau 'Member 👤'; pengunjung tanpa login dialihkan ke /login; member hanya melihat tugas miliknya; admin dapat memoderasi seluruh tugas di /tasks/admin."
         },
         steppedPrompts: [
           {
             stepNumber: 1,
-            title: "Tahap 1: Migrasi DDL Aktivasi RLS & Granular CRUD Policies",
+            title: "Tahap 1: Migrasi DDL <NN>_rls_and_rbac.sql & Granular CRUD Policies",
             badge: "Tahap 1: SQL RLS",
-            description: "Menulis migrasi SQL lengkap untuk mengaktifkan RLS dan memasang 4 kebijakan CRUD dasar.",
-            targetFiles: ["supabase/migrations/04_rls_and_rbac.sql"],
+            description: "Mendeteksi nomor migrasi terakhir di repo lalu menulis migrasi SQL berurutan (misal 07_ atau 09_), membersihkan policy longgar lama, mengaktifkan RLS penuh, serta menjaga keamanan relasi project_id dan profiles.role.",
+            targetFiles: ["supabase/migrations/<NN>_rls_and_rbac.sql"],
             manualAction: {
-              required: false,
-              title: "100% Diotomasi oleh AI Agent",
-              description: "AI Agent akan merakit berkas migrasi SQL 'supabase/migrations/04_rls_and_rbac.sql' lengkap dengan aktivasi RLS dan 4 kebijakan CRUD dasar."
+              required: true,
+              title: "Eksekusi <NN>_rls_and_rbac.sql di Supabase SQL Editor",
+              location: "Supabase Dashboard ➔ SQL Editor",
+              description: "Setelah AI Agent membuat berkas migrasi 'supabase/migrations/<NN>_rls_and_rbac.sql' (dengan nomor urut setelah migrasi terakhir Anda, misal 07_ atau 09_), salin isinya dan jalankan di Supabase Dashboard ➔ SQL Editor (atau jalankan 'supabase db push' bila memakai CLI).",
+              note: "⚠️ Catatan penting: Karena di Modul 12 akses SELECT mewajibkan sesi 'authenticated', rute /tasks tanpa login tidak lagi menampilkan data dan baris legacy 'user_id IS NULL' otomatis tersembunyi dari member (perilaku keamanan normal). Tahap 2 akan menambahkan akses Admin."
             },
             prompt: `Bertindaklah sebagai Database Security Architect.
-Tugas Anda adalah merancang migrasi database untuk mengaktifkan Row Level Security:
+Tugas Anda adalah merancang migrasi database untuk mengaktifkan Row Level Security secara aman tanpa menabrak nomor migrasi yang sudah ada di repo:
 
-BUAT BERKAS: 'supabase/migrations/04_rls_and_rbac.sql'
-1. Aktifkan RLS:
-   ALTER TABLE public.tasks ENABLE ROW LEVEL SECURITY;
-   ALTER TABLE public.profiles ENABLE ROW LEVEL SECURITY;
-2. Buat kebijakan CRUD terpisah untuk 'tasks':
-   - tasks_select_own: FOR SELECT TO authenticated USING (auth.uid() = user_id);
-   - tasks_insert_own: FOR INSERT TO authenticated WITH CHECK (auth.uid() = user_id);
-   - tasks_update_own: FOR UPDATE TO authenticated USING (auth.uid() = user_id) WITH CHECK (auth.uid() = user_id);
-   - tasks_delete_own: FOR DELETE TO authenticated USING (auth.uid() = user_id);
-3. Buat kebijakan pada 'profiles' agar profil dapat dibaca publik namun hanya dapat diedit pemiliknya.
+1. INSPEKSI TERLEBIH DAHULU (WAJIB!):
+   - Periksa seluruh berkas di 'supabase/migrations/', tentukan nomor urut terbesar yang sudah ada (misal '06_*' atau '08_*'), ketahui nama-nama policy lama, trigger keamanan yang sudah ada (misal guard_profile_role()), dan kolom pemilik pada tabel 'public.projects' (apakah 'user_id' atau 'profile_id').
+   - JANGAN me-rename file migrasi lama yang sudah ada agar riwayat CLI/database tetap aman.
+
+2. BUAT BERKAS BARU: 'supabase/migrations/<NN>_rls_and_rbac.sql'
+   (Ganti '<NN>' dengan nomor urut berikutnya setelah migrasi terbesar di repo, misal '07_rls_and_rbac.sql' atau '09_rls_and_rbac.sql', agar selalu dijalankan PALING AKHIR!)
+   - Aktifkan RLS:
+     ALTER TABLE public.tasks ENABLE ROW LEVEL SECURITY;
+     ALTER TABLE public.profiles ENABLE ROW LEVEL SECURITY;
+     (Jika tabel 'public.projects' ada, aktifkan RLS dan pastikan pemiliknya punya policy SELECT/INSERT/UPDATE/DELETE).
+   - Bersihkan seluruh policy sementara/longgar dari migrasi sebelumnya agar tidak menimpa aturan ketat:
+     DROP POLICY IF EXISTS "Realtime tasks authenticated access" ON public.tasks;
+     (Serta DROP POLICY IF EXISTS pada policy tasks/profiles lama lain yang ditemukan di repo—termasuk policy legacy/claim bila ada—sebelum membuat policy baru).
+   - Buat 4 kebijakan CRUD terpisah pada 'public.tasks' untuk 'TO authenticated':
+     * tasks_select_own: FOR SELECT USING (auth.uid() = user_id);
+     * tasks_insert_own: FOR INSERT WITH CHECK (auth.uid() = user_id AND (project_id IS NULL OR EXISTS (SELECT 1 FROM public.projects p WHERE p.id = project_id AND p.<kolom_pemilik_projects> = auth.uid())));
+     * tasks_update_own: FOR UPDATE USING (auth.uid() = user_id) WITH CHECK (auth.uid() = user_id);
+     * tasks_delete_own: FOR DELETE USING (auth.uid() = user_id);
+   - Kebijakan pada 'public.profiles':
+     * SELECT untuk 'TO authenticated' (agar nama/avatar dan status role terbaca aplikasi).
+     * UPDATE hanya oleh pemilik ('auth.uid() = id') disertai perlindungan agar member TIDAK BISA mengubah kolom 'role'-nya sendiri (pertahankan trigger guard_profile_role() jika sudah ada di repo).
 
 ATURAN EKSEKUSI TANPA KONFIRMASI:
-Tulis berkas migrasi SQL ini sekarang secara lengkap dan rapi!`,
-            checkpoint: "Berkas migrasi SQL tersimpan dan siap dieksekusi di Supabase SQL Editor.",
-            tip: "Pemisahan kebijakan per operasi CRUD memudahkan audit dan penyetelan izin di kemudian hari.",
+Tulis berkas migrasi 'supabase/migrations/<NN>_rls_and_rbac.sql' secara lengkap, idempoten, dan bebas konflik!`,
+            checkpoint: "Berkas supabase/migrations/<NN>_rls_and_rbac.sql tersimpan di urutan paling akhir (setelah migrasi Realtime/media sebelumnya) dan sukses dijalankan di Supabase SQL Editor tanpa error.",
+            tip: "Memilih nomor urut berikutnya secara adaptif memastikan saat database di-reset dari nol, RLS ketat Modul 12 tidak tertimpa kembali oleh policy sementara dari migrasi sebelumnya.",
             outcome: {
               hasUiImpact: false,
-              summary: "Membuat berkas migrasi SQL untuk mengaktifkan Row Level Security pada tasks & profiles beserta 4 policy dasar CRUD milik pengguna.",
+              summary: "Membuat migrasi berurutan <NN>_rls_and_rbac.sql (di nomor urut paling akhir setelah migrasi eksisting), menghapus policy longgar lama, mengaktifkan RLS pada tasks & profiles, serta memvalidasi kepemilikan project_id dan anti-eskalasi role.",
               deliverables: [
                 {
-                  item: "supabase/migrations/04_rls_and_rbac.sql",
-                  description: "ENABLE ROW LEVEL SECURITY dan policy SELECT, INSERT, UPDATE, DELETE berbasis auth.uid() = user_id."
+                  item: "supabase/migrations/<NN>_rls_and_rbac.sql",
+                  description: "DROP POLICY IF EXISTS policy lama (termasuk 'Realtime tasks authenticated access'), ENABLE ROW LEVEL SECURITY, 4 policy CRUD ber-auth.uid() + validasi project_id, serta proteksi kolom role di profiles."
                 }
               ],
               whereToSee: "Belum mengubah antarmuka UI secara langsung. Periksa di Supabase Dashboard ➔ Authentication ➔ Policies setelah skrip dijalankan di SQL Editor.",
-              uiDescription: "Berupa aturan keamanan database tingkat kernel PostgreSQL. Setelah dijalankan, setiap kueri user hanya bisa menyentuh baris miliknya sendiri."
+              uiDescription: "Setelah dieksekusi, /tasks mewajibkan sesi authenticated dan baris legacy user_id IS NULL otomatis tersembunyi dari member biasa."
             }
           },
           {
             stepNumber: 2,
             title: "Tahap 2: Implementasi Pragmatic RBAC & Helper Function is_admin()",
             badge: "Tahap 2: RBAC Function",
-            description: "Menambahkan kolom role pada public.profiles dan menyusun fungsi is_admin() dengan atribut SECURITY DEFINER.",
-            targetFiles: ["supabase/migrations/04_rls_and_rbac.sql"],
+            description: "Menambahkan kolom role pada public.profiles, menyusun fungsi is_admin() SECURITY DEFINER anti-rekursi 42P17, memperbarui policy CRUD tasks untuk Admin, dan memasang indeks B-Tree pada berkas migrasi Modul 12.",
+            targetFiles: ["supabase/migrations/<NN>_rls_and_rbac.sql"],
             manualAction: {
-              required: false,
-              title: "100% Diotomasi oleh AI Agent",
-              description: "AI Agent akan menambahkan kolom role dan menyusun fungsi is_admin() anti-rekursi."
+              required: true,
+              title: "Jalankan Pembaruan <NN>_rls_and_rbac.sql di Supabase SQL Editor",
+              location: "Supabase Dashboard ➔ SQL Editor",
+              description: "Jalankan ulang skrip 'supabase/migrations/<NN>_rls_and_rbac.sql' yang sudah diperbarui oleh AI Agent di Supabase SQL Editor, lalu pastikan minimal 1 akun uji di 'public.profiles' diset ke role = 'admin' untuk pengujian."
             },
             prompt: `Bertindaklah sebagai PostgreSQL Specialist.
-Tugas Anda adalah mengintegrasikan sistem Pragmatic RBAC ke dalam berkas migrasi:
+Tugas Anda adalah mengintegrasikan sistem Pragmatic RBAC ke dalam berkas migrasi Modul 12 yang dibuat di Tahap 1:
 
-BUKA & PERBARUI: 'supabase/migrations/04_rls_and_rbac.sql'
-1. Tambahkan kolom role ke tabel profiles:
+BUKA & PERBARUI berkas '*_rls_and_rbac.sql' di 'supabase/migrations/' (dari Tahap 1):
+1. Pastikan kolom role tersedia di tabel profiles (idempoten):
    ALTER TABLE public.profiles ADD COLUMN IF NOT EXISTS role TEXT NOT NULL DEFAULT 'member' CHECK (role IN ('admin', 'member'));
 2. Buat fungsi helper anti-rekursi:
    CREATE OR REPLACE FUNCTION public.is_admin()
    RETURNS boolean LANGUAGE sql SECURITY DEFINER SET search_path = public STABLE AS $$
      SELECT EXISTS (SELECT 1 FROM public.profiles WHERE id = auth.uid() AND role = 'admin');
    $$;
-3. Perbarui kebijakan SELECT dan DELETE pada tasks agar menyertakan 'OR public.is_admin()'.
-4. Tambahkan indeks B-Tree:
+3. Perbarui kebijakan SELECT, INSERT, UPDATE, dan DELETE pada 'public.tasks' (gunakan DROP POLICY IF EXISTS terlebih dahulu agar idempoten):
+   - SELECT, UPDATE, DELETE: sertakan 'OR public.is_admin()' pada klausa USING (dan WITH CHECK pada UPDATE).
+   - INSERT: pertahankan validasi 'auth.uid() = user_id' + validasi kepemilikan 'project_id' (atau 'public.is_admin()').
+4. Tambahkan indeks B-Tree untuk performa kueri RLS O(log N):
    CREATE INDEX IF NOT EXISTS idx_tasks_user_id ON public.tasks(user_id);
    CREATE INDEX IF NOT EXISTS idx_profiles_role ON public.profiles(role);
+5. Tambahkan komentar SQL contoh cara mempromosikan 1 akun menjadi 'admin' serta cara opsional mengklaim baris legacy 'user_id IS NULL' jika masih ada data uji lama.
 
 ATURAN EKSEKUSI TANPA KONFIRMASI:
-Sempurnakan berkas migrasi SQL ini sekarang!`,
-            checkpoint: "Fungsi is_admin() dan indeks B-Tree terdefinisi rapi tanpa risiko infinite recursion 42P17.",
-            tip: "Atribut SECURITY DEFINER mengeksekusi subquery dengan hak superuser internal sehingga tidak memicu evaluasi policy profiles berulang.",
+Sempurnakan berkas migrasi '*_rls_and_rbac.sql' tersebut sekarang agar tetap idempoten!`,
+            checkpoint: "Fungsi is_admin() dan indeks B-Tree terpasang di Supabase tanpa error 42P17, dan akun ber-role 'admin' dapat melihat/mengelola seluruh tugas sementara akun 'member' terisolasi.",
+            tip: "Atribut SECURITY DEFINER mengeksekusi subquery dengan hak pembuat fungsi sehingga tidak memicu evaluasi policy profiles berulang (error 42P17).",
             outcome: {
               hasUiImpact: false,
-              summary: "Menambahkan sistem Pragmatic RBAC (kolom role di profiles), fungsi anti-rekursi public.is_admin(), dan indeks B-Tree pada skrip migrasi.",
+              summary: "Menambahkan sistem Pragmatic RBAC (kolom profiles.role), fungsi anti-rekursi public.is_admin() SECURITY DEFINER, pembaruan 4 policy CRUD Admin pada tasks, dan indeks B-Tree.",
               deliverables: [
                 {
-                  item: "supabase/migrations/04_rls_and_rbac.sql",
-                  description: "Kolom profiles.role ('admin' | 'member'), fungsi is_admin() SECURITY DEFINER, policy SELECT/DELETE admin, dan index B-Tree user_id & role."
+                  item: "supabase/migrations/<NN>_rls_and_rbac.sql",
+                  description: "Kolom profiles.role ('admin' | 'member'), fungsi is_admin() SECURITY DEFINER, policy SELECT/INSERT/UPDATE/DELETE admin, dan index B-Tree user_id & role."
                 }
               ],
-              whereToSee: "Belum mengubah UI web. Verifikasi fungsi is_admin() dan indeks idx_tasks_user_id / idx_profiles_role di Supabase Studio setelah dijalankan.",
-              uiDescription: "Fondasi otorisasi database tanpa error 42P17 (infinite recursion). Akun dengan role 'admin' mendapat akses baca/hapus lintas pengguna secara aman."
+              whereToSee: "Belum mengubah UI web secara langsung. Verifikasi fungsi is_admin() dan indeks idx_tasks_user_id / idx_profiles_role di Supabase Studio setelah dijalankan.",
+              uiDescription: "Fondasi otorisasi database tanpa error 42P17 (infinite recursion). Akun dengan role 'admin' mendapat akses lintas pengguna secara aman."
             }
           },
           {
             stepNumber: 3,
-            title: "Tahap 3: Server Action Pertahanan Berlapis (Defense-in-Depth)",
-            badge: "Tahap 3: Server Actions",
-            description: "Menyelaraskan Server Actions dengan validasi sesi dan penanganan respon senyap RLS.",
-            targetFiles: ["src/actions/tasks.ts"],
+            title: "Tahap 3: Server Actions Pertahanan Berlapis & Proteksi Proxy Rute",
+            badge: "Tahap 3: Defense-in-Depth",
+            description: "Memperkuat seluruh Server Actions tugas (validasi sesi, kepemilikan project_id, deteksi 0-baris RLS) dan memastikan src/proxy.ts mengarahkan user tanpa login dari /tasks ke /login.",
+            targetFiles: ["src/actions/tasks.ts", "src/proxy.ts"],
             manualAction: {
               required: false,
               title: "100% Diotomasi oleh AI Agent",
-              description: "AI Agent akan memperbarui Server Actions tugas dengan pertahanan berlapis."
+              description: "AI Agent akan mengaudit dan memperbarui Server Actions tugas eksisting serta proteksi rute di src/proxy.ts."
             },
             prompt: `Bertindaklah sebagai Next.js Backend Engineer.
-Tugas Anda adalah memperkuat Server Actions tugas dengan pertahanan berlapis:
+Tugas Anda adalah menegakkan pertahanan berlapis (Defense-in-Depth) pada aplikasi Next.js 16:
 
-BUKA & PERBARUI: 'src/actions/tasks.ts'
-1. Periksa ketersediaan fungsi 'deleteTaskAction(taskId: string)' dan 'updateTaskAction(taskId: string, ...)'.
-2. Pada setiap aksi mutasi:
-   - Ambil sesi user: 'const { data: { user } } = await supabase.auth.getUser();'.
-   - Jika tidak ada user, tolak seketika dengan error 'Unauthorized'.
-   - Eksekusi kueri Supabase ke tabel 'tasks'.
-   - Tambahkan verifikasi jumlah baris yang terdampak: jika error atau baris tidak terpengaruh karena ditolak RLS, kembalikan pesan kegagalan yang ramah tanpa membocorkan eksistensi data.
-3. Jalankan 'revalidatePath("/tasks")' setelah mutasi berhasil.
+1. INSPEKSI & PERBARUI SERVER ACTIONS TUGAS:
+   - Periksa seluruh Server Actions tugas yang ada di 'src/actions/' (misal 'src/actions/tasks.ts', dan bila ada 'src/actions/tasks-media.ts' atau 'src/actions/kanban.ts').
+   - Pada setiap fungsi mutasi (create, update, delete):
+     * Layer 1: Wajib cek sesi dengan 'const { data: { user } } = await supabase.auth.getUser();'. Jika null, tolak seketika dengan pesan 'Unauthorized'.
+     * Pada helper 'resolveTargetProjectId' (bila ada): JANGAN pernah melakukan fallback ke proyek milik user lain (.select('id').limit(1) tanpa filter pemilik); hanya cari/buatkan proyek milik 'user.id' sendiri!
+     * Pada mutasi UPDATE & DELETE: hapus pengecualian lama 'user_id IS NULL' bagi member biasa (hanya boleh pemilik 'user_id === user.id' atau 'role === "admin"'), lalu gunakan '.select("id").maybeSingle()' (atau hitung rows affected) agar penolakan senyap 0-baris oleh RLS terdeteksi dan mengembalikan pesan aman: 'Tugas tidak ditemukan atau Anda tidak memiliki akses.'.
+     * Bila menghapus media di Cloudinary ('tasks-media.ts'), pastikan baris DB benar-benar berhak & sukses dihapus sebelum/sesudah menghapus aset agar member tidak bisa menghapus aset milik user lain.
+   - Panggil 'revalidatePath("/tasks")' dan 'revalidatePath("/tasks/kanban")' setelah mutasi berhasil.
+
+2. PASTIKAN PROTEKSI RUTE DI 'src/proxy.ts':
+   - Periksa 'src/proxy.ts' (atau helper session updater yang dipanggilnya).
+   - Pastikan rute '/tasks', '/tasks/kanban', dan '/tasks/admin' mewajibkan sesi login dan otomatis redirect ke '/login' jika pengunjung belum login (mencegah pengguna tanpa login melihat tabel kosong akibat RLS).
 
 ATURAN EKSEKUSI TANPA KONFIRMASI:
-Perbarui logika Server Actions ini sekarang dengan clean code dan proteksi ketat!`,
-            checkpoint: "Server Actions terpasang dengan validasi sesi di Layer 1 dan RLS di Layer 2.",
-            tip: "Pola defense-in-depth memastikan sistem tetap aman meski salah satu layer pertahanan dibobol.",
+Perbarui logika Server Actions dan proteksi rute ini sekarang dengan clean code dan tanpa tipe 'any'!`,
+            checkpoint: "Mengakses /tasks tanpa login langsung redirect ke /login; mutasi terhadap ID tugas milik user lain ditolak bersih tanpa membocorkan eksistensi data.",
+            tip: "Pola defense-in-depth memastikan Layer 1 (Server Actions & Proxy) dan Layer 2 (PostgreSQL RLS) saling melindungi tanpa celah.",
             outcome: {
               hasUiImpact: false,
-              summary: "Memperkuat Server Actions deleteTaskAction & updateTaskAction dengan verifikasi sesi server dan deteksi penolakan RLS tanpa membocorkan eksistensi data.",
+              summary: "Memperkuat Server Actions tugas (validasi sesi, resolusi project_id milik user sendiri, deteksi 0-baris RLS, hapus pengecualian user_id IS NULL bagi member) serta proteksi /tasks & /tasks/admin di src/proxy.ts.",
               deliverables: [
                 {
-                  item: "src/actions/tasks.ts",
-                  description: "Pengecekan auth.getUser() (Layer 1) dan verifikasi baris terdampak atas kebijakan RLS (Layer 2) disertai revalidatePath('/tasks')."
+                  item: "src/actions/tasks.ts (serta tasks-media.ts / kanban.ts bila ada) & src/proxy.ts",
+                  description: "Layer 1 auth.getUser(), deteksi 0-baris RLS via maybeSingle(), aman dari fallback proyek user lain, dan redirect otomatis ke /login saat unauthenticated."
                 }
               ],
-              whereToSee: "Belum mengubah tampilan komponen secara langsung. Perilakunya teruji saat pengguna mencoba memodifikasi tugas lewat dashboard /tasks.",
-              uiDescription: "Mutasi backend Next.js yang menolak pengguna tanpa login ('Unauthorized') dan mengembalikan pesan kegagalan ramah jika baris diblokir RLS."
+              whereToSee: "Uji langsung dengan membuka /tasks sebelum login (otomatis pindah ke /login) dan menguji mutasi lewat dashboard /tasks.",
+              uiDescription: "Pengunjung tanpa sesi tidak lagi terdampar di halaman tugas kosong; percobaan mutasi ilegal ditolak ramah tanpa membocorkan metadata data."
             }
           },
           {
             stepNumber: 4,
-            title: "Tahap 4: Komponen Indikator Peran Pengguna (UserRoleBadge)",
+            title: "Tahap 4: Komponen UserRoleBadge & Integrasi ke Header Dashboard",
             badge: "Tahap 4: UI Role Badge",
-            description: "Membangun komponen visualizer badge peran pengguna (Admin vs Member) di bilah navigasi antarmuka.",
-            targetFiles: ["src/components/auth/user-role-badge.tsx"],
+            description: "Membangun komponen badge peran pengguna (Admin vs Member) dan memasangnya langsung ke header halaman /tasks serta navigasi dashboard aktif.",
+            targetFiles: ["src/components/auth/user-role-badge.tsx", "src/app/(dashboard)/tasks/page.tsx"],
             manualAction: {
               required: false,
               title: "100% Diotomasi oleh AI Agent",
-              description: "AI Agent akan membuat komponen badge peran pengguna."
+              description: "AI Agent akan membuat komponen UserRoleBadge dan langsung menyematkannya ke header dashboard/tasks aktif."
             },
             prompt: `Bertindaklah sebagai Senior UI/UX Engineer.
-Tugas Anda adalah membuat komponen penanda status peran pengguna:
+Tugas Anda adalah membuat dan memasang komponen penanda peran pengguna (RBAC) di UI:
 
-BUAT BERKAS: 'src/components/auth/user-role-badge.tsx' ('use client')
-1. Komponen menerima prop 'role: "admin" | "member"'.
-2. Jika role === 'admin':
-   - Render badge elegan bernuansa emas/amber: 'Admin 👑'.
-   - Tooltip: 'Akses Penuh: Berhak melihat dan memoderasi seluruh tugas tim'.
-3. Jika role === 'member':
-   - Render badge bernuansa indigo/zinc: 'Member 👤'.
-   - Tooltip: 'Akses Terisolasi: Hanya dapat mengelola tugas pribadi'.
-4. Tambahkan animasi hover halus dan dukungan penuh tema gelap/terang.
+1. BUAT BERKAS: 'src/components/auth/user-role-badge.tsx' ('use client')
+   - Komponen menerima prop 'role: "admin" | "member"'.
+   - Jika role === 'admin': render badge bernuansa amber/emas 'Admin 👑' dengan tooltip 'Akses Penuh: Berhak melihat dan memoderasi seluruh tugas tim'.
+   - Jika role === 'member': render badge bernuansa indigo/zinc 'Member 👤' dengan tooltip 'Akses Terisolasi: Hanya dapat mengelola tugas pribadi'.
+   - Sertakan animasi hover halus dan dukungan penuh Dark/Light Mode.
+
+2. PASANG LANGSUNG KE HEADER/DASHBOARD AKTIF:
+   - Deteksi lokasi halaman tasks/layout dashboard aktif di repo ('src/app/(dashboard)/layout.tsx', 'src/app/(dashboard)/tasks/page.tsx', atau 'src/app/tasks/page.tsx').
+   - Di Server Component tersebut, ambil 'role' pengguna aktif dari 'public.profiles' (fallback 'member').
+   - Render '<UserRoleBadge role={userRole} />' secara elegan di bilah header/navbar.
+   - Jika 'userRole === "admin"', tampilkan juga tombol/tautan pintasan 'Portal Admin 👑' menuju '/tasks/admin'.
 
 ATURAN EKSEKUSI TANPA KONFIRMASI:
-Rakit komponen badge ini sekarang dengan estetika modern dan responsif!`,
-            checkpoint: "Badge peran pengguna tampil elegan di dashboard header.",
-            tip: "Visualisasi peran yang jelas memberikan kejelasan mental bagi pengguna tentang wewenang yang mereka miliki.",
+Rakit komponen badge dan integrasikan langsung ke header UI sekarang!`,
+            checkpoint: "Buka /tasks setelah login: header langsung menampilkan badge 'Admin 👑' (untuk admin) atau 'Member 👤' (untuk member).",
+            tip: "Badge peran yang langsung terlihat memudahkan penguji dan mahasiswa membedakan sesi akun yang sedang dipakai saat menguji isolasi RLS.",
             outcome: {
-              hasUiImpact: false,
-              summary: "Merakit komponen client <UserRoleBadge /> untuk menampilkan status peran pengguna ('Admin 👑' atau 'Member 👤') beserta tooltip.",
+              hasUiImpact: true,
+              summary: "Membuat komponen <UserRoleBadge /> dan langsung menyematkannya di header dashboard/tasks aktif beserta tautan pintasan Portal Admin untuk role 'admin'.",
               deliverables: [
                 {
-                  item: "src/components/auth/user-role-badge.tsx",
-                  description: "Komponen client menerima prop role ('admin' | 'member') dengan badge amber untuk Admin dan indigo untuk Member plus animasi hover."
+                  item: "src/components/auth/user-role-badge.tsx & Header Dashboard/Tasks",
+                  description: "Komponen client badge 'Admin 👑' / 'Member 👤' bertema Dark/Light Mode yang langsung tampil di bilah header /tasks."
                 }
               ],
-              whereToSee: "Belum otomatis tampil di browser sebelum komponen <UserRoleBadge /> disematkan di header/navbar dashboard (misal src/app/(dashboard)/layout.tsx atau tasks/page.tsx).",
-              uiDescription: "Komponen badge terisolasi siap pakai yang menampilkan label 'Admin 👑' atau 'Member 👤' lengkap dengan tooltip penjelasan cakupan wewenang."
+              whereToSee: "Buka http://localhost:3000/tasks setelah login.",
+              uiDescription: "Di header halaman /tasks langsung terlihat badge peran aktif ('Admin 👑' atau 'Member 👤') dan tombol pintasan ke /tasks/admin khusus bagi akun Admin."
             }
           },
           {
             stepNumber: 5,
             title: "Tahap 5: Halaman Admin Panel Moderasi Tugas (/tasks/admin)",
             badge: "Tahap 5: Admin Panel",
-            description: "Membangun rute khusus admin untuk memantau seluruh tugas tim yang terproteksi RLS.",
+            description: "Membangun rute khusus admin di /tasks/admin untuk memantau dan memoderasi seluruh tugas tim dengan lookup profil yang aman dari error relasi PostgREST.",
             targetFiles: ["src/app/(dashboard)/tasks/admin/page.tsx"],
             manualAction: {
               required: false,
               title: "100% Diotomasi oleh AI Agent",
-              description: "AI Agent akan membangun halaman admin panel moderasi tugas."
+              description: "AI Agent akan mendeteksi rute folder /tasks yang aktif dan membangun halaman Admin Panel moderasi tugas sebagai Server Component."
             },
             prompt: `Bertindaklah sebagai Full-Stack Specialist.
-Tugas Anda adalah merancang halaman admin moderasi tugas:
+Tugas Anda adalah merancang halaman Admin Panel moderasi tugas:
 
-BUAT BERKAS: 'src/app/(dashboard)/tasks/admin/page.tsx' (React Server Component)
-1. Periksa sesi login menggunakan 'createServerClient()'.
-2. Query data profil pengguna: periksa apakah 'profile.role === "admin"'.
-3. Jika BUKAN admin:
-   - Alihkan (redirect) pengguna ke '/tasks' atau tampilkan kartu peringatan '403 Forbidden: Halaman ini khusus Administrator'.
-4. Jika ADMIN:
-   - Ambil seluruh tugas tim dari database: 'supabase.from("tasks").select("*, profiles(full_name, role)").order("created_at", { ascending: false })'.
-   - Tampilkan tabel ringkasan tugas lintas-tenant dengan tombol moderasi (Delete / Archive).
+1. DETEKSI STRUKTUR RUTE AKTIF:
+   - Periksa apakah proyek menggunakan 'src/app/(dashboard)/tasks/' atau 'src/app/tasks/', lalu buat berkas 'admin/page.tsx' (React Server Component murni tanpa 'use client') pada direktori yang sesuai agar dapat diakses di URL '/tasks/admin'.
+
+2. LOGIKA SERVER COMPONENT:
+   - Cek sesi login menggunakan 'createClient()' dari '@/utils/supabase/server'. Jika belum login, redirect ke '/login'.
+   - Query 'role' pengguna dari 'public.profiles' where id = user.id.
+   - Jika 'profile?.role !== "admin"': alihkan via 'redirect("/tasks")' (atau tampilkan kartu peringatan '403 Forbidden: Halaman ini khusus Administrator').
+   - Jika ADMIN:
+     * Ambil seluruh tugas via 'supabase.from("tasks").select("*").order("created_at", { ascending: false })'.
+     * Ambil daftar profil via 'supabase.from("profiles").select("id, full_name, role")' lalu gabungkan di server menggunakan 'Map' (PENTING: hindari join '.select("*, profiles(...)")' langsung bila FK 'tasks.user_id' merujuk ke 'auth.users(id)', agar bebas dari error PGRST200!).
+     * Tampilkan tabel moderasi lintas-tenant (kolom: Judul Tugas, Status, Pemilik/Role termasuk tanda bila baris legacy 'user_id IS NULL', dan tombol aksi Hapus yang memanggil Server Action terproteksi RLS) lengkap dengan tombol kembali ke '/tasks'.
 
 ATURAN EKSEKUSI TANPA KONFIRMASI:
-Selesaikan perakitan halaman admin ini sekarang secara modular!`,
-            checkpoint: "Rute /tasks/admin hanya dapat dibuka oleh akun dengan role admin.",
-            tip: "Pemeriksaan role di level Server Component memastikan 0 kB JavaScript bundle bocor ke klien yang tidak berwenang.",
+Selesaikan perakitan halaman /tasks/admin ini sekarang secara modular dan bebas tipe 'any'!`,
+            checkpoint: "Buka /tasks/admin: akun role 'admin' melihat daftar seluruh tugas tim dan bisa melakukan moderasi; akun role 'member' otomatis ditolak/dialihkan ke /tasks.",
+            tip: "Menggabungkan data tasks dan profiles via Map di Server Component menghindari error schema-cache PostgREST ketika foreign key user_id mengarah ke auth.users(id).",
             outcome: {
               hasUiImpact: true,
-              summary: "Membangun halaman khusus Administrator di rute /tasks/admin yang terlindungi oleh verifikasi role server dan kebijakan RLS.",
+              summary: "Membangun halaman khusus Administrator di rute /tasks/admin (RSC) yang mengambil seluruh tugas & profil secara aman via Map lookup tanpa error relasi PGRST200.",
               deliverables: [
                 {
-                  item: "src/app/(dashboard)/tasks/admin/page.tsx",
-                  description: "Server Component yang mengecek profile.role === 'admin'; menampilkan tabel moderasi seluruh tugas tim atau redirect / kartu 403 Forbidden bagi Member."
+                  item: ".../tasks/admin/page.tsx",
+                  description: "Server Component yang mengecek profile.role === 'admin', menampilkan tabel moderasi seluruh tugas tim (termasuk penanda baris legacy), atau redirect ke /tasks bagi Member."
                 }
               ],
-              whereToSee: "Buka http://localhost:3000/tasks/admin di browser (uji baik menggunakan akun role 'admin' maupun akun role 'member').",
-              uiDescription: "Bagi akun Admin, halaman ini menampilkan tabel daftar tugas seluruh pengguna beserta nama pemilik, peran, dan tombol moderasi (Delete/Archive). Bagi akun Member, rute langsung mengalihkan ke /tasks atau menampilkan kartu '403 Forbidden'."
+              whereToSee: "Buka http://localhost:3000/tasks/admin di browser menggunakan akun 'admin' maupun akun 'member'.",
+              uiDescription: "Akun Admin melihat daftar tugas seluruh pengguna beserta pemilik, peran, dan aksi moderasi; akun Member otomatis ditolak/dialihkan ke /tasks."
             }
           },
           {
             stepNumber: 6,
-            title: "Tahap 6: Pembaruan Root Landing Page (Root Navigation Rule)",
-            badge: "Tahap 6: Root CTA",
-            description: "Memperbarui landing page root src/app/page.tsx sesuai Root Navigation Rule di AGENTS.md.",
+            title: "Tahap 6: Pembaruan Root Landing Page & Verifikasi Audit Keamanan E2E",
+            badge: "Tahap 6: Root CTA & Audit",
+            description: "Memperbarui landing page root src/app/page.tsx sesuai Root Navigation Rule dan menguji isolasi RLS + Publishable Key secara menyeluruh.",
             targetFiles: ["src/app/page.tsx"],
             manualAction: {
               required: false,
               title: "100% Diotomasi oleh AI Agent",
-              description: "AI Agent akan memperbarui landing page root src/app/page.tsx."
+              description: "AI Agent akan memperbarui landing page root src/app/page.tsx dengan badge keamanan RLS/RBAC serta CTA ke /tasks dan /tasks/admin."
             },
-            prompt: `Bertindaklah sebagai Lead Architect.
-Tugas Anda adalah menyempurnakan landing page utama proyek:
+            prompt: `Bertindaklah sebagai Lead Architect & Security Auditor.
+Tugas Anda adalah menyempurnakan landing page utama proyek sekaligus menyiapkan verifikasi keamanan menyeluruh:
 
 BUKA & PERBARUI: 'src/app/page.tsx' (ROOT NAVIGATION RULE)
-1. Pastikan halaman root '/' tidak menampilkan starter template Next.js default.
-2. Tambahkan Hero CTA utama yang menautkan pengunjung langsung ke rute fitur:
-   - Tombol primer: 'Buka Manajemen Tugas Terproteksi RLS ➔' (menautkan ke '/tasks').
-   - Tombol sekunder (jika admin): 'Buka Portal Moderasi Admin 👑' (menautkan ke '/tasks/admin').
+1. Pastikan halaman root '/' tidak menampilkan starter template Next.js default dan tetap berupa React Server Component yang rapi.
+2. Pertahankan navigasi ke fitur yang sudah ada dari modul sebelumnya ('/tasks', '/tasks/kanban') sambil memperbarui status keamanan:
+   - Tombol Hero CTA primer: 'Buka Manajemen Tugas Terproteksi RLS ➔' (menautkan ke '/tasks').
+   - Tautan sekunder ke '/tasks/kanban', serta tombol kondisional 'Buka Portal Moderasi Admin 👑' menuju '/tasks/admin' (tampilkan saat user login ber-role 'admin').
 3. Sertakan badge status keamanan: 'Row Level Security Active 🛡️' dan 'Pragmatic RBAC Enabled 🔐'.
+4. Pastikan komponen build bersih tanpa error TypeScript ('npx tsc --noEmit').
 
 ATURAN EKSEKUSI TANPA KONFIRMASI:
-Perbarui berkas landing page ini sekarang!`,
-            checkpoint: "Landing page root menyediakan navigasi langsung ke dashboard tugas dan menampilkan status keamanan RLS.",
-            tip: "Navigasi root yang jelas mencegah pengguna atau penguji tersesat saat pertama kali membuka aplikasi.",
+Perbarui berkas landing page dan verifikasi tipe TypeScript proyek sekarang!`,
+            checkpoint: "1) Akses /tasks tanpa login otomatis redirect ke /login; 2) Query fetch ke /rest/v1/tasks hanya dengan Publishable Key (sb_publishable_...) di DevTools mengembalikan []; 3) Member A dan Member B hanya melihat & mengubah tugas miliknya masing-masing; 4) Admin dapat melihat semua tugas & membuka /tasks/admin.",
+            tip: "Empat poin uji di checkpoint adalah bukti empiris bahwa benteng keamanan RLS dan RBAC di proyek akhir Anda benar-benar bekerja di level kernel PostgreSQL.",
             outcome: {
               hasUiImpact: true,
-              summary: "Memperbarui Landing Page root src/app/page.tsx dengan badge status keamanan RLS & RBAC serta tombol CTA menuju /tasks dan /tasks/admin.",
+              summary: "Memperbarui Landing Page root src/app/page.tsx dengan badge keamanan RLS & RBAC serta CTA ke /tasks, /tasks/kanban, dan /tasks/admin (kondisional untuk admin).",
               deliverables: [
                 {
                   item: "src/app/page.tsx",
-                  description: "Hero CTA primer 'Buka Manajemen Tugas Terproteksi RLS ➔' (/tasks), CTA sekunder Admin (/tasks/admin), dan badge RLS + RBAC."
+                  description: "Hero CTA primer 'Buka Manajemen Tugas Terproteksi RLS ➔' (/tasks), tautan /tasks/kanban, CTA Admin (/tasks/admin), dan badge keamanan RLS + RBAC."
                 }
               ],
-              whereToSee: "Buka halaman utama aplikasi di http://localhost:3000/.",
-              uiDescription: "Landing page root menampilkan badge 'Row Level Security Active 🛡️' dan 'Pragmatic RBAC Enabled 🔐' beserta tombol cepat ke dashboard tugas serta portal admin (khusus role admin)."
+              whereToSee: "Buka halaman utama aplikasi di http://localhost:3000/ lalu uji keempat skenario audit keamanan.",
+              uiDescription: "Landing page root menampilkan badge 'Row Level Security Active 🛡️' dan 'Pragmatic RBAC Enabled 🔐' beserta navigasi cepat ke seluruh rute tugas yang terproteksi."
             }
           }
         ]

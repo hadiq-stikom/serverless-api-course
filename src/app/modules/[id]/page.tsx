@@ -1402,6 +1402,18 @@ const AI_AGENT_WORKFLOW: Record<
     step2: "AI Agent otomatis memverifikasi dependensi Supabase Realtime, merakit skrip SQL publikasi supabase_realtime, membuat custom hook useRealtimeTasks dengan pembersihan channel.unsubscribe(), serta mengintegrasikan status kehadiran Presence dan broadcast indikator mengetik.",
     step3: "Buka dua jendela peramban berdampingan (misal Normal vs Incognito) di http://localhost:3000/tasks/kanban, lakukan mutasi data atau ketik pesan di salah satu jendela, dan saksikan sinkronisasi instan < 50ms tanpa reload halaman!",
   },
+  12: {
+    theme: {
+      border: "border-rose-200 dark:border-rose-900/60",
+      bg: "bg-gradient-to-br from-rose-50/70 via-white to-amber-50/50 dark:from-zinc-900 dark:via-zinc-900 dark:to-rose-950/40",
+      badge: "bg-rose-100/60 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 border-rose-300 dark:border-rose-800",
+      stepBorder: "border-rose-100 dark:border-zinc-800",
+      stepBadge: "bg-rose-100 dark:bg-rose-950 text-rose-700 dark:text-rose-300",
+    },
+    step1: "Pilih metode eksekusi di bawah (Jalur Bertahap 6 Tahap atau Jalur All-in-One), lalu salin formula prompt ke panel AI Agent IDE Anda (Antigravity / Cursor / Copilot).",
+    step2: "AI Agent otomatis menginspeksi nomor migrasi terakhir di repo, merakit <NN>_rls_and_rbac.sql di urutan paling akhir (policy granular, is_admin SECURITY DEFINER, indeks B-Tree), memperkuat Server Actions & src/proxy.ts, serta memasang <UserRoleBadge /> dan Admin Panel /tasks/admin.",
+    step3: "Jalankan <NN>_rls_and_rbac.sql (misal 07_ atau 09_) di Supabase SQL Editor, lalu uji 4 bukti keamanan di browser & DevTools: /tasks redirect ke /login saat belum login, fetch Publishable Key tanpa JWT mengembalikan [], Member A terisolasi dari Member B, dan Admin bisa mengakses /tasks/admin.",
+  },
 };
 
 const DEFAULT_AI_AGENT_WORKFLOW = {
