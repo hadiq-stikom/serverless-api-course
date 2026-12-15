@@ -170,51 +170,51 @@ export const PRACTICUM_MODULES: PracticumModule[] = [
   },
   {
     id: 4,
-    title: "Autentikasi Multi-Provider & Proteksi Rute Edge Middleware",
+    title: "Autentikasi Email/Password & Proteksi Rute Next.js 16 Proxy",
     lectureModule: 5,
     capaian:
-      "Mahasiswa mampu mengimplementasikan sistem autentikasi lengkap menggunakan Supabase Auth dengan Email/Password dan GitHub OAuth 2.0, mengamankan rute privat menggunakan Next.js 16 Edge Middleware, serta mengelola session pengguna secara aman di Server Components dan otomatisasi profile via database trigger.",
+      "Mahasiswa mampu mengimplementasikan sistem autentikasi Email dan Password menggunakan Supabase Auth (signUp, signInWithPassword, signOut), mengotomatiskan penyimpanan username dan profil ke tabel public.profiles via PostgreSQL Trigger, mengamankan rute privat menggunakan Next.js 16 Proxy (src/proxy.ts), serta memvalidasi sesi secara aman di Server Components.",
     dasarTeori:
-      "Autentikasi memverifikasi identitas pengguna, sementara otorisasi menentukan hak akses setelah identitas terverifikasi. Supabase Auth menggunakan JWT (JSON Web Token) yang dirotasi secara kriptografis. GitHub OAuth 2.0 adalah protokol delegasi otorisasi — pengguna memberikan izin kepada aplikasi untuk mengakses data profil GitHub mereka tanpa berbagi password. Next.js Middleware berjalan di Edge Runtime sebelum request mencapai halaman/API, menjadikannya tempat ideal untuk memeriksa session dan melakukan redirect otomatis ke halaman login jika session tidak valid.",
+      "Autentikasi memverifikasi identitas pengguna, sementara otorisasi menentukan hak akses setelah identitas terverifikasi. Supabase Auth mengisolasi kredensial akun di skema auth.users (hashed dengan salted bcrypt) dan mengelola sesi lewat JWT serta HTTP cookies agar aman dari serangan XSS. Agar sesi praktikum berjalan lancar tanpa terkendala kuota email (rate limit SMTP/OTP), Confirm Email dapat dinonaktifkan sementara untuk pengembangan sehingga mahasiswa langsung mempraktikkan daftar dan masuk memakai Email dan Password plus penyimpanan username otomatis ke tabel public.profiles lewat trigger database. Pada Next.js 16, konvensi middleware.ts resmi didepresiasi dan digantikan oleh src/proxy.ts (export async function proxy(request: NextRequest)) yang berjalan di Node.js runtime pada Network Boundary untuk me-refresh sesi (updateSession) dan me-redirect pengguna tanpa sesi ke /login.",
     steps: [
       {
         step: 1,
         instruksi:
-          "Buka Supabase Dashboard > Authentication > Providers. Aktifkan Email provider. Buat akun test melalui Supabase Auth > Users > Invite User. Catat: di tabel mana Supabase menyimpan data pengguna dan bagaimana password di-hash?",
+          "Buka Supabase Dashboard > Authentication > Providers > Email. Pastikan provider Email aktif dan MATIKAN toggle 'Confirm email' (supaya akun baru langsung aktif tanpa verifikasi OTP/rate limit email). Kemudian buat tabel public.profiles (kolom id, email, username) beserta PostgreSQL Trigger on_auth_user_created di SQL Editor.",
         contoh_output:
-          "Data pengguna tersimpan di tabel auth.users (bukan public schema). Password di-hash dengan bcrypt.",
+          "Toggle Confirm email berstatus OFF; tabel public.profiles dan trigger on_auth_user_created aktif di database",
       },
       {
         step: 2,
         instruksi:
-          "Buat GitHub OAuth App di github.com/settings/applications. Isi Authorization callback URL: http://localhost:3000/auth/callback. Masukkan Client ID dan Client Secret ke Supabase Dashboard. Test alur login GitHub.",
+          "Bangun halaman /login berisi form Register (signUp dengan email, password, dan options.data.username) serta Login (signInWithPassword) melalui Server Actions. Daftarkan 1 akun baru lalu login; cek tabel auth.users (hash bcrypt) dan public.profiles (kolom username terisi otomatis).",
         contoh_output:
-          "Klik 'Login dengan GitHub' → redirect ke GitHub → authorize → redirect kembali ke aplikasi dengan session aktif",
+          "Registrasi dan login langsung berhasil masuk ke /dashboard; data ter-hash di auth.users dan username tersinkron ke public.profiles",
       },
       {
         step: 3,
         instruksi:
-          "Buat file middleware.ts di root project. Implementasikan pemeriksaan session: jika pengguna belum login dan mengakses /dashboard, redirect ke /login. Uji dengan mengakses /dashboard langsung di browser tanpa login.",
+          "Buat helper session refresher updateSession() di src/utils/supabase/proxy.ts, lalu buat berkas Next.js 16 Proxy di src/proxy.ts (pengganti resmi middleware.ts yang didepresiasi) dengan export async function proxy(request: NextRequest) dan config.matcher untuk '/dashboard/:path*'. Uji akses /dashboard tanpa login.",
         contoh_output:
-          "Browser otomatis di-redirect ke /login saat mengakses /dashboard tanpa session aktif",
+          "Browser otomatis di-redirect oleh src/proxy.ts ke /login tanpa peringatan depresiasi middleware di terminal",
       },
       {
         step: 4,
         instruksi:
-          "Buat Route Handler di app/auth/callback/route.ts untuk menangani OAuth callback. Verifikasi bahwa setelah login GitHub, cookie session ter-set dengan benar menggunakan browser DevTools > Application > Cookies.",
+          "Setelah login memakai Email & Password, buka Browser DevTools > Application > Cookies (lalu bandingkan dengan Local Storage). Verifikasi keberadaan cookie sesi Supabase SSR (@supabase/ssr) dan uji bahwa me-refresh halaman menjaga sesi tetap aktif melalui updateSession().",
         contoh_output:
-          "Cookie sb-access-token dan sb-refresh-token tersimpan di browser setelah login berhasil",
+          "Cookie sb-<ref>-auth-token tersimpan di Cookies (bukan localStorage) dan sesi tetap aktif saat halaman di-refresh",
       },
       {
         step: 5,
         instruksi:
-          "Baca session pengguna di Server Component menggunakan createClient() dari @supabase/ssr dan getUser(). Tampilkan nama/email pengguna di navbar. Verifikasi bahwa data user hanya bisa diakses setelah login.",
+          "Baca sesi pengguna di Server Component (NavbarUser) menggunakan createClient() dari @supabase/ssr dan supabase.auth.getUser() (dilarang getSession()). Ambil username dari public.profiles, tampilkan sapaan pengguna di Navbar, dan uji tombol Logout (signOut()).",
         contoh_output:
-          "Navbar menampilkan avatar dan email pengguna yang sedang login, diambil dari session server",
+          "Navbar menampilkan username dari server hanya saat user valid via getUser(), dan kembali ke tombol Masuk setelah Logout",
       },
     ],
-    actionHook: "Pasang autentikasi Email & GitHub OAuth 2.0, proteksi rute privat dengan Next.js 16 Edge Middleware.",
-    techPills: ["Supabase Auth", "GitHub OAuth", "Edge Middleware", "JWT Sessions"],
+    actionHook: "Rakit login Email & Password (Confirm Email OFF), trigger username PostgreSQL, dan proteksi rute dengan src/proxy.ts.",
+    techPills: ["Supabase Auth", "Email & Password", "Next.js 16 Proxy", "HTTP Cookies"],
     level: "Intermediate",
     durationMinutes: 50,
     theme: { color: "indigo", badge: "Auth & Security" },

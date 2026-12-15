@@ -50,11 +50,11 @@ export function RlsPerformanceIndexAnimator() {
               <Gauge className="w-4 h-4" />
             </span>
             <h4 className="font-bold text-sm sm:text-base text-zinc-900 dark:text-zinc-100">
-              Performa RLS: Mengapa Kolom `user_id` Wajib Diindeks B-Tree
+              Performa RLS: Mengapa Kolom <code>user_id</code> Wajib Diindeks B-Tree
             </h4>
           </div>
           <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
-            Komparasi EXPLAIN ANALYZE kueri RLS pada tabel dengan 100.000 baris: Sequential Scan $O(N)$ vs B-Tree Index Scan $O(\log N)$
+            Komparasi <code>EXPLAIN ANALYZE</code> kueri RLS pada tabel dengan 100.000 baris: Sequential Scan <code>O(N)</code> vs B-Tree Index Scan <code>O(log N)</code>
           </p>
         </div>
 

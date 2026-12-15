@@ -17,7 +17,7 @@ export function PragmaticRbacFlowAnimator() {
               <Users className="w-4 h-4" />
             </span>
             <h4 className="font-bold text-sm sm:text-base text-zinc-900 dark:text-zinc-100">
-              Pragmatic RBAC: Kolom Tunggal `role` & Unified Single-Door Login
+              Pragmatic RBAC: Kolom Tunggal <code>role</code> &amp; Unified Single-Door Login
             </h4>
           </div>
           <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">

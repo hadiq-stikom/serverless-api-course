@@ -146,6 +146,32 @@ import { InfiniteRecursionAnimator } from "@/components/visualizers/infinite-rec
 import { RlsPerformanceIndexAnimator } from "@/components/visualizers/rls-performance-index-animator";
 import { DefenseInDepthAnimator } from "@/components/visualizers/defense-in-depth-animator";
 import { RlsAuditImpersonationAnimator } from "@/components/visualizers/rls-audit-impersonation-animator";
+import { VercelCicdPipelineAnimator } from "@/components/visualizers/vercel-cicd-pipeline-animator";
+import { PreviewVsProductionAnimator } from "@/components/visualizers/preview-vs-production-animator";
+import { VercelEnvScopesAnimator } from "@/components/visualizers/vercel-env-scopes-animator";
+import { StaticVsDynamicRenderAnimator } from "@/components/visualizers/static-vs-dynamic-render-animator";
+import { NextjsRevalidationSwrAnimator } from "@/components/visualizers/nextjs-revalidation-swr-animator";
+import { ColdStartRegionAnimator } from "@/components/visualizers/cold-start-region-animator";
+import { ErrorBoundaryBlastAnimator } from "@/components/visualizers/error-boundary-blast-animator";
+import { ErrorHierarchyTreeAnimator } from "@/components/visualizers/error-hierarchy-tree-animator";
+import { ExpectedVsUncaughtErrorAnimator } from "@/components/visualizers/expected-vs-uncaught-error-animator";
+import { PredeployGateAnimator } from "@/components/visualizers/predeploy-gate-animator";
+import { VercelLogsInspectorAnimator } from "@/components/visualizers/vercel-logs-inspector-animator";
+import { ReversePromptDebuggerAnimator } from "@/components/visualizers/reverse-prompt-debugger-animator";
+import { Module13PillarDiagrams } from "@/components/visualizers/module13-pillar-diagrams";
+import { VercelDashboardSimulator, type VercelSimTab } from "@/components/visualizers/vercel-dashboard-simulator";
+import { ServerlessTimeoutAnimator } from "@/components/visualizers/serverless-timeout-animator";
+import { CronExpressionHobbyAnimator } from "@/components/visualizers/cron-expression-hobby-animator";
+import { VercelJsonCronMergeAnimator } from "@/components/visualizers/vercel-json-cron-merge-animator";
+import { CronSecretBearerAnimator } from "@/components/visualizers/cron-secret-bearer-animator";
+import { SecretKeyRlsBypassAnimator } from "@/components/visualizers/secret-key-rls-bypass-animator";
+import { CronDynamicExecutionAnimator } from "@/components/visualizers/cron-dynamic-execution-animator";
+import { PushWebhookVsPollingAnimator } from "@/components/visualizers/push-webhook-vs-polling-animator";
+import { RawBodyHmacIntegrityAnimator } from "@/components/visualizers/raw-body-hmac-integrity-animator";
+import { TimingSafeReplayDefenseAnimator } from "@/components/visualizers/timing-safe-replay-defense-animator";
+import { AtLeastOnceRetryAnimator } from "@/components/visualizers/at-least-once-retry-animator";
+import { IdempotencyUniqueLockAnimator } from "@/components/visualizers/idempotency-unique-lock-animator";
+import { WebhookPlaygroundTesterAnimator } from "@/components/visualizers/webhook-playground-tester-animator";
 import { ModuleQuizPanel } from "@/components/quiz/module-quiz-panel";
 import { VsCodeSnippet } from "@/components/vscode-snippet";
 import { VsCodePrompt } from "@/components/vscode-prompt";
@@ -1051,6 +1077,163 @@ const MODULE_12_VISUALIZERS: Record<string, { key: string; title: string; subtit
   },
 };
 
+const MODULE_13_VISUALIZERS: Record<string, { key: string; title: string; subtitle: string; component: React.ReactNode }> = {
+  "0-0": {
+    key: "vercel-cicd-pipeline",
+    title: "Simulasi Pipeline CI/CD: GitHub Push hingga Atomic Alias Swap",
+    subtitle: "Amati perjalanan commit dari GitHub webhook ke Build Container hingga Zero-Downtime Edge Deployment",
+    component: <VercelCicdPipelineAnimator />,
+  },
+  "0-1": {
+    key: "preview-vs-production",
+    title: "Simulasi Branching Strategy: Preview URL PR vs Production & Instant Rollback",
+    subtitle: "Isolasi pengujian fitur di URL pratinjau terpisah serta mekanisme rollback 1-klik tanpa rebuild",
+    component: <PreviewVsProductionAnimator />,
+  },
+  "0-2": {
+    key: "vercel-env-scopes",
+    title: "Inspector Env Scopes & Jebakan Build-Time Inlining NEXT_PUBLIC_*",
+    subtitle: "Bandingkan perilaku Production/Preview/Dev dan dampak pembekuan Publishable Key saat next build",
+    component: <VercelEnvScopesAnimator />,
+  },
+  "1-0": {
+    key: "static-vs-dynamic-render",
+    title: "Inspektor Routing Build Next.js 16: Static (○) vs Dynamic (ƒ) & connection()",
+    subtitle: "Pahami bagaimana await cookies() dan await connection() memicu rendering dinamis per-request",
+    component: <StaticVsDynamicRenderAnimator />,
+  },
+  "1-1": {
+    key: "nextjs-revalidation-swr",
+    title: "Simulasi Revalidasi Next.js 16: revalidateTag(tag, 'max') vs updateTag()",
+    subtitle: "Bandingkan pola Stale-While-Revalidate (SWR) latar belakang vs immediate read-your-own-writes",
+    component: <NextjsRevalidationSwrAnimator />,
+  },
+  "1-2": {
+    key: "cold-start-region",
+    title: "Simulator Cold Start & Latency Co-location Region (Vercel ↔ Supabase)",
+    subtitle: "Hitung penalti latency cross-region iad1 vs sin1 dan perbedaannya antara Cold vs Warm Serverless Container",
+    component: <ColdStartRegionAnimator />,
+  },
+  "2-0": {
+    key: "error-boundary-blast",
+    title: "Simulasi Isolasi Crash: error.tsx, Next.js 16 retry() & Proteksi Digest",
+    subtitle: "Bandingkan White Screen Crash vs Blast-Radius Containment dengan retry() dan penyamaran error.digest",
+    component: <ErrorBoundaryBlastAnimator />,
+  },
+  "2-1": {
+    key: "error-hierarchy-tree",
+    title: "Diagram Interaktif Hierarki Bubbling: not-found.tsx, error.tsx & global-error.tsx",
+    subtitle: "Lacak kemana exception memantul naik dari page.tsx, sub-layout, notFound(), hingga root layout.tsx",
+    component: <ErrorHierarchyTreeAnimator />,
+  },
+  "2-2": {
+    key: "expected-vs-uncaught-error",
+    title: "Matrix Klasifikasi Error: Expected Return Value vs Uncaught Boundary",
+    subtitle: "Pilah validasi form (useActionState), bug redirect() di dalam try/catch, dan database outage 500",
+    component: <ExpectedVsUncaughtErrorAnimator />,
+  },
+  "3-0": {
+    key: "predeploy-gate",
+    title: "Simulasi Local Pre-Deploy Gate: TypeScript ➔ ESLint CLI ➔ Turbopack Build",
+    subtitle: "Tangkap error params Promise, import unused, dan useSearchParams tanpa <Suspense> sebelum push ke GitHub",
+    component: <PredeployGateAnimator />,
+  },
+  "3-1": {
+    key: "vercel-logs-inspector",
+    title: "Simulator Observability: Filter Vercel Runtime Logs & Lacak Error Digest",
+    subtitle: "Praktikkan pencarian Digest ID layar browser ke stack trace serverless terperinci di Vercel Logs",
+    component: <VercelLogsInspectorAnimator />,
+  },
+  "3-2": {
+    key: "reverse-prompt-debugger",
+    title: "Lab Reverse Prompting: Ekstraksi Stack Trace ➔ Prompt AI Aman Tanpa Bocor Secret",
+    subtitle: "Ubah potongan error Vercel menjadi prompt debugging presisi sekaligus menyensor credential sensitif",
+    component: <ReversePromptDebuggerAnimator />,
+  },
+};
+
+const MODULE_14_VISUALIZERS: Record<string, { key: string; title: string; subtitle: string; component: React.ReactNode }> = {
+  // Pilar 1: Limitasi Timeout Serverless & Arsitektur Vercel Cron Jobs
+  "0-0": {
+    key: "serverless-timeout-lifecycle",
+    title: "Siklus Hidup Container Serverless: Daemon setInterval() vs Event-Driven Cron",
+    subtitle: "Saksikan mengapa loop background mati saat timeout 10s/container freeze vs wakeup kilat Vercel Cron",
+    component: <ServerlessTimeoutAnimator />,
+  },
+  "0-1": {
+    key: "cron-expression-hobby",
+    title: "Kalkulator 5-Field Cron, Konversi UTC ➔ WIB & Batas Paket Hobby",
+    subtitle: "Ubah ekspresi UTC ('0 17 * * *' = 00:00 WIB) & uji ekspresi apa saja yang ditolak saat deploy Hobby",
+    component: <CronExpressionHobbyAnimator />,
+  },
+  "0-2": {
+    key: "vercel-json-cron-merge",
+    title: "Merge Hybrid vercel.json: Menambahkan crons Tanpa Menghapus Region sin1",
+    subtitle: "Bandingkan regresi latency iad1 akibat overwrite total vs konfigurasi hybrid sin1 + crons",
+    component: <VercelJsonCronMergeAnimator />,
+  },
+
+  // Pilar 2: Proteksi Endpoint Cron (CRON_SECRET) & Akses Server-Only Supabase
+  "1-0": {
+    key: "cron-secret-bearer",
+    title: "Proteksi Endpoint Cron: Bearer CRON_SECRET & Guard Env undefined",
+    subtitle: "Uji simulasi serangan bot publik, token palsu, dan bahaya lupa mengisi CRON_SECRET",
+    component: <CronSecretBearerAnimator />,
+  },
+  "1-1": {
+    key: "secret-key-rls-bypass",
+    title: "Akses Database Tanpa Sesi Browser: Publishable Key vs SUPABASE_SECRET_KEY",
+    subtitle: "Mengapa Cron & Webhook butuh sb_secret_... server-only agar tidak terblokir auth.uid() = NULL pada RLS",
+    component: <SecretKeyRlsBypassAnimator />,
+  },
+  "1-2": {
+    key: "cron-dynamic-execution",
+    title: "Next.js 16 Dynamic Cron Handler: await connection() vs Cache Jam Beku",
+    subtitle: "Pastikan Route Handler GET menghitung cutoff tanggal terbaru di runtime serta mencatat automation_logs",
+    component: <CronDynamicExecutionAnimator />,
+  },
+
+  // Pilar 3: Arsitektur Event-Driven Webhooks & Integritas Kriptografis HMAC SHA-256
+  "2-0": {
+    key: "push-webhook-vs-polling",
+    title: "Efisiensi Arsitektur: Short Polling Boros vs Push Webhook 0-Waste",
+    subtitle: "Simulasikan pemborosan invocation HTTP Polling dibandingkan ketenangan Push Webhook",
+    component: <PushWebhookVsPollingAnimator />,
+  },
+  "2-1": {
+    key: "raw-body-hmac-integrity",
+    title: "Lab Kriptografi Live: Raw Body (await request.text()) vs JSON.stringify()",
+    subtitle: "Edit 1 karakter atau hapus spasi untuk menyaksikan Avalanche Effect hash HMAC SHA-256 secara real-time",
+    component: <RawBodyHmacIntegrityAnimator />,
+  },
+  "2-2": {
+    key: "timing-safe-replay-defense",
+    title: "Pertahanan Berlapis: timingSafeEqual + Length Guard + Anti-Replay 300s",
+    subtitle: "Uji pencegahan RangeError HTTP 500, Timing Attack, dan penolakan paket sadapan kadaluarsa",
+    component: <TimingSafeReplayDefenseAnimator />,
+  },
+
+  // Pilar 4: Idempotensi Transaksi, Network Retries & Pengujian End-to-End
+  "3-0": {
+    key: "at-least-once-retry",
+    title: "Simulasi At-Least-Once Delivery: Mengatasi Mutasi Ganda Saat Retry Jaringan",
+    subtitle: "Kirim event yang sama berulang kali dan amati konsistensi tabel tasks dengan & tanpa idempotensi",
+    component: <AtLeastOnceRetryAnimator />,
+  },
+  "3-1": {
+    key: "idempotency-unique-lock",
+    title: "Atomic Idempotency Lock: Concurrency SELECT-Then-INSERT vs PostgreSQL 23505",
+    subtitle: "Simulasikan 2 request paralel pada t=0ms untuk melihat keunggulan konstrain UNIQUE webhook_events",
+    component: <IdempotencyUniqueLockAnimator />,
+  },
+  "3-2": {
+    key: "webhook-playground-tester",
+    title: "Simulator Pengujian End-to-End (Opsi A): Signer HMAC + Replay + Generator cURL",
+    subtitle: "Rakit payload, hitung signature HMAC SHA-256 asli, uji 401/200/deduplicated & salin cURL-nya",
+    component: <WebhookPlaygroundTesterAnimator />,
+  },
+};
+
 
 // Helper to format inline markdown like `code`, **bold**, and *italic*
 function formatInlineText(str: string) {
@@ -1413,6 +1596,30 @@ const AI_AGENT_WORKFLOW: Record<
     step1: "Pilih metode eksekusi di bawah (Jalur Bertahap 6 Tahap atau Jalur All-in-One), lalu salin formula prompt ke panel AI Agent IDE Anda (Antigravity / Cursor / Copilot).",
     step2: "AI Agent otomatis menginspeksi nomor migrasi terakhir di repo, merakit <NN>_rls_and_rbac.sql di urutan paling akhir (policy granular, is_admin SECURITY DEFINER, indeks B-Tree), memperkuat Server Actions & src/proxy.ts, serta memasang <UserRoleBadge /> dan Admin Panel /tasks/admin.",
     step3: "Jalankan <NN>_rls_and_rbac.sql (misal 07_ atau 09_) di Supabase SQL Editor, lalu uji 4 bukti keamanan di browser & DevTools: /tasks redirect ke /login saat belum login, fetch Publishable Key tanpa JWT mengembalikan [], Member A terisolasi dari Member B, dan Admin bisa mengakses /tasks/admin.",
+  },
+  13: {
+    theme: {
+      border: "border-cyan-200 dark:border-cyan-900/60",
+      bg: "bg-gradient-to-br from-cyan-50/70 via-white to-emerald-50/50 dark:from-zinc-900 dark:via-zinc-900 dark:to-cyan-950/40",
+      badge: "bg-cyan-100/60 dark:bg-cyan-950/60 text-cyan-700 dark:text-cyan-300 border-cyan-300 dark:border-cyan-800",
+      stepBorder: "border-cyan-100 dark:border-zinc-800",
+      stepBadge: "bg-cyan-100 dark:bg-cyan-950 text-cyan-700 dark:text-cyan-300",
+    },
+    step1: "Gunakan Jalur Bertahap (5 Tahap) di bawah untuk mempraktikkan simulasi visual persis seperti di Dashboard Vercel sebelum menerapkannya di cloud.",
+    step2: "Pada Tahap 1, AI Agent menyiapkan vercel.json (sin1), resolver Auth origin dinamis, serta Error Boundaries Next.js 16 (error.tsx, global-error.tsx, not-found.tsx) dan memvalidasi tsc/lint/build; pada Tahap 2–4 Anda mempraktikkan Import Repo, pengisian Environment Variables & Scopes, dan Redeploy di simulator Vercel; pada Tahap 5 AI membantu Reverse Prompting log.",
+    step3: "Dorong aplikasi Anda ke GitHub & Vercel, sinkronkan seluruh 6 Environment Variables + Redirect URL wildcard (https://*.vercel.app/**) di Supabase, lalu uji URL live Production dan Preview Pull Request.",
+  },
+  14: {
+    theme: {
+      border: "border-emerald-200 dark:border-emerald-900/60",
+      bg: "bg-gradient-to-br from-emerald-50/70 via-white to-indigo-50/50 dark:from-zinc-900 dark:via-zinc-900 dark:to-emerald-950/40",
+      badge: "bg-emerald-100/60 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border-emerald-300 dark:border-emerald-800",
+      stepBorder: "border-emerald-100 dark:border-zinc-800",
+      stepBadge: "bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300",
+    },
+    step1: "Pilih Jalur Bertahap (5 Tahap Terarah) untuk membangun backend otomasi secara inkremental pada proyek Snowballing Anda, lalu salin prompt ke panel AI Agent IDE.",
+    step2: "AI Agent otomatis memeriksa nomor migrasi terakhir, merakit <NN>_cron_and_webhooks.sql & menggabung crons ke vercel.json sin1, menyiapkan helper SUPABASE_SECRET_KEY, Route Handler Cron, verifikasi HMAC tahan RangeError, lock idempotensi 23505, filter Arsip /tasks, dan skrip uji Node.",
+    step3: "Jalankan SQL migrasi di Supabase, uji endpoint Cron lewat cURL (401 vs 200), jalankan `node scripts/test-webhook.mjs` (401, 200, & deduplicated replay), lalu sinkronkan secrets ke Vercel Dashboard dan uji live URL.",
   },
 };
 
@@ -2101,6 +2308,11 @@ export default function ModuleDetailPage() {
                           </div>
                         </div>
 
+                        {/* Diagram & Grafik Proses Always-Visible untuk Teori Mendalam Modul 13 */}
+                        {currentModule.id === 13 && (
+                          <Module13PillarDiagrams pillarIndex={sIdx} />
+                        )}
+
                         {/* Subpoints */}
                         {section.subpoints && section.subpoints.length > 0 && (
                           <div className="space-y-3 pt-1">
@@ -2135,7 +2347,7 @@ export default function ModuleDetailPage() {
 
                                 {/* Interactive Simulation Accordions for Module Concepts (Option 2: Smooth Accordion Unfold) */}
                                 {(() => {
-                                  const activeVizMap = currentModule.id === 1 ? MODULE_1_VISUALIZERS : currentModule.id === 2 ? MODULE_2_VISUALIZERS : currentModule.id === 3 ? MODULE_3_VISUALIZERS : currentModule.id === 4 ? MODULE_4_VISUALIZERS : currentModule.id === 5 ? MODULE_5_VISUALIZERS : currentModule.id === 6 ? MODULE_6_VISUALIZERS : currentModule.id === 7 ? MODULE_7_VISUALIZERS : currentModule.id === 9 ? MODULE_9_VISUALIZERS : currentModule.id === 10 ? MODULE_10_VISUALIZERS : currentModule.id === 11 ? MODULE_11_VISUALIZERS : currentModule.id === 12 ? MODULE_12_VISUALIZERS : null;
+                                  const activeVizMap = currentModule.id === 1 ? MODULE_1_VISUALIZERS : currentModule.id === 2 ? MODULE_2_VISUALIZERS : currentModule.id === 3 ? MODULE_3_VISUALIZERS : currentModule.id === 4 ? MODULE_4_VISUALIZERS : currentModule.id === 5 ? MODULE_5_VISUALIZERS : currentModule.id === 6 ? MODULE_6_VISUALIZERS : currentModule.id === 7 ? MODULE_7_VISUALIZERS : currentModule.id === 9 ? MODULE_9_VISUALIZERS : currentModule.id === 10 ? MODULE_10_VISUALIZERS : currentModule.id === 11 ? MODULE_11_VISUALIZERS : currentModule.id === 12 ? MODULE_12_VISUALIZERS : currentModule.id === 13 ? MODULE_13_VISUALIZERS : currentModule.id === 14 ? MODULE_14_VISUALIZERS : null;
                                   const viz = activeVizMap ? activeVizMap[`${sIdx}-${subIdx}`] : null;
                                   if (!viz) return null;
                                   const isExpanded = !!expandedVisualizers[viz.key];
@@ -3163,6 +3375,76 @@ export default function ModuleDetailPage() {
                                                 className="overflow-hidden"
                                               >
                                                 <SupabaseRealtimeStudioSimulator />
+                                              </motion.div>
+                                            )}
+                                          </AnimatePresence>
+                                        </div>
+                                      );
+                                    })()}
+                                  </div>
+                                )}
+
+                                {/* Interactive Simulator Persis Tampilan Vercel Dashboard */}
+                                {currentStep.manualAction.simulatorKey?.startsWith("vercel-dashboard-") && (
+                                  <div className="pt-1">
+                                    {(() => {
+                                      const rawTab = currentStep.manualAction.simulatorKey.replace("vercel-dashboard-", "");
+                                      const initialTab: VercelSimTab =
+                                        rawTab === "import" || rawTab === "env" || rawTab === "region" || rawTab === "deployments" || rawTab === "logs"
+                                          ? rawTab
+                                          : "env";
+                                      const vizKey = `vercel-dash-${currentStep.stepNumber}-${initialTab}`;
+                                      const isExpanded = !expandedVisualizers[vizKey];
+
+                                      return (
+                                        <div className="space-y-3">
+                                          <button
+                                            type="button"
+                                            onClick={() => toggleVisualizer(vizKey)}
+                                            className={`w-full group flex items-center justify-between p-3.5 sm:p-4 rounded-xl border transition-all duration-200 text-left cursor-pointer ${
+                                              isExpanded
+                                                ? "bg-cyan-50/90 dark:bg-cyan-950/40 border-cyan-500 shadow-md ring-2 ring-cyan-500/20"
+                                                : "bg-white dark:bg-zinc-800 border-amber-300 dark:border-zinc-700 hover:border-cyan-400 shadow-xs"
+                                            }`}
+                                          >
+                                            <div className="flex items-center gap-3">
+                                              <div className={`p-2 rounded-lg transition-colors ${
+                                                isExpanded
+                                                  ? "bg-zinc-900 dark:bg-white text-white dark:text-black"
+                                                  : "bg-zinc-200 dark:bg-zinc-700 text-zinc-900 dark:text-white"
+                                              }`}>
+                                                <Rocket className="w-4 h-4" />
+                                              </div>
+                                              <div>
+                                                <div className="text-xs sm:text-sm font-bold flex items-center gap-2 text-zinc-900 dark:text-zinc-100">
+                                                  <span>Simulator Persis Vercel Dashboard (▲ Interaktif)</span>
+                                                  <span className="px-1.5 py-0.5 rounded text-[10px] font-mono font-bold bg-cyan-500/10 text-cyan-700 dark:text-cyan-300 border border-cyan-500/20">
+                                                    Interactive Vercel UI
+                                                  </span>
+                                                </div>
+                                                <p className="text-[11px] sm:text-xs text-zinc-500 dark:text-zinc-400 font-normal mt-0.5">
+                                                  {isExpanded
+                                                    ? "Praktikkan klik demi klik tampilan asli Vercel sebelum menerapkannya di akun cloud Anda (klik untuk melipat)"
+                                                    : "Klik untuk membuka simulasi tampilan Vercel Dashboard"}
+                                                </p>
+                                              </div>
+                                            </div>
+                                            <div className="flex items-center gap-1.5 text-xs font-semibold text-cyan-700 dark:text-cyan-300 shrink-0">
+                                              <span className="hidden sm:inline">{isExpanded ? "Lipat Simulasi" : "Buka Simulasi"}</span>
+                                              <ChevronDown className={`w-4 h-4 transition-transform duration-300 ${isExpanded ? "rotate-180" : ""}`} />
+                                            </div>
+                                          </button>
+
+                                          <AnimatePresence>
+                                            {isExpanded && (
+                                              <motion.div
+                                                initial={{ opacity: 0, height: 0, marginTop: 0 }}
+                                                animate={{ opacity: 1, height: "auto", marginTop: 14 }}
+                                                exit={{ opacity: 0, height: 0, marginTop: 0 }}
+                                                transition={{ duration: 0.35, ease: "easeInOut" }}
+                                                className="overflow-hidden"
+                                              >
+                                                <VercelDashboardSimulator key={vizKey} initialTab={initialTab} />
                                               </motion.div>
                                             )}
                                           </AnimatePresence>

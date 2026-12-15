@@ -1019,100 +1019,123 @@ CREATE TABLE tasks (
   },
   4: {
     practicumId: 4,
-    title: "Autentikasi Multi-Provider & Proteksi Rute Next.js 16 Proxy",
-    subtitle: "Landasan Teori Stateless JWT, GitHub OAuth 2.0, Next.js 16 Network Boundary Proxy, dan HTTP-Only Session Cookies",
+    title: "Autentikasi Email/Password & Proteksi Rute Next.js 16 Proxy",
+    subtitle: "Landasan Teori Skema auth.users vs Trigger username public.profiles, Server Actions Email/Password (Confirm Email OFF), Next.js 16 Proxy (src/proxy.ts), dan Session Cookies",
     cpmkTarget:
-      "Mahasiswa mampu mengimplementasikan sistem autentikasi lengkap menggunakan Supabase Auth dengan Email/Password dan GitHub OAuth 2.0, mengamankan rute privat menggunakan Next.js 16 Proxy (src/proxy.ts), serta mengelola session pengguna secara aman di Server Components dan otomatisasi profile via database trigger.",
+      "Mahasiswa mampu mengimplementasikan sistem autentikasi Email dan Password menggunakan Supabase Auth (signUp, signInWithPassword, signOut), mengotomatiskan penyimpanan username ke tabel public.profiles via PostgreSQL Trigger, mengamankan rute privat menggunakan Next.js 16 Proxy (src/proxy.ts), serta memvalidasi sesi secara aman di Server Components.",
     subCpmk: [
-      "Mengonfigurasi Autentikasi Pengguna: Mengaktifkan provider Email/Password dan mengonfigurasi protokol delegasi otorisasi GitHub OAuth 2.0 pada Supabase Auth.",
-      "Mengamankan Rute Privat via Next.js 16 Proxy: Membangun logika proteksi sesi pengguna di Next.js 16 Proxy (src/proxy.ts) untuk melakukan pengalihan rute (redirect) otomatis sebelum halaman dimuat.",
-      "Mengelola Siklus Sesi Kriptografis: Membaca dan memvalidasi JSON Web Token (JWT) sesi pengguna aktif di lingkungan Server Components menggunakan utilitas async cookies.",
-      "Menangani Pertukaran Kode OAuth Callback: Membangun Route Handler callback untuk menukarkan authorization code menjadi sesi persisten HTTP-Only cookie.",
-      "Memvalidasi Sesi Server-Side Terverifikasi: Membedakan metode getUser() terverifikasi kriptografis vs getSession() pada Server Components.",
+      "Mengonfigurasi Auth Email & Trigger Profil: Mengaktifkan provider Email Supabase dengan Confirm Email OFF untuk praktikum bebas rate-limit SMTP serta membuat PostgreSQL Trigger penyimpan username ke public.profiles.",
+      "Menerapkan Server Actions Daftar, Masuk & Keluar: Membangun alur signUp (menyertakan metadata username), signInWithPassword, dan signOut pada aplikasi Next.js App Router.",
+      "Mengamankan Rute Privat via Next.js 16 Proxy: Membangun guard sesi di src/proxy.ts (export async function proxy) pengganti resmi middleware.ts yang berjalan pada Node.js runtime di Network Boundary.",
+      "Menginspeksi Session Cookies & Refresh Token: Memverifikasi penyimpanan token sesi @supabase/ssr di HTTP cookies (bukan localStorage) dan sinkronisasi Dual-Cookie via updateSession().",
+      "Memvalidasi Sesi Server-Side Terverifikasi: Membedakan metode supabase.auth.getUser() terverifikasi kriptografis vs getSession() pada Server Components serta menampilkan username profil.",
     ],
     concepts: [
       {
         id: 1,
-        title: "Identitas Pengguna: Skema auth.users vs Skema Publik & Password Hash",
-        badge: "JWT Auth Architecture",
-        keywords: ["auth.users", "JWT (JSON Web Token)", "bcrypt Hash", "Stateless Session", "public schema isolation"],
+        title: "Skema auth.users, Confirm Email OFF (Praktikum) & Trigger public.profiles",
+        badge: "JWT Auth & DB Trigger",
+        keywords: ["auth.users", "Confirm Email OFF", "public.profiles", "username Trigger", "bcrypt Hash"],
         summary:
-          "Supabase mengisolasi kredensial pengguna di skema privat auth.users dengan hash bcrypt dan memvalidasi sesi menggunakan token JWT stateless.",
+          "Supabase mengisolasi kredensial di skema auth.users (bcrypt), menyinkronkan username ke public.profiles lewat trigger, dan dapat menonaktifkan Confirm Email sementara untuk menghindari rate limit SMTP saat praktikum.",
         explanation:
-          "1. **Isolasi Skema Database**: Supabase memisahkan data akun ke dalam skema privat `auth.users` yang tidak dapat diakses langsung oleh kueri REST API publik.\n\n" +
-          "2. **Hashing Kriptografis bcrypt**: Password pengguna tidak pernah disimpan dalam format teks polos, melainkan di-hash menggunakan algoritma *salted bcrypt*.\n\n" +
-          "3. **Stateless JSON Web Token (JWT)**: Setelah login berhasil, server menerbitkan token akses JWT bertandatangan digital yang membawa identitas pengguna (`sub` / `auth.uid()`).\n\n" +
-          "4. **Rotasi Access & Refresh Token**: Token akses memiliki masa berlaku pendek (~1 jam) dan diperbarui secara otomatis menggunakan refresh token yang tersimpan aman di cookie.",
+          "1. **Isolasi Skema & Hash bcrypt**: Akun dan kata sandi tersimpan aman di skema privat `auth.users` dengan algoritma *salted bcrypt* yang tidak pernah terekspos teks polos.\n\n" +
+          "2. **Mengapa Confirm Email Dimatikan Saat Praktikum**: Email bawaan Supabase Cloud membatasi kuota pengiriman (*rate limit SMTP* beberapa email/jam). Mematikan toggle *Confirm Email* di sesi praktikum membuat akun baru langsung aktif tanpa menunggu email OTP.\n\n" +
+          "3. **PostgreSQL Trigger `on_auth_user_created`**: Fungsi `handle_new_user()` otomatis membaca `raw_user_meta_data->>'username'` dari proses daftar lalu menyimpannya ke tabel `public.profiles`.\n\n" +
+          "4. **Stateless JSON Web Token (JWT)**: Setelah akun dibuat atau masuk, Supabase menerbitkan token akses JWT bertandatangan digital (`auth.uid()`).",
         codeSnippet: {
-          filename: "Karakteristik Skema auth.users (Supabase Dashboard)",
+          filename: "supabase/migrations/04_auth_profiles_trigger.sql",
           language: "sql",
-          code: `-- Data akun disimpan terisolasi di skema auth (bukan public):
-SELECT 
-  id, 
-  email, 
-  encrypted_password, -- Hash bcrypt satu arah
-  email_confirmed_at,
-  created_at
-FROM auth.users;`,
+          code: `CREATE TABLE IF NOT EXISTS public.profiles (
+  id UUID PRIMARY KEY REFERENCES auth.users(id) ON DELETE CASCADE,
+  email TEXT NOT NULL,
+  username TEXT NOT NULL,
+  created_at TIMESTAMPTZ DEFAULT now()
+);
+
+CREATE OR REPLACE FUNCTION public.handle_new_user()
+RETURNS TRIGGER LANGUAGE plpgsql SECURITY DEFINER AS $$
+BEGIN
+  INSERT INTO public.profiles (id, email, username)
+  VALUES (
+    NEW.id,
+    NEW.email,
+    COALESCE(NEW.raw_user_meta_data->>'username', split_part(NEW.email, '@', 1))
+  );
+  RETURN NEW;
+END;
+$$;`,
         },
         observationGuide:
-          "Pada Langkah 1 Pengamatan: Buka Supabase Auth > Users dan buat user test. Periksa apakah password ditampilkan atau disembunyikan dalam bentuk hash terenkripsi.",
+          "Pada Langkah 1 Pengamatan: Aktifkan Email provider & matikan toggle 'Confirm email' di Supabase Dashboard, lalu jalankan SQL tabel public.profiles dan trigger on_auth_user_created.",
       },
       {
         id: 2,
-        title: "Protokol Delegasi Otorisasi: GitHub OAuth 2.0 & Callback Exchange",
-        badge: "OAuth 2.0 Authorization Flow",
-        keywords: ["OAuth 2.0", "Authorization Code", "Client ID & Secret", "Callback URL", "Consent Screen"],
+        title: "Server Actions Auth: Daftar (signUp + username), Masuk & Keluar",
+        badge: "Email & Password Flow",
+        keywords: ["signUp()", "signInWithPassword()", "signOut()", "Server Actions", "raw_user_meta_data"],
         summary:
-          "GitHub OAuth 2.0 mendelegasikan verifikasi identitas pengguna tanpa membagikan kata sandi ke aplikasi kita melalui protokol Authorization Code.",
+          "Autentikasi Email & Password via Server Actions memungkinkan mahasiswa mendaftar sambil menitipkan username ke metadata serta login/logout secara instan dalam hitungan milidetik.",
         explanation:
-          "1. **Prinsip Delegasi Otorisasi**: Pengguna memberikan izin kepada aplikasi kita untuk mengakses identitas publik GitHub tanpa perlu menyerahkan kredensial kata sandi.\n\n" +
-          "2. **Registrasi OAuth App**: Memerlukan konfigurasi `Client ID`, `Client Secret`, dan `Authorization callback URL` (`http://localhost:3000/auth/callback`).\n\n" +
-          "3. **Alur Authorization Code**: Browser diarahkan ke layar konfirmasi GitHub → Pengguna menyetujui → GitHub me-redirect kembali ke aplikasi membawa kode otorisasi sementara (`?code=...`).\n\n" +
-          "4. **Penukaran Token Sesi**: Server kita menukarkan kode tersebut ke Supabase Auth untuk menghasilkan sesi login pengguna secara instan.",
+          "1. **Registrasi Instan (`signUp`)**: Mengirimkan `email`, `password`, serta `options: { data: { username } }`; karena *Confirm Email OFF*, sesi langsung aktif tanpa OTP.\n\n" +
+          "2. **Autentikasi Masuk (`signInWithPassword`)**: Memverifikasi kombinasi email dan password di server Supabase lalu menerbitkan cookie sesi secara otomatis via `@supabase/ssr`.\n\n" +
+          "3. **Keluar Aman (`signOut`)**: Menghapus sesi aktif pada cookie browser dan mengarahkan pengguna kembali ke `/login`.\n\n" +
+          "4. **Eksekusi Server-Side**: Menaruh `signUp` & `signInWithPassword` di `'use server'` menjaga logika otentikasi tetap bersih dari bundle JavaScript klien.",
         codeSnippet: {
-          filename: "src/components/login-github-button.tsx",
-          language: "tsx",
-          code: `'use client';
-import { createClient } from '@/utils/supabase/client';
+          filename: "src/actions/auth.ts (Server Actions)",
+          language: "typescript",
+          code: `'use server';
+import { redirect } from 'next/navigation';
+import { createClient } from '@/utils/supabase/server';
 
-export function LoginGithubButton() {
-  const handleLogin = async () => {
-    const supabase = createClient();
-    await supabase.auth.signInWithOAuth({
-      provider: 'github',
-      options: {
-        redirectTo: \`\${location.origin}/auth/callback\`,
-      },
-    });
-  };
+export async function signUpAction(formData: FormData) {
+  const supabase = await createClient();
+  const email = String(formData.get('email') || '');
+  const password = String(formData.get('password') || '');
+  const username = String(formData.get('username') || '');
 
-  return <button onClick={handleLogin}>Login dengan GitHub</button>;
+  const { error } = await supabase.auth.signUp({
+    email,
+    password,
+    options: { data: { username } },
+  });
+  if (error) return { error: error.message };
+  redirect('/dashboard');
+}
+
+export async function signInAction(formData: FormData) {
+  const supabase = await createClient();
+  const email = String(formData.get('email') || '');
+  const password = String(formData.get('password') || '');
+
+  const { error } = await supabase.auth.signInWithPassword({ email, password });
+  if (error) return { error: error.message };
+  redirect('/dashboard');
 }`,
         },
         observationGuide:
-          "Pada Langkah 2 Pengamatan: Klik tombol Login GitHub, amati pengalihan layar persetujuan GitHub, lalu verifikasi pengguna berhasil kembali ke aplikasi dengan sesi aktif.",
+          "Pada Langkah 2 Pengamatan: Uji form Register (isi username, email, password) dan Login di /login. Periksa auth.users dan pastikan username otomatis muncul di public.profiles.",
       },
       {
         id: 3,
         title: "Proteksi Rute Lapisan Terluar via Next.js 16 Proxy (src/proxy.ts)",
         badge: "Network Boundary Proxy Guard",
-        keywords: ["src/proxy.ts", "Node.js Runtime", "Network Boundary", "Zero-Latency Redirect", "Session Inspection", "Matcher Pattern"],
+        keywords: ["src/proxy.ts", "Node.js Runtime", "Depresiasi middleware.ts", "Network Boundary", "Matcher Pattern"],
         summary:
-          "Next.js 16 Proxy (src/proxy.ts) mencegat request HTTP di Network Boundary sebelum halaman dimuat, mengalihkan pengguna yang tidak memiliki sesi aktif ke /login.",
+          "Next.js 16 mengganti konvensi middleware.ts menjadi src/proxy.ts (Node.js runtime) yang mencegat request HTTP di Network Boundary dan mengalihkan pengguna tak berizin ke /login.",
         explanation:
-          "1. **Eksekusi di Lapisan Network Terluar**: Proxy berjalan di Node.js runtime sebelum request mencapai React Server Component atau Route Handler.\n\n" +
-          "2. **Pola Matcher Protektif**: Menentukan jalur yang diproteksi (misal `/dashboard/:path*`, `/tasks/:path*`) agar aset statis dan rute publik tidak terblokir.\n\n" +
-          "3. **Inspeksi Sesi Otentikasi**: Membaca cookie sesi pengguna menggunakan helper `@supabase/ssr` updateSession() di src/utils/supabase/middleware.ts.\n\n" +
-          "4. **Redirect Otomatis Bebas Latensi**: Jika session tidak ditemukan, pengguna langsung diarahkan (`NextResponse.redirect('/login')`) tanpa merender halaman internal sama sekali.",
+          "1. **Konvensi Resmi Next.js 16 (`src/proxy.ts`)**: Berkas `middleware.ts` resmi didepresiasi di Next.js 16 dan digantikan oleh `src/proxy.ts` dengan ekspor fungsi `export async function proxy(request: NextRequest)`.\n\n" +
+          "2. **Berjalan pada Node.js Runtime**: Berbeda dengan model Edge-only lama, Proxy di Next.js 16 berjalan di Node.js runtime sebelum request mencapai React Server Component.\n\n" +
+          "3. **Pola Matcher Protektif**: Menentukan jalur yang diproteksi (`/dashboard/:path*`, `/tasks/:path*`) agar aset statis dan rute `/login` tidak terjebak redirect loop.\n\n" +
+          "4. **Delegasi Helper `updateSession()`**: `src/proxy.ts` memanggil `updateSession()` dari `src/utils/supabase/proxy.ts` untuk menyegarkan token atau melakukan `NextResponse.redirect('/login')` bila sesi kosong.",
         codeSnippet: {
-          filename: "src/proxy.ts (Root Project - Konvensi Resmi Next.js 16)",
+          filename: "src/proxy.ts (Konvensi Resmi Next.js 16 Pengganti middleware.ts)",
           language: "typescript",
           code: `import { type NextRequest } from 'next/server';
-import { updateSession } from '@/utils/supabase/middleware';
+import { updateSession } from '@/utils/supabase/proxy';
 
 export async function proxy(request: NextRequest) {
-  // Panggil helper session refresher Supabase
+  // Memeriksa & me-refresh sesi Supabase SSR di Network Boundary (Node.js runtime)
   return await updateSession(request);
 }
 
@@ -1121,57 +1144,66 @@ export const config = {
 };`,
         },
         observationGuide:
-          "Pada Langkah 3 Pengamatan: Akses rute /dashboard langsung di browser tanpa login. Verifikasi bahwa URL otomatis dialihkan ke /login secara instan.",
+          "Pada Langkah 3 Pengamatan: Pastikan tidak ada file middleware.ts di proyek. Akses rute /dashboard langsung di browser tanpa login dan verifikasi src/proxy.ts mengalihkan ke /login tanpa warning depresiasi.",
       },
       {
         id: 4,
-        title: "Penanganan OAuth Callback & Sinkronisasi Cookie HTTP-Only",
-        badge: "Session Cookie Exchange",
-        keywords: ["app/auth/callback/route.ts", "exchangeCodeForSession", "sb-access-token", "HTTP-Only Cookies"],
+        title: "Manajemen Cookie Sesi @supabase/ssr & Dual-Cookie Sync",
+        badge: "HTTP-Only Session Cookies",
+        keywords: ["HTTP Cookies", "Dual-Cookie Sync", "updateSession()", "XSS Protection", "sb-auth-token"],
         summary:
-          "Route Handler /auth/callback menukarkan authorization code sementara menjadi token sesi persisten yang disimpan dalam cookie terenkripsi.",
+          "Paket @supabase/ssr menyimpan access & refresh token dalam cookie browser dan menyinkronkan request serta response cookies secara simultan pada saat refresh sesi.",
         explanation:
-          "1. **Penerima Callback Eksternal**: Route Handler di `app/auth/callback/route.ts` menerima parameter URL `?code=...` yang dikirimkan oleh GitHub OAuth.\n\n" +
-          "2. **Metode exchangeCodeForSession**: Supabase client menukarkan kode tersebut ke auth server untuk memperoleh access token dan refresh token.\n\n" +
-          "3. **Penyimpanan HTTP-Only Cookie**: Token disimpan dalam cookie browser dengan flag `HttpOnly` dan `Secure`, memblokir pencurian sesi melalui skrip jahat (*XSS Attack*).\n\n" +
-          "4. **Pengalihan ke Halaman Utama**: Setelah cookie tertanam, server mengalihkan pengguna ke halaman dashboard tujuan.",
+          "1. **Penyimpanan Cookie vs localStorage**: Klien browser tidak menyimpan token di `localStorage` yang rentan serangan *XSS (Cross-Site Scripting)*, melainkan memakai HTTP cookies yang aman dibaca oleh Server Component.\n\n" +
+          "2. **Anatomi Cookie Sesi Supabase**: Setelah login sukses, peramban menerima cookie `sb-<project-ref>-auth-token` (dapat terpecah menjadi `.0`, `.1` bila ukuran JWT melebihi batas 4KB).\n\n" +
+          "3. **Dual-Cookie Sync di `updateSession()`**: Ketika Proxy me-refresh token yang hampir habis, token baru ditulis sekaligus ke `request.cookies` (agar Server Component langsung memakainya) dan `response.cookies` (agar tersimpan di browser).\n\n" +
+          "4. **Persistensi Saat Refresh**: Pengguna tetap berada dalam kondisi login meskipun browser di-reload berulang kali.",
         codeSnippet: {
-          filename: "app/auth/callback/route.ts",
+          filename: "src/utils/supabase/proxy.ts (Helper Session Refresher)",
           language: "typescript",
-          code: `import { NextResponse } from 'next/server';
-import { createClient } from '@/utils/supabase/server';
+          code: `import { createServerClient } from '@supabase/ssr';
+import { NextResponse, type NextRequest } from 'next/server';
 
-export async function GET(request: Request) {
-  const { searchParams, origin } = new URL(request.url);
-  const code = searchParams.get('code');
-  const next = searchParams.get('next') ?? '/dashboard';
+export async function updateSession(request: NextRequest) {
+  let response = NextResponse.next({ request });
 
-  if (code) {
-    const supabase = await createClient();
-    const { error } = await supabase.auth.exchangeCodeForSession(code);
-    if (!error) {
-      return NextResponse.redirect(\`\${origin}\${next}\`);
+  const supabase = createServerClient(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,
+    {
+      cookies: {
+        getAll: () => request.cookies.getAll(),
+        setAll: (cookiesToSet) => {
+          cookiesToSet.forEach(({ name, value }) => request.cookies.set(name, value));
+          response = NextResponse.next({ request });
+          cookiesToSet.forEach(({ name, value, options }) => response.cookies.set(name, value, options));
+        },
+      },
     }
-  }
+  );
 
-  return NextResponse.redirect(\`\${origin}/login?error=auth-failed\`);
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user && request.nextUrl.pathname.startsWith('/dashboard')) {
+    return NextResponse.redirect(new URL('/login', request.url));
+  }
+  return response;
 }`,
         },
         observationGuide:
-          "Pada Langkah 4 Pengamatan: Buka DevTools > Application > Cookies setelah login GitHub. Periksa keberadaan cookie sb-access-token dan sb-refresh-token.",
+          "Pada Langkah 4 Pengamatan: Buka DevTools > Application > Cookies setelah login. Periksa cookie sb-*-auth-token beserta flag SameSite dan pastikan tidak ada token disimpan di Local Storage.",
       },
       {
         id: 5,
         title: "Verifikasi Sesi Server-Side: getUser() vs getSession() di RSC",
         badge: "Server-Side User Session",
-        keywords: ["supabase.auth.getUser()", "Server Component Session", "User Profile Display", "CSRF Protection"],
+        keywords: ["supabase.auth.getUser()", "Server Component Session", "public.profiles", "signOut()"],
         summary:
-          "Membaca identitas pengguna langsung di server menggunakan getUser() memberikan keamanan bebas pemalsuan token di browser.",
+          "Membaca identitas pengguna langsung di Server Component menggunakan getUser() mencegah pemalsuan cookie sesi dan menampilkan username profil dari PostgreSQL tanpa kedipan loading.",
         explanation:
-          "1. **Bahaya getSession() di Server**: Metode `getSession()` hanya mendekode payload JWT lokal tanpa memvalidasi keaslian signature ke server Auth, sehingga rentan jika token telah dicabut.\n\n" +
-          "2. **Keamanan Baku getUser()**: Metode `getUser()` menghubungi Supabase Auth server untuk memverifikasi keabsahan token dan memastikan status akun masih aktif.\n\n" +
-          "3. **Pengambilan Profil di RSC**: Server Component dapat membaca email, metadata nama, dan avatar pengguna secara instan sebelum HTML dikirim ke browser.\n\n" +
-          "4. **Zero-Flicker UI**: Navbar langsung menampilkan nama dan avatar pengguna tanpa ada kedipan loading state (*Hydration Flicker*).",
+          "1. **Bahaya `getSession()` di Server**: Metode `getSession()` hanya mendekode payload cookie lokal tanpa memvalidasi ulang ke server Supabase Auth, sehingga rentan bila akun baru diblokir atau token telah dicabut.\n\n" +
+          "2. **Standar Wajib `getUser()`**: Metode `getUser()` memverifikasi keabsahan JWT langsung ke Supabase Auth server pada setiap permintaan kritis.\n\n" +
+          "3. **Pengambilan `username` Relasional**: Setelah `user.id` tervalidasi, Server Component langsung mengambil kolom `username` dari tabel `public.profiles`.\n\n" +
+          "4. **Logout Bersih via `signOut()`**: Memanggil `supabase.auth.signOut()` di Server Action langsung membersihkan cookie sesi dan mengembalikan tampilan Navbar ke kondisi tamu.",
         codeSnippet: {
           filename: "src/components/navbar-user.tsx (Server Component)",
           language: "tsx",
@@ -1179,51 +1211,56 @@ export async function GET(request: Request) {
 
 export async function NavbarUser() {
   const supabase = await createClient();
-  // Selalu gunakan getUser() di Server Component:
+  // Selalu gunakan getUser() di Server Component (bukan getSession):
   const { data: { user } } = await supabase.auth.getUser();
 
   if (!user) {
     return <a href="/login">Masuk</a>;
   }
 
+  const { data: profile } = await supabase
+    .from('profiles')
+    .select('username')
+    .eq('id', user.id)
+    .single();
+
   return (
-    <div className="flex items-center gap-2">
-      <img src={user.user_metadata.avatar_url} className="w-8 h-8 rounded-full" />
-      <span>{user.email}</span>
+    <div className="flex items-center gap-3">
+      <span className="font-semibold">@{profile?.username ?? user.email}</span>
     </div>
   );
 }`,
         },
         observationGuide:
-          "Pada Langkah 5 Pengamatan: Refresh halaman dashboard saat login. Verifikasi bahwa email dan profil pengguna muncul langsung di navbar dari server.",
+          "Pada Langkah 5 Pengamatan: Refresh halaman /dashboard saat login untuk melihat username di Navbar dari server, lalu uji klik Logout (signOut) dan pastikan akses ke /dashboard kembali diblokir oleh src/proxy.ts.",
       },
     ],
     comparisonTable: {
-      title: "Matriks Perbandingan Arsitektural: Supabase Auth + Edge Middleware vs Custom Auth Tradisional",
+      title: "Matriks Perbandingan Arsitektural: Supabase Auth + Next.js 16 Proxy vs Custom Auth Tradisional",
       description: "Gunakan tabel komparasi ini sebagai rujukan evaluasi keamanan sesi dan arsitektur otentikasi terdistribusi",
-      colAHeader: "Supabase Auth + Next.js 16 Middleware",
+      colAHeader: "Supabase Auth + Next.js 16 Proxy",
       colBHeader: "Custom Auth (Express + Session Redis)",
       rows: [
         {
-          aspect: "Penyimpanan Kredensial & Password",
-          colA: "Terisolasi di skema auth.users dengan salted bcrypt bawaan engine",
+          aspect: "Penyimpanan Kredensial & Username",
+          colA: "Terisolasi di skema auth.users (bcrypt) + sinkronisasi Trigger ke public.profiles",
           colB: "Wajib merancang tabel users manual dan mengelola algoritma hashing sendiri",
           badgeVerdict: "rsc-win",
           verdictText: "Supabase Terisolasi Aman",
         },
         {
-          aspect: "Integrasi Provider OAuth 2.0 (GitHub)",
-          colA: "Tinggal memasukkan Client ID & Secret di Dashboard GUI Supabase",
-          colB: "Wajib merakit strategi Passport.js dan alur token exchange secara manual",
+          aspect: "Alur Daftar & Login di Praktikum",
+          colA: "Email & Password instan (Confirm Email OFF saat dev) — bebas rate-limit OTP/SMTP",
+          colB: "Wajib membangun endpoint register, bcrypt compare, serta manajemen cookie sendiri",
           badgeVerdict: "rsc-win",
-          verdictText: "Konfigurasi 1-Klik",
+          verdictText: "Praktis & Bebas Rate-Limit",
         },
         {
           aspect: "Lokasi Proteksi Rute Terlarang",
-          colA: "Next.js Edge Middleware (mencegat sebelum halaman/server dirender)",
+          colA: "Next.js 16 Proxy (src/proxy.ts pada Network Boundary Node.js runtime)",
           colB: "Middleware Express di backend atau redirect kondisional di React client",
           badgeVerdict: "rsc-win",
-          verdictText: "Edge Guard Lebih Cepat",
+          verdictText: "Proxy Guard Next.js 16",
         },
         {
           aspect: "Mekanisme Sesi Pengguna",

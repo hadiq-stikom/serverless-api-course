@@ -403,11 +403,30 @@ Tab ke-4 perkuliahan (`/modules/[id]?tab=quiz`) adalah platform evaluasi kogniti
   - Dual-Track Prompting AI: Formula Prompt All-in-One didampingi **6 Tahap Stepped Prompts Teruji** (Tahap 1: Migrasi SQL RLS adaptif `<NN>_rls_and_rbac.sql`, Tahap 2: Helper Function RBAC & B-Tree Index, Tahap 3: Server Actions Layer 1 & Proteksi `src/proxy.ts`, Tahap 4: UI Role Badge & Integrasi Header, Tahap 5: Admin Panel `/tasks/admin` bebas PGRST200, Tahap 6: Root Navigation Rule & Audit E2E) dengan panduan 3-langkah AI Agent IDE workflow.
   - Misi Snowballing: Branch `feature/database-rls-security` dengan 7 kriteria DoD terukur dan progress bar interaktif.
   - 7 Soal Esai Uji Pemahaman konsep arsitektur & keamanan database dengan passing threshold $\ge 80$.
+- **Modul 13 (Selesai 100%)**: Deployment ke Vercel, CI/CD Pipeline & Observability.
+  - 4 Sub-CPMK Modular (`cpmkPoints`) dengan kartu grid responsif, chip kata kunci (`#Vercel CI/CD`, `#Env Scopes`, `#revalidateTag`, `#error.tsx`, dll.), dan efek interaktif **Hover Zoom 1.2x** (`hover:scale-[1.2]`, `hover:z-50`).
+  - 12 Simulator Interaktif lengkap (1:1 mapping seluruh 12 subpoin konsep pilar):
+    - **Pilar 1 (Git-Driven CI/CD & Env Scopes)**: `VercelCicdPipelineAnimator` (GitHub Webhook ➔ Build Container ➔ Atomic Alias Swap vs Error Guard), `PreviewVsProductionAnimator` (Preview Deployment PR oleh `vercel[bot]` vs `main` & 1-Click Instant Rollback), `VercelEnvScopesAnimator` (Multi-Scope `Production`/`Preview`/`Development` & jebakan Build-Time Inlining `NEXT_PUBLIC_*` vs `SUPABASE_SECRET_KEY`).
+    - **Pilar 2 (Next.js 16 Caching & Serverless)**: `StaticVsDynamicRenderAnimator` (Rute Static `○` vs Dynamic `ƒ` dengan `await cookies()` dan `await connection()`), `NextjsRevalidationSwrAnimator` (`revalidateTag(tag, 'max')` SWR vs `updateTag(tag)` Server Action vs `revalidatePath()`), `ColdStartRegionAnimator` (Cold Start vs Warm Instance & latensi co-location Vercel `sin1` ↔ Supabase Asia Tenggara).
+    - **Pilar 3 (Error Resilience Next.js 16)**: `ErrorBoundaryBlastAnimator` (Blast-Radius Containment `/tasks/error.tsx`, API stabil `retry()` vs `reset()`, serta proteksi `error.digest`), `ErrorHierarchyTreeAnimator` (Hierarki bubbling `not-found.tsx`, nested `error.tsx`, dan root `global-error.tsx` dengan `<html><body>`), `ExpectedVsUncaughtErrorAnimator` (`useActionState` Expected Error vs Uncaught Throw & jebakan `redirect()` di dalam `try/catch`).
+    - **Pilar 4 (Observability & AI Ops)**: `PredeployGateAnimator` (3 Gerbang Lokal `npx tsc --noEmit`, `npm run lint` ESLint CLI, dan `npm run build` Turbopack), `VercelLogsInspectorAnimator` (Simulasi filter Vercel Runtime Logs & pencocokan `Digest ID`), `ReversePromptDebuggerAnimator` (Ekstraksi Stack Trace menjadi Reverse Prompt terstruktur tanpa membocorkan Secret Keys).
+  - Teori Mendalam & Diagram Always-Visible (`Module13PillarDiagrams`): Setiap pilar dan seluruh 12 subpoin diawali **Definisi Konteks Bahasan** (CI/CD, CDN, Webhook, Build-Time Inlining, SWR, Cold Start, Blast-Radius Containment, Observability, dll.) serta dilengkapi Diagram & Grafik Proses arsitektur yang selalu tampil terbuka di Tab 1.
+  - Terhubung penuh ke `MODULE_13_VISUALIZERS`, `Module13PillarDiagrams`, `VercelDashboardSimulator` (`vercel-dashboard-*`), `activeVizMap`, dan `AI_AGENT_WORKFLOW[13]` di `src/app/modules/[id]/page.tsx`.
+  - Lab Praktek & Operational Walkthrough: 5 Langkah & **5 Tahap Stepped Walkthrough** berbasis simulator tampilan asli **Vercel Dashboard (`▲`)** (`VercelDashboardSimulator` meliputi Import Git Repo, form Environment Variables persis Vercel dengan checkbox `Production`/`Preview`/`Development`, Function Region `sin1` + Allowlist Supabase `https://*.vercel.app/**`, Deployments Preview PR & Redeploy tanpa Build Cache, serta Runtime Logs & Reverse Prompting) plus prompt persiapan ringkas (hanya `vercel.json` `sin1`, `site-url.ts`, dan Error Boundaries Next.js 16) dan Reverse Prompting aman.
+  - Misi Snowballing: Branch `feature/vercel-deployment-observability` dengan 4 kriteria DoD operasional + 7 Soal Esai Uji Pemahaman (passing threshold $\ge 80$).
+  - Penyelarasan check-in `src/data/warmup-prompts.ts` (entri `13`) dengan cakupan Vercel CI/CD, Preview Deployments, SWR Next.js 16, Error Boundaries & Observability.
+- **Modul 14 (Selesai 100%)**: Otomasi Serverless, Vercel Cron Jobs & Arsitektur Webhooks (Proporsi ~65% Praktik / ~35% Teori Kritis, Opsi A).
+  - 4 Sub-CPMK Modular (`cpmkPoints`) dengan kartu grid responsif, chip kata kunci (`#Execution Timeout`, `#Vercel Cron`, `#CRON_SECRET`, `#SUPABASE_SECRET_KEY`, `#Raw Body text()`, `#HMAC SHA-256`, `#timingSafeEqual`, `#Unique 23505 Lock`), dan efek interaktif **Hover Zoom 1.2x**.
+  - 12 Simulator Interaktif lengkap (`MODULE_14_VISUALIZERS` terhubung ke `src/app/modules/[id]/page.tsx`):
+    - **Pilar 1 (Limitasi Timeout & Vercel Cron)**: `ServerlessTimeoutAnimator`, `CronExpressionHobbyAnimator`, `VercelJsonCronMergeAnimator`.
+    - **Pilar 2 (Proteksi Cron & Secret Key)**: `CronSecretBearerAnimator`, `SecretKeyRlsBypassAnimator`, `CronDynamicExecutionAnimator`.
+    - **Pilar 3 (Webhook Push & Kriptografi HMAC)**: `PushWebhookVsPollingAnimator`, `RawBodyHmacIntegrityAnimator`, `TimingSafeReplayDefenseAnimator`.
+    - **Pilar 4 (Idempotensi & Uji End-to-End Opsi A)**: `AtLeastOnceRetryAnimator`, `IdempotencyUniqueLockAnimator`, `WebhookPlaygroundTesterAnimator`.
+  - Lab Praktek & Prompting AI (`AI_AGENT_WORKFLOW[14]`): 5 Langkah & 5 Tahap `steppedPrompts` + Prompt All-in-One (migrasi adaptif `<NN>_cron_and_webhooks.sql`, `vercel.json` gabungan `sin1` + `crons`, `createAdminClient` berbasis `SUPABASE_SECRET_KEY`, bypass `/api/cron` & `/api/webhooks` di `src/proxy.ts`, `GET /api/cron/archive-tasks` ber-`connection()`, `verifyWebhookHmac` tahan `RangeError` + anti-replay 300s, `POST /api/webhooks/tasks` dengan lock atomik `23505`, filter Arsip Cron di `/tasks`, serta skrip uji deterministik `scripts/test-webhook.mjs`).
+  - Misi Snowballing: Branch `feature/cron-and-webhooks` dengan 6 kriteria DoD terukur + 7 Soal Esai Uji Pemahaman (passing threshold $\ge 80$) + pembaruan `src/data/warmup-prompts.ts` entri `14`.
 - **Target Prioritas Pengerjaan Berikutnya**:
-  - **Modul 13**: Deployment ke Vercel, CI/CD Pipeline & Observability (GitHub CI/CD, Preview Branches, Env Sync, Error Boundaries `error.tsx`, dan Runtime Logs).
-  - **Modul 14**: Otomasi Serverless, Vercel Cron Jobs & Arsitektur Webhooks (Pola Background Jobs asinkron mengatasi timeout, proteksi token `CRON_SECRET`, verifikasi kriptografis HMAC SHA-256 payload Webhook via `node:crypto`, dan transaksi idempoten).
   - **Modul 15**: Finalisasi Proyek, Performance Audit (Lighthouse $\ge 90$) & SEO OpenGraph.
-  - **Modul 16**: BOSS FIGHT 2: UAS – Final Production Live Demo.
+  - **Modul 16**: BOSS FIGHT 2: UAS – Production Live Demo & Portofolio Showcase.
 
 - **Struktur 7 Modul Praktikum Resmi (`/practicum`) (Selesai 100% - Paket A)**:
   - Mengikuti standar kurikulum terpadu 7 Modul Praktikum (Praktikum 1 s.d. Praktikum 7) yang berpusat pada pengujian empiris, analisis berbantuan AI, dan pembuatan laporan digital resmi dengan pengesahan tanda tangan.
@@ -481,7 +500,7 @@ Studio Praktikum merupakan laboratorium komputasi serverless interaktif terpadu 
 1. **Praktikum 1** (Ref: Kuliah M2): Next.js 16 App Router: Server vs Client Component & Hydration (Tema: Teal).
 2. **Praktikum 2** (Ref: Kuliah M3): Server Actions & Validasi Skema Data dengan Zod (Tema: Emerald).
 3. **Praktikum 3** (Ref: Kuliah M4): Database Relasional PostgreSQL & Integrasi Supabase (Tema: Cyan).
-4. **Praktikum 4** (Ref: Kuliah M5): Autentikasi Multi-Provider & Proteksi Rute Edge Middleware (Tema: Indigo).
+4. **Praktikum 4** (Ref: Kuliah M5): Autentikasi Email/Password & Proteksi Rute Next.js 16 Proxy (`src/proxy.ts`, Confirm Email OFF untuk kelancaran praktikum, bebas GitHub & bebas OTP) (Tema: Indigo).
 5. **Praktikum 5** (Ref: Kuliah M6): Integrasi CRUD & Universal REST API Route Handlers (Tema: Amber).
 6. **Praktikum 6** (Ref: Kuliah M11): Supabase Real-time: Kolaborasi WebSocket & Presence (Tema: Teal).
 7. **Praktikum 7** (Ref: Kuliah M12): Keamanan Database: Row Level Security (RLS) PostgreSQL (Tema: Rose).

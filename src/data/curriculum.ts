@@ -67,7 +67,7 @@ export interface ModuleData {
   cpmkPoints?: CpmkPoint[];
   duration: string;
   xp: number;
-  
+
   // Pilar 1: Konsep & Teori
   concepts: {
     summary: string;
@@ -96,7 +96,7 @@ export interface ModuleData {
     }[];
   };
   references: { title: string; url: string; source: string }[];
-  
+
   // Pilar 2: Lab & Prompting AI
   lab: {
     prerequisites: string[];
@@ -1372,8 +1372,8 @@ Batasan Teknis Wajib:
             {
               label: "Direktif 'use server' & Eksekusi RPC Otomatis",
               text: "1. Protokol Eksekusi RPC POST Otomatis: Menandai fungsi dengan direktif `'use server'` menginstruksikan Next.js untuk secara otomatis membuat endpoint RPC POST internal dengan hash Action ID terenkripsi tanpa perlu membuat file `/api/*` manual.\n\n" +
-                    "2. Proteksi Kredensial 100% Aman: Kunci API rahasia backend (seperti `SUPABASE_SERVICE_ROLE_KEY`) hanya dieksekusi di runtime server dan tidak pernah dikirim atau dibocorkan ke bundle browser pengguna.\n\n" +
-                    "3. Integrasi Deklaratif Formulir: Server Action dapat dilewatkan langsung ke atribut `action={formAction}` pada tag `<form>`, mengeliminasi kebutuhan penulisan `fetch()` dan `event.preventDefault()` manual.",
+                "2. Proteksi Kredensial 100% Aman: Kunci API rahasia backend (seperti `SUPABASE_SERVICE_ROLE_KEY`) hanya dieksekusi di runtime server dan tidak pernah dikirim atau dibocorkan ke bundle browser pengguna.\n\n" +
+                "3. Integrasi Deklaratif Formulir: Server Action dapat dilewatkan langsung ke atribut `action={formAction}` pada tag `<form>`, mengeliminasi kebutuhan penulisan `fetch()` dan `event.preventDefault()` manual.",
               code: `// src/actions/tasks.ts
 "use server";
 
@@ -1395,8 +1395,8 @@ export async function createTaskAction(formData: FormData) {
             {
               label: "Pola Penempatan: Inline vs Berkas Terpisah (src/actions/*)",
               text: "1. Berkas Terpisah (`src/actions/*.ts` - Standar Industri): Server Action didefinisikan pada berkas khusus dengan `'use server'` di baris teratas. Berkas ini dapat diimpor bebas oleh Server Component maupun Client Component (`'use client'`).\n\n" +
-                    "2. Inline Action (Khusus Server Component): Ditulis langsung di dalam fungsi Server Component. DILARANG KERAS menuliskan inline `'use server'` di dalam berkas Client Component.\n\n" +
-                    "3. Arsitektur Terisolasi: Memisahkan berkas actions menjaga kode tetap modular, mudah diuji via unit testing, dan dapat digunakan kembali lintas halaman.",
+                "2. Inline Action (Khusus Server Component): Ditulis langsung di dalam fungsi Server Component. DILARANG KERAS menuliskan inline `'use server'` di dalam berkas Client Component.\n\n" +
+                "3. Arsitektur Terisolasi: Memisahkan berkas actions menjaga kode tetap modular, mudah diuji via unit testing, dan dapat digunakan kembali lintas halaman.",
               code: `// ✅ REKOMENDASI: Berkas Terpisah (src/actions/tasks.ts)
 "use server";
 export async function updateTask(id: string, formData: FormData) {
@@ -1416,8 +1416,8 @@ export default function TasksPage() {
             {
               label: "Revalidasi Cache Instan (revalidatePath & revalidateTag)",
               text: "1. Pembersihan Cache Seketika (`revalidatePath`): Memerintahkan Next.js menghapus cache halaman server setelah mutasi sukses, sehingga browser menerima data terbaru seketika via Soft Navigation.\n\n" +
-                    "2. Revalidasi Granular (`revalidateTag`): Membersihkan cache data spesifik berdasarkan tag tanpa harus merender ulang rute yang tidak terdampak.\n\n" +
-                    "3. Pola Post-Redirect-Get (PRG): Gabungkan dengan `redirect('/tasks')` pasca mutasi untuk mencegah pengiriman form berulang saat pengguna me-refresh peramban.",
+                "2. Revalidasi Granular (`revalidateTag`): Membersihkan cache data spesifik berdasarkan tag tanpa harus merender ulang rute yang tidak terdampak.\n\n" +
+                "3. Pola Post-Redirect-Get (PRG): Gabungkan dengan `redirect('/tasks')` pasca mutasi untuk mencegah pengiriman form berulang saat pengguna me-refresh peramban.",
               code: `import { revalidatePath, revalidateTag } from "next/cache";
 
 export async function deleteTask(id: string) {
@@ -1458,8 +1458,8 @@ export async function deleteTask(id: string) {
             {
               label: "Prinsip 'Never Trust Client Input' & schema.safeParse()",
               text: "1. Celah Keamanan Validasi Browser: Atribut HTML5 seperti `required` atau `minlength` mudah di-bypass via Curl, Postman, atau skrip eksternal. Validasi sisi server adalah pertahanan mutlak.\n\n" +
-                    "2. Pertahanan Tangguh dengan `schema.safeParse()`: Hindari `.parse()` yang melempar exception crash runtime. Selalu gunakan `.safeParse()` yang mengembalikan objek diskriminatif `{ success: true, data }` atau `{ success: false, error }`.\n\n" +
-                    "3. Inferensi Tipe TypeScript Otomatis: Ekstrak tipe statis dengan `z.infer<typeof Schema>` agar antarmuka TypeScript selalu tersinkronisasi 100% dengan aturan validasi.",
+                "2. Pertahanan Tangguh dengan `schema.safeParse()`: Hindari `.parse()` yang melempar exception crash runtime. Selalu gunakan `.safeParse()` yang mengembalikan objek diskriminatif `{ success: true, data }` atau `{ success: false, error }`.\n\n" +
+                "3. Inferensi Tipe TypeScript Otomatis: Ekstrak tipe statis dengan `z.infer<typeof Schema>` agar antarmuka TypeScript selalu tersinkronisasi 100% dengan aturan validasi.",
               code: `import { z } from "zod";
 
 export const TaskSchema = z.object({
@@ -1485,8 +1485,8 @@ if (!result.success) {
             {
               label: "Transformasi Tipe Data (z.coerce) & Validasi Logika (.refine())",
               text: "1. Type Coercion Otomatis (`z.coerce`): Input `FormData` dari form HTML selalu bertipe string. Gunakan `z.coerce.number()` atau `z.coerce.date()` untuk mengonversi string angka atau tanggal secara aman.\n\n" +
-                    "2. Validasi Logika Bisnis Lanjutan (`.refine()`): Menambahkan aturan bisnis kustom (misal: tanggal deadline harus di masa depan, atau validasi cross-field antar dua input).\n\n" +
-                    "3. Penargetan Path Pesan Error: Properti `path: ['deadline']` memastikan pesan kesalahan menempel tepat pada field input yang bermasalah di antarmuka.",
+                "2. Validasi Logika Bisnis Lanjutan (`.refine()`): Menambahkan aturan bisnis kustom (misal: tanggal deadline harus di masa depan, atau validasi cross-field antar dua input).\n\n" +
+                "3. Penargetan Path Pesan Error: Properti `path: ['deadline']` memastikan pesan kesalahan menempel tepat pada field input yang bermasalah di antarmuka.",
               code: `export const CreateProjectSchema = z.object({
   name: z.string().min(3),
   // ⚡ Otomatis mengonversi string "25" menjadi number 25:
@@ -1502,8 +1502,8 @@ if (!result.success) {
             {
               label: "Format Error Ramah Pengguna (error.flatten().fieldErrors)",
               text: "1. Ekstraksi Struktur ZodError: Objek error bawaan Zod berbentuk array bersarang yang sulit dibaca form UI. Gunakan `.flatten()` untuk mengubahnya menjadi dictionary `fieldErrors`.\n\n" +
-                    "2. Pemetaan Langsung ke Field Input: Menghasilkan format `{ title: ['Judul minimal 3 karakter'], budget: ['Budget harus > 0'] }` yang siap ditampilkan di bawah komponen `<Input>`.\n\n" +
-                    "3. Pesan Error Ramah Pengguna: Selalu berikan pesan kesalahan spesifik berbahasa Indonesia agar pengguna memahami langkah perbaikan yang harus dilakukan.",
+                "2. Pemetaan Langsung ke Field Input: Menghasilkan format `{ title: ['Judul minimal 3 karakter'], budget: ['Budget harus > 0'] }` yang siap ditampilkan di bawah komponen `<Input>`.\n\n" +
+                "3. Pesan Error Ramah Pengguna: Selalu berikan pesan kesalahan spesifik berbahasa Indonesia agar pengguna memahami langkah perbaikan yang harus dilakukan.",
               code: `if (!result.success) {
   const { fieldErrors } = result.error.flatten();
   // Hasil: { title: ["Judul minimal 3 karakter"], budget: ["Budget harus > 0"] }
@@ -1541,8 +1541,8 @@ if (!result.success) {
             {
               label: "Pengelolaan State Form Modern dengan useActionState",
               text: "1. Standar Mutasi Form React 19: Menggantikan hook `useFormState` (react-dom) yang telah deprecated. Hook `useActionState` diimpor langsung dari package inti `'react'`.\n\n" +
-                    "2. Anatomi Nilai Kembalian Tuple: Mengembalikan `[state, formAction, isPending]` di mana `state` memuat data return terakhir dari server, `formAction` disematkan ke `<form action={...}>`, dan `isPending` menandakan proses transmisi aktif.\n\n" +
-                    "3. Eliminasi Boilerplate Loading Manual: Tidak perlu lagi membuat state `const [isLoading, setIsLoading] = useState(false)` secara terpisah.",
+                "2. Anatomi Nilai Kembalian Tuple: Mengembalikan `[state, formAction, isPending]` di mana `state` memuat data return terakhir dari server, `formAction` disematkan ke `<form action={...}>`, dan `isPending` menandakan proses transmisi aktif.\n\n" +
+                "3. Eliminasi Boilerplate Loading Manual: Tidak perlu lagi membuat state `const [isLoading, setIsLoading] = useState(false)` secara terpisah.",
               code: `// src/components/tasks/create-task-form.tsx ('use client')
 "use client";
 
@@ -1569,8 +1569,8 @@ export function CreateTaskForm() {
             {
               label: "Tombol Submit Sadar Status Form dengan useFormStatus",
               text: "1. Zero Prop Drilling: Hook `useFormStatus` (dari `'react-dom'`) dipanggil di dalam komponen anak tag `<form>` dan otomatis mendeteksi status pending form induk tanpa perlu passing props.\n\n" +
-                    "2. Status Pending Otomatis: Menghasilkan boolean `{ pending }` yang langsung dapat digunakan untuk menonaktifkan tombol submit (`disabled={pending}`) dan menampilkan ikon spinner animasi.\n\n" +
-                    "3. Pencegahan Klik Ganda (Double-Submit): Mengunci tombol saat permintaan sedang diproses untuk mencegah data ganda tersimpan ke database.",
+                "2. Status Pending Otomatis: Menghasilkan boolean `{ pending }` yang langsung dapat digunakan untuk menonaktifkan tombol submit (`disabled={pending}`) dan menampilkan ikon spinner animasi.\n\n" +
+                "3. Pencegahan Klik Ganda (Double-Submit): Mengunci tombol saat permintaan sedang diproses untuk mencegah data ganda tersimpan ke database.",
               code: `// src/components/ui/submit-button.tsx ('use client')
 "use client";
 
@@ -1593,8 +1593,8 @@ export function SubmitButton({ children }: { children: React.ReactNode }) {
             {
               label: "Pembaruan Antarmuka Cepat dengan useOptimistic",
               text: "1. Responsivitas 0 Milidetik: Hook `useOptimistic` menampilkan data baru di antarmuka seketika sebelum server merespons, memberikan ilusi aplikasi yang berjalan tanpa latensi jaringan.\n\n" +
-                    "2. State Reducer Sementara: Menerima daftar data saat ini dan payload tugas baru, lalu menggabungkannya dengan penanda status sementara (misal: `isPending: true`).\n\n" +
-                    "3. Pemulihan Otomatis (*Auto-Rollback*): Jika Server Action gagal atau melempar error, React secara otomatis mengembalikan tampilan ke data riil tanpa glitch.",
+                "2. State Reducer Sementara: Menerima daftar data saat ini dan payload tugas baru, lalu menggabungkannya dengan penanda status sementara (misal: `isPending: true`).\n\n" +
+                "3. Pemulihan Otomatis (*Auto-Rollback*): Jika Server Action gagal atau melempar error, React secara otomatis mengembalikan tampilan ke data riil tanpa glitch.",
               code: `const [optimisticTasks, setOptimisticTasks] = useOptimistic(
   tasks,
   (currentTasks, newTask: Task) => [...currentTasks, { ...newTask, isPending: true }]
@@ -1635,8 +1635,8 @@ async function handleAction(formData: FormData) {
             {
               label: "Standarisasi Kontrak Respons: ActionState<T>",
               text: "1. Tipe Kontrak Generik `ActionState<T>`: Menstandarisasi struktur respons seluruh Server Actions dengan properti `{ success: boolean, message: string, errors?: Record<string, string[]>, data?: T }`.\n\n" +
-                    "2. Prediktabilitas Komponen Klien: Setiap Client Component form memiliki ekspektasi tipe data yang seragam sehingga penanganan error dan notifikasi menjadi konsisten.\n\n" +
-                    "3. Kompatibilitas Notifikasi Toast: Properti `message` dapat langsung dihubungkan ke library toast (seperti Sonner) untuk memberikan umpan balik visual instan.",
+                "2. Prediktabilitas Komponen Klien: Setiap Client Component form memiliki ekspektasi tipe data yang seragam sehingga penanganan error dan notifikasi menjadi konsisten.\n\n" +
+                "3. Kompatibilitas Notifikasi Toast: Properti `message` dapat langsung dihubungkan ke library toast (seperti Sonner) untuk memberikan umpan balik visual instan.",
               code: `// src/types/actions.ts
 export type ActionState<T = unknown> = {
   success: boolean;
@@ -1659,8 +1659,8 @@ export async function addTask(
             {
               label: "Integrasi Komponen Input & Feedback Error Shadcn UI",
               text: "1. Komposisi Elemen Form Shadcn UI: Memadukan komponen `<Label>`, `<Input>`, `<Textarea>`, dan `<Button>` untuk tata letak formulir modern yang accessible (WAI-ARIA).\n\n" +
-                    "2. Penanda Validasi Visual: Terapkan class `border-destructive focus-visible:ring-destructive` secara kondisional jika field memiliki error pada `state?.errors`.\n\n" +
-                    "3. Feedback Error Inline: Tampilkan pesan kesalahan pertama `state.errors[field][0]` dengan teks merah semantik (`text-destructive text-xs`) tepat di bawah elemen input.",
+                "2. Penanda Validasi Visual: Terapkan class `border-destructive focus-visible:ring-destructive` secara kondisional jika field memiliki error pada `state?.errors`.\n\n" +
+                "3. Feedback Error Inline: Tampilkan pesan kesalahan pertama `state.errors[field][0]` dengan teks merah semantik (`text-destructive text-xs`) tepat di bawah elemen input.",
               code: `<div className="space-y-2">
   <Label htmlFor="title">Judul Tugas</Label>
   <Input
@@ -2026,8 +2026,8 @@ Batasan Teknis Wajib:
             {
               label: "UUID Primary Key (gen_random_uuid()) vs Serial ID",
               text: "1. Mitigasi Serangan ID Enumeration: Penggunaan integer auto-increment (`SERIAL 1, 2, 3...`) membocorkan pola urutan data dan memudahkan peretas merayapi endpoint API rahasia (`/users/1042` ➔ `/users/1043`).\n\n" +
-                    "2. Bebas Tabrakan di Cloud Terdistribusi (*Zero Collision*): Nilai 128-bit acak kriptografis `gen_random_uuid()` dapat dibuat secara independen di browser client, Edge server, maupun database tanpa risiko tabrakan ID saat replikasi.\n\n" +
-                    "3. Proteksi Kerahasiaan Metrik Bisnis: ID acak tidak mencerminkan volume transaksi harian atau jumlah pelanggan baru, menjaga metrik pertumbuhan bisnis tetap terlindungi dari kompetitor.",
+                "2. Bebas Tabrakan di Cloud Terdistribusi (*Zero Collision*): Nilai 128-bit acak kriptografis `gen_random_uuid()` dapat dibuat secara independen di browser client, Edge server, maupun database tanpa risiko tabrakan ID saat replikasi.\n\n" +
+                "3. Proteksi Kerahasiaan Metrik Bisnis: ID acak tidak mencerminkan volume transaksi harian atau jumlah pelanggan baru, menjaga metrik pertumbuhan bisnis tetap terlindungi dari kompetitor.",
               code: `-- 🔒 REKOMENDASI: UUID v4 Kriptografis
 CREATE TABLE projects (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -2043,8 +2043,8 @@ CREATE TABLE projects (
             {
               label: "Relasi 1:N (Foreign Key & ON DELETE CASCADE)",
               text: "1. Pemodelan Hierarkis Induk-Anak: Menghubungkan satu entitas pengguna master (`profiles.id`) dengan banyak entitas proyek (`projects.user_id`) melalui deklarasi constraint referensial `REFERENCES`.\n\n" +
-                    "2. Eliminasi Data Yatim (*Zero Orphaned Records*): Klausa `ON DELETE CASCADE` memastikan jika satu baris profile dihapus, seluruh entitas anak miliknya otomatis dibersihkan secara atomik oleh PostgreSQL tanpa perlu query delete bertingkat dari aplikasi.\n\n" +
-                    "3. Penegakan Integritas di Tingkat Kernel: Database menolak operasi insert atau update jika foreign key `user_id` yang dimasukkan tidak ditemukan di tabel induk, menjamin konsistensi data 100%.",
+                "2. Eliminasi Data Yatim (*Zero Orphaned Records*): Klausa `ON DELETE CASCADE` memastikan jika satu baris profile dihapus, seluruh entitas anak miliknya otomatis dibersihkan secara atomik oleh PostgreSQL tanpa perlu query delete bertingkat dari aplikasi.\n\n" +
+                "3. Penegakan Integritas di Tingkat Kernel: Database menolak operasi insert atau update jika foreign key `user_id` yang dimasukkan tidak ditemukan di tabel induk, menjamin konsistensi data 100%.",
               code: `CREATE TABLE projects (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   title TEXT NOT NULL,
@@ -2060,8 +2060,8 @@ CREATE TABLE projects (
             {
               label: "Relasi M:N (Junction / Pivot Table & Composite Primary Key)",
               text: "1. Dekomposisi Relasi Banyak-ke-Banyak: Menghubungkan dua entitas fleksibel (1 tugas memiliki banyak tag, dan 1 tag menempel di banyak tugas) menggunakan tabel perantara (*Junction Table* `task_tags`).\n\n" +
-                    "2. Kunci Primer Komposit (*Composite Primary Key*): Menyatukan pasangan `(task_id, tag_id)` sebagai `PRIMARY KEY` ganda untuk mencegah duplikasi penyematan tag yang sama pada tugas yang bersangkutan.\n\n" +
-                    "3. Efisiensi Indeks Bawaan: Primary key komposit secara otomatis membuat indeks unik dua arah, memungkinkan pencarian relasional instan dari sisi tugas maupun dari sisi kategori label.",
+                "2. Kunci Primer Komposit (*Composite Primary Key*): Menyatukan pasangan `(task_id, tag_id)` sebagai `PRIMARY KEY` ganda untuk mencegah duplikasi penyematan tag yang sama pada tugas yang bersangkutan.\n\n" +
+                "3. Efisiensi Indeks Bawaan: Primary key komposit secara otomatis membuat indeks unik dua arah, memungkinkan pencarian relasional instan dari sisi tugas maupun dari sisi kategori label.",
               code: `CREATE TABLE task_tags (
   task_id UUID NOT NULL REFERENCES tasks(id) ON DELETE CASCADE,
   tag_id UUID NOT NULL REFERENCES tags(id) ON DELETE CASCADE,
@@ -2097,8 +2097,8 @@ CREATE TABLE projects (
             {
               label: "Integrity Constraints (NOT NULL, UNIQUE, CHECK)",
               text: "1. Garis Pertahanan Absolut di Tingkat Kernel: Aturan constraint SQL dieksekusi langsung oleh engine PostgreSQL dan mustahil di-bypass oleh Postman, curl, maupun bug manipulasi request di frontend.\n\n" +
-                    "2. Penegakan Logika Bisnis Hakiki via CHECK: Constraint `CHECK (budget > 0)` dan `CHECK (status IN ('todo', 'in_progress', 'done'))` memastikan hanya nilai yang sah menurut aturan domain yang diizinkan masuk ke disk penyimpanan.\n\n" +
-                    "3. Jaminan Keunikan Entitas (*UNIQUE Constraint*): Memastikan integritas data tanpa redundansi (seperti email unik atau slug proyek) yang secara otomatis dikawal oleh indeks unik.",
+                "2. Penegakan Logika Bisnis Hakiki via CHECK: Constraint `CHECK (budget > 0)` dan `CHECK (status IN ('todo', 'in_progress', 'done'))` memastikan hanya nilai yang sah menurut aturan domain yang diizinkan masuk ke disk penyimpanan.\n\n" +
+                "3. Jaminan Keunikan Entitas (*UNIQUE Constraint*): Memastikan integritas data tanpa redundansi (seperti email unik atau slug proyek) yang secara otomatis dikawal oleh indeks unik.",
               code: `CREATE TABLE projects (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   title TEXT NOT NULL,
@@ -2117,8 +2117,8 @@ CREATE TABLE projects (
             {
               label: "B-Tree Indexing untuk Akses Cepat (CREATE INDEX)",
               text: "1. Akselerasi Penelusuran Pohon Biner: Mentransformasikan Sequential Scan $O(N)$ (membaca jutaan baris data dari disk satu per satu) menjadi B-Tree Index Scan $O(\\log N)$ yang hanya membutuhkan 3–4 kali pembacaan blok memori.\n\n" +
-                    "2. Indeksasi Wajib Kolom Foreign Key: PostgreSQL TIDAK otomatis membuat indeks pada foreign key; developer wajib mengeksekusi `CREATE INDEX` pada `user_id` dan `project_id` agar operasi `JOIN` tidak membebani performa saat data bertumbuh.\n\n" +
-                    "3. Optimasi Filter & Sorting Dashboard: Indeks pada kolom status filter dan `created_at DESC` memangkas waktu respons query dashboard dari 250ms menjadi sub-milidetik (< 1ms).",
+                "2. Indeksasi Wajib Kolom Foreign Key: PostgreSQL TIDAK otomatis membuat indeks pada foreign key; developer wajib mengeksekusi `CREATE INDEX` pada `user_id` dan `project_id` agar operasi `JOIN` tidak membebani performa saat data bertumbuh.\n\n" +
+                "3. Optimasi Filter & Sorting Dashboard: Indeks pada kolom status filter dan `created_at DESC` memangkas waktu respons query dashboard dari 250ms menjadi sub-milidetik (< 1ms).",
               code: `-- ⚡ Buat B-Tree Index pada kolom Foreign Key dan filter pencarian:
 CREATE INDEX idx_projects_user_id ON projects(user_id);
 CREATE INDEX idx_projects_status ON projects(status);
@@ -2129,8 +2129,8 @@ CREATE INDEX idx_projects_created_at ON projects(created_at DESC);`,
             {
               label: "Otomasi Timestamp dengan PostgreSQL Triggers (updated_at)",
               text: "1. Stempel Waktu Atomik Sisi Database: Menghilangkan risiko ketidaksinkronan jam lokal server aplikasi dengan menyerahkan pencatatan waktu pembaruan langsung ke kernel database via `NOW()`.\n\n" +
-                    "2. Fungsi Prosedural PL/pgSQL: Mendefinisikan fungsi trigger `BEFORE UPDATE` yang secara otomatis menyuntikkan nilai `NEW.updated_at = NOW()` tepat sebelum operasi penulisan disk dieksekusi.\n\n" +
-                    "3. Zero Maintenance di Sisi Aplikasi: Developer tidak perlu lagi mengingat untuk menuliskan pembaruan timestamp di setiap query mutasi Server Actions; PostgreSQL mengelolanya secara otonom.",
+                "2. Fungsi Prosedural PL/pgSQL: Mendefinisikan fungsi trigger `BEFORE UPDATE` yang secara otomatis menyuntikkan nilai `NEW.updated_at = NOW()` tepat sebelum operasi penulisan disk dieksekusi.\n\n" +
+                "3. Zero Maintenance di Sisi Aplikasi: Developer tidak perlu lagi mengingat untuk menuliskan pembaruan timestamp di setiap query mutasi Server Actions; PostgreSQL mengelolanya secara otonom.",
               code: `-- 1. Buat fungsi trigger pembaruan timestamp
 CREATE OR REPLACE FUNCTION handle_updated_at()
 RETURNS TRIGGER AS $$
@@ -2172,8 +2172,8 @@ EXECUTE FUNCTION handle_updated_at();`,
             {
               label: "Arsitektur @supabase/ssr vs Legacy Auth Helpers",
               text: "1. Evolusi Arsitektur SDK Modern: Paket lama `@supabase/auth-helpers-nextjs` telah ditinggalkan (deprecated) karena keterikatan erat pada Next.js versi lama; paket resmi `@supabase/ssr` dirancang universal untuk App Router.\n\n" +
-                    "2. Pola Cookie Adapter Generik: Mengabstraksi pembacaan dan penulisan token sesi melalui fungsi callback sederhana `getAll()` dan `setAll()` yang kompatibel di Server Components, Server Actions, dan Route Handlers.\n\n" +
-                    "3. Isolasi Keamanan Sesi Pengguna: Menjaga token otentikasi JWT tetap aman di cookie HTTP-only tanpa risiko kebocoran data antar-permintaan pengguna di server.",
+                "2. Pola Cookie Adapter Generik: Mengabstraksi pembacaan dan penulisan token sesi melalui fungsi callback sederhana `getAll()` dan `setAll()` yang kompatibel di Server Components, Server Actions, dan Route Handlers.\n\n" +
+                "3. Isolasi Keamanan Sesi Pengguna: Menjaga token otentikasi JWT tetap aman di cookie HTTP-only tanpa risiko kebocoran data antar-permintaan pengguna di server.",
               code: `// Instalasi paket resmi terkini:
 npm install @supabase/supabase-js @supabase/ssr`,
               language: "bash",
@@ -2182,8 +2182,8 @@ npm install @supabase/supabase-js @supabase/ssr`,
             {
               label: "Breaking Change Next.js 16: await cookies() & Handler getAll() / setAll()",
               text: "1. Resolusi Asinkron Wajib: Pada Next.js 16, fungsi `cookies()` dari `'next/headers'` bertipe Promise asinkron dan WAJIB dipanggil dengan sintaks `const cookieStore = await cookies()`.\n\n" +
-                    "2. Penanganan Error Streaming Server Component: Method `setAll()` dibungkus blok `try/catch` agar Server Component yang dieksekusi secara streaming tidak melempar runtime exception saat terjadi pembaruan token sesi.\n\n" +
-                    "3. Sinkronisasi Sesi Otomatis: Memastikan rotasi token sesi JWT secara mulus disematkan ke header respon HTTP tanpa memerlukan intervensi manual developer.",
+                "2. Penanganan Error Streaming Server Component: Method `setAll()` dibungkus blok `try/catch` agar Server Component yang dieksekusi secara streaming tidak melempar runtime exception saat terjadi pembaruan token sesi.\n\n" +
+                "3. Sinkronisasi Sesi Otomatis: Memastikan rotasi token sesi JWT secara mulus disematkan ke header respon HTTP tanpa memerlukan intervensi manual developer.",
               code: `// src/utils/supabase/server.ts
 import { createServerClient } from '@supabase/ssr'
 import { cookies } from 'next/headers'
@@ -2225,8 +2225,8 @@ export async function createClient() {
             {
               label: "Pemisahan Client vs Server Supabase Client",
               text: "1. Klien Browser (`client.ts` - Singleton): Menggunakan `createBrowserClient` di Client Component (`'use client'`) yang berjalan sebagai singleton di memori peramban untuk otentikasi OAuth dan langganan WebSocket Realtime.\n\n" +
-                    "2. Klien Server (`server.ts` - Per-Request Instance): Menggunakan `createServerClient` di Server Component dan Server Actions; instance dibuat baru per HTTP request dengan bundle 0 kB JS ke browser.\n\n" +
-                    "3. Standar Kunci API Modern (Publishable Key vs Anon Key): Supabase resmi merekomendasikan `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (`sb_publishable_...`) menggantikan legacy `anon` key (`eyJ...`). Gunakan pola dual-key fallback agar kode mahasiswa kebal terhadap perbedaan nama variabel di `.env.local`.",
+                "2. Klien Server (`server.ts` - Per-Request Instance): Menggunakan `createServerClient` di Server Component dan Server Actions; instance dibuat baru per HTTP request dengan bundle 0 kB JS ke browser.\n\n" +
+                "3. Standar Kunci API Modern (Publishable Key vs Anon Key): Supabase resmi merekomendasikan `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (`sb_publishable_...`) menggantikan legacy `anon` key (`eyJ...`). Gunakan pola dual-key fallback agar kode mahasiswa kebal terhadap perbedaan nama variabel di `.env.local`.",
               code: `// src/utils/supabase/client.ts ('use client')
 import { createBrowserClient } from '@supabase/ssr'
 
@@ -2266,8 +2266,8 @@ export function createClient() {
             {
               label: "Skema Inti 3 Tabel Berelasi Proyek Akhir",
               text: "1. Arsitektur 3 Tingkat Multi-Tenant: Hierarki data berjenjang `auth.users` ➔ `profiles` ➔ `projects` ➔ `tasks` yang memisahkan kepemilikan data antar pengguna secara tegas dan aman.\n\n" +
-                    "2. Kunci Primer Kriptografis Terpadu: Seluruh tabel menggunakan `id UUID PRIMARY KEY DEFAULT gen_random_uuid()` dengan relasi cascading `ON DELETE CASCADE`.\n\n" +
-                    "3. Skalabilitas Snowballing Proyek: Skema 3 tabel ini menjadi pondasi kokoh yang akan terus dikembangkan dengan otentikasi OAuth (Minggu 5), filter pencarian (Minggu 6), dan upload media Cloudinary (Minggu 7).",
+                "2. Kunci Primer Kriptografis Terpadu: Seluruh tabel menggunakan `id UUID PRIMARY KEY DEFAULT gen_random_uuid()` dengan relasi cascading `ON DELETE CASCADE`.\n\n" +
+                "3. Skalabilitas Snowballing Proyek: Skema 3 tabel ini menjadi pondasi kokoh yang akan terus dikembangkan dengan otentikasi OAuth (Minggu 5), filter pencarian (Minggu 6), dan upload media Cloudinary (Minggu 7).",
               code: `-- Skema Inti Proyek Akhir (The Serverless Odyssey)
 -- 1. profiles: Entitas profil pengembang (akan disambungkan ke auth.users pada Minggu 5)
 CREATE TABLE profiles (
@@ -2300,8 +2300,8 @@ CREATE TABLE tasks (
             {
               label: "Pemetaan Tipe TypeScript Otomatis (Supabase CLI Typegen)",
               text: "1. Zero Human Error: Mengeliminasi penulisan manual interface TypeScript yang rawan typo dan sering tertinggal saat skema PostgreSQL mengalami perubahan struktur.\n\n" +
-                    "2. Eksekusi CLI Satu Perintah: Perintah `npx supabase gen types typescript` secara otomatis mengompilasi seluruh tabel, kolom, enum, dan fungsi PostgreSQL menjadi file tipe statis `src/types/database.types.ts`.\n\n" +
-                    "3. End-to-End Type Safety & Autocomplete: Memberikan bantuan IntelliSense 100% akurat di VS Code untuk operasi `select()`, `insert()`, `update()`, dan `delete()`, mencegah error nama kolom sejak masa pengetikan.",
+                "2. Eksekusi CLI Satu Perintah: Perintah `npx supabase gen types typescript` secara otomatis mengompilasi seluruh tabel, kolom, enum, dan fungsi PostgreSQL menjadi file tipe statis `src/types/database.types.ts`.\n\n" +
+                "3. End-to-End Type Safety & Autocomplete: Memberikan bantuan IntelliSense 100% akurat di VS Code untuk operasi `select()`, `insert()`, `update()`, dan `delete()`, mencegah error nama kolom sejak masa pengetikan.",
               code: `# Jalankan di terminal untuk membuat kontrak tipe:
 npx supabase gen types typescript --project-id <your-project-id> > src/types/database.types.ts
 
@@ -2728,10 +2728,10 @@ Batasan Teknis Wajib:
             {
               label: "Dekonstruksi 5 Model Autentikasi Industri & Use Case Nyata",
               text: "1. Model ID Internal Institusi (NIM, NIDN, NIP, NIK): Beroperasi pada jaringan tertutup (*Gated/Closed System* — sistem terproteksi di mana pendaftaran akun ditutup untuk umum dan hanya diterbitkan secara terpusat oleh administrator kampus/organisasi). Keunggulannya adalah *Zero Third-Party Dependency* (bebas 100% dari ketergantungan API atau uptime vendor eksternal) dan verifikasi identitas fisik terjamin. Menggunakan pengacakan *Bcrypt 10 salt rounds* ($2^{10} = 1024$ iterasi hashing komputasi lambat) untuk menangkal serangan pencocokan kata sandi.\n\n" +
-                    "2. Model Email & Password Konvensional: Standar universal aplikasi B2C publik dan e-commerce. Membawa *Password Liability* (beban tanggung jawab hukum, finansial, dan reputasi yang dipikul pengembang aplikasi jika database pengguna bocor). Sangat rentan terhadap *Credential Stuffing* (serangan otomatis peretas yang menguji jutaan kombinasi email & password hasil kebocoran situs lain) dan *Rainbow Table Attack* (pencocokan hash terhadap tabel kamus pra-kalkulasi) akibat kebiasaan pengguna mendaur ulang satu sandi untuk banyak akun.\n\n" +
-                    "3. Model Social Login / Federated Identity (OAuth 2.0 - GitHub, Google, Apple): Pendelegasian pembuktian identitas ke penyedia pihak ketiga terpercaya tanpa aplikasi pernah mengetahui kata sandi pengguna. Menghadirkan *Zero Friction* (pengalaman pendaftaran 1-klik tanpa mengisi formulir bertele-tele, menaikkan tingkat konversi pengguna baru hingga 40-50%) dan *Zero Password Liability* (bebas 100% dari risiko kebocoran kata sandi karena server aplikasi sama sekali tidak menyimpan string kata sandi).\n\n" +
-                    "4. Model Passwordless (Magic Link Email & OTP WhatsApp/SMS): Metode masuk tanpa kata sandi menggunakan *Time-Based Single-Use Token* (token kriptografis unik satu kali pakai berbatas waktu 10-15 menit). Mengeliminasi fenomena *Password Fatigue* (kelelahan kognitif dan frustrasi mental pengguna akibat keharusan menghafal puluhan kata sandi rumit di internet), namun memiliki trade-off latensi antrean pengiriman email SMTP dan biaya SMS/WhatsApp API per pesan.\n\n" +
-                    "5. Model Enterprise Single Sign-On (SSO / SAML 2.0 / OIDC): Standar korporasi B2B (Okta, Microsoft Entra ID) di mana satu kredensial akun kantor digunakan untuk mengakses puluhan aplikasi kerja sekaligus. Memungkinkan *Instant Access Revocation / Centralized De-provisioning* (kemampuan administrator IT untuk mencabut hak akses seluruh aplikasi karyawan yang keluar dalam 1 klik di direktori pusat tanpa harus membuka aplikasi satu per satu).",
+                "2. Model Email & Password Konvensional: Standar universal aplikasi B2C publik dan e-commerce. Membawa *Password Liability* (beban tanggung jawab hukum, finansial, dan reputasi yang dipikul pengembang aplikasi jika database pengguna bocor). Sangat rentan terhadap *Credential Stuffing* (serangan otomatis peretas yang menguji jutaan kombinasi email & password hasil kebocoran situs lain) dan *Rainbow Table Attack* (pencocokan hash terhadap tabel kamus pra-kalkulasi) akibat kebiasaan pengguna mendaur ulang satu sandi untuk banyak akun.\n\n" +
+                "3. Model Social Login / Federated Identity (OAuth 2.0 - GitHub, Google, Apple): Pendelegasian pembuktian identitas ke penyedia pihak ketiga terpercaya tanpa aplikasi pernah mengetahui kata sandi pengguna. Menghadirkan *Zero Friction* (pengalaman pendaftaran 1-klik tanpa mengisi formulir bertele-tele, menaikkan tingkat konversi pengguna baru hingga 40-50%) dan *Zero Password Liability* (bebas 100% dari risiko kebocoran kata sandi karena server aplikasi sama sekali tidak menyimpan string kata sandi).\n\n" +
+                "4. Model Passwordless (Magic Link Email & OTP WhatsApp/SMS): Metode masuk tanpa kata sandi menggunakan *Time-Based Single-Use Token* (token kriptografis unik satu kali pakai berbatas waktu 10-15 menit). Mengeliminasi fenomena *Password Fatigue* (kelelahan kognitif dan frustrasi mental pengguna akibat keharusan menghafal puluhan kata sandi rumit di internet), namun memiliki trade-off latensi antrean pengiriman email SMTP dan biaya SMS/WhatsApp API per pesan.\n\n" +
+                "5. Model Enterprise Single Sign-On (SSO / SAML 2.0 / OIDC): Standar korporasi B2B (Okta, Microsoft Entra ID) di mana satu kredensial akun kantor digunakan untuk mengakses puluhan aplikasi kerja sekaligus. Memungkinkan *Instant Access Revocation / Centralized De-provisioning* (kemampuan administrator IT untuk mencabut hak akses seluruh aplikasi karyawan yang keluar dalam 1 klik di direktori pusat tanpa harus membuka aplikasi satu per satu).",
               code: `// Spektrum Perbandingan Implementasi di Supabase Auth SDK:
 // 1. Social OAuth (GitHub 1-Click)
 await supabase.auth.signInWithOAuth({ provider: 'github' });
@@ -2747,8 +2747,8 @@ await supabase.auth.signInWithOtp({ email });`,
             {
               label: "Stateful Session vs Stateless JWT (JSON Web Tokens RFC 7519)",
               text: "1. Keterbatasan Stateful Session di Arsitektur Serverless: *Stateful Session* adalah model autentikasi tradisional di mana server menyimpan status sesi aktif di memori RAM atau basis data pusat (misal Redis), dan peramban hanya menyimpan Session ID di cookie. Pada arsitektur Serverless yang memiliki sifat *Scale-to-Zero* (kontainer mati saat tidak ada request dan menyala instan saat request baru tiba) dan *No Shared In-Memory State* (tidak ada memori RAM bersama antar-kontainer yang hidup-mati), stateful session memicu *Connection Exhaustion* (kehabisan batas koneksi database akibat ribuan fungsi serverless membuka koneksi mandiri secara bersamaan) serta latensi tinggi saat *Cold Starts*.\n\n" +
-                    "2. Dekonstruksi Kriptografis Stateless JWT (RFC 7519): *Stateless JWT* adalah format token string kompak mandiri (*self-contained*) dengan struktur tiga bagian: `Header.Payload.Signature`. Serverless Function memverifikasi keaslian identitas secara instan tanpa perlu kueri database berulang, cukup dengan memvalidasi tanda tangan kriptografis (*Tamper-Proof HMAC-SHA256 Signature*) menggunakan kunci rahasia `JWT_SECRET`. Jika seorang penyerang memanipulasi klaim Payload (misalnya mengubah `role: student` menjadi `role: admin`), kalkulasi signature otomatis tidak cocok dan token ditolak seketika.\n\n" +
-                    "3. Masa Aktif Pendek & Refresh Token Rotation: Untuk meminimalkan risiko jika token dicuri, *Access Token* memiliki masa aktif singkat (misal 3600 detik / 1 jam). Pembaruan sesi dilakukan melalui *Refresh Token Rotation* (mekanisme keamanan di mana Refresh Token lama langsung hangus seketika begitu ditukarkan untuk memperoleh pasangan token baru), menjamin token curian tidak dapat digunakan berulang kali (*replay attack prevention*).",
+                "2. Dekonstruksi Kriptografis Stateless JWT (RFC 7519): *Stateless JWT* adalah format token string kompak mandiri (*self-contained*) dengan struktur tiga bagian: `Header.Payload.Signature`. Serverless Function memverifikasi keaslian identitas secara instan tanpa perlu kueri database berulang, cukup dengan memvalidasi tanda tangan kriptografis (*Tamper-Proof HMAC-SHA256 Signature*) menggunakan kunci rahasia `JWT_SECRET`. Jika seorang penyerang memanipulasi klaim Payload (misalnya mengubah `role: student` menjadi `role: admin`), kalkulasi signature otomatis tidak cocok dan token ditolak seketika.\n\n" +
+                "3. Masa Aktif Pendek & Refresh Token Rotation: Untuk meminimalkan risiko jika token dicuri, *Access Token* memiliki masa aktif singkat (misal 3600 detik / 1 jam). Pembaruan sesi dilakukan melalui *Refresh Token Rotation* (mekanisme keamanan di mana Refresh Token lama langsung hangus seketika begitu ditukarkan untuk memperoleh pasangan token baru), menjamin token curian tidak dapat digunakan berulang kali (*replay attack prevention*).",
               code: `// Anatomi JSON Web Token (Base64URL Decoded):
 // 1. HEADER (Algoritma & Tipe)
 { "alg": "HS256", "typ": "JWT" }
@@ -2769,8 +2769,8 @@ await supabase.auth.signInWithOtp({ email });`,
             {
               label: "Matriks Keputusan Arsitektur Autentikasi (Architecture Decision Framework)",
               text: "1. Architecture Decision Framework (Kerangka Keputusan Arsitektur): Pendekatan sistematis untuk memilih metode autentikasi berdasarkan evaluasi tiga dimensi: *Trust Domain* (apakah pengguna dari lingkungan internal terpercaya atau publik umum), *Threat Model* (vektor ancaman dan nilai aset data yang dilindungi), serta *User Friction* (kemudahan pendaftaran pengguna). Memilih metode yang salah memicu *User Drop-Off Rate* tinggi (calon pengguna membatalkan pendaftaran karena proses pengisian formulir yang lambat dan rumit).\n\n" +
-                    "2. Pendekatan Hibrida (Unified Auth Hub): Standar industri terbaik yang memadukan beberapa model autentikasi dalam satu antarmuka terpadu—menempatkan tombol Social OAuth di posisi teratas untuk efisiensi *Zero Friction*, didampingi pilihan tab Email/Password konvensional dan Magic Link untuk pengguna yang memerlukan privasi atau fleksibilitas tanpa akun pihak ketiga.\n\n" +
-                    "3. Normalisasi Identitas Terpusat: Seluruh variasi metode login pada antarmuka dinormalisasi oleh Supabase GoTrue Auth Engine menjadi satu representasi entitas pengguna tunggal (`UUID v4` di `auth.users`), menjamin konsistensi integrasi ke seluruh tabel domain aplikasi.",
+                "2. Pendekatan Hibrida (Unified Auth Hub): Standar industri terbaik yang memadukan beberapa model autentikasi dalam satu antarmuka terpadu—menempatkan tombol Social OAuth di posisi teratas untuk efisiensi *Zero Friction*, didampingi pilihan tab Email/Password konvensional dan Magic Link untuk pengguna yang memerlukan privasi atau fleksibilitas tanpa akun pihak ketiga.\n\n" +
+                "3. Normalisasi Identitas Terpusat: Seluruh variasi metode login pada antarmuka dinormalisasi oleh Supabase GoTrue Auth Engine menjadi satu representasi entitas pengguna tunggal (`UUID v4` di `auth.users`), menjamin konsistensi integrasi ke seluruh tabel domain aplikasi.",
               code: `// Matriks Evaluasi Arsitektur Autentikasi:
 // • Developer SaaS (Vercel/Railway) ➔ GitHub OAuth (Wajib) + Email
 // • Mass Consumer Web (Canva/Spotify) ➔ Google OAuth + Email/Password
@@ -2805,11 +2805,11 @@ await supabase.auth.signInWithOtp({ email });`,
             {
               label: "Alur Kerja 6 Langkah GitHub OAuth 2.0 Authorization Code Flow",
               text: "1. Langkah 1 — Inisiasi Login & Permintaan Scopes di Browser: Pengguna mengklik tombol 'Masuk dengan GitHub'. Next.js Client Component memanggil `supabase.auth.signInWithOAuth({ provider: 'github' })`. Browser dialihkan ke endpoint otorisasi GitHub membawa parameter `client_id`, `redirect_uri` (`/auth/callback`), dan batasan izin minimal (*OAuth Scopes*, misal `read:user` dan `user:email` sesuai prinsip *least privilege* tanpa meminta akses repositori privat).\n\n" +
-                    "2. Langkah 2 — Pengesahan Identitas & Persetujuan Pengguna di GitHub: GitHub menampilkan layar persetujuan (*Consent Screen*). Pengguna mengautentikasi akun GitHub mereka dan menekan tombol 'Authorize Application'. Dalam model ini, aplikasi kita sama sekali tidak pernah menyentuh password GitHub pengguna (*Zero Password Liability*).\n\n" +
-                    "3. Langkah 3 — Penerbitan Kode Otorisasi Sementara (Authorization Code Grant): GitHub mengalihkan kembali (*HTTP 302 Redirect*) peramban ke URL aplikasi: `/auth/callback?code=gh_auth_code_xyz`. Berbeda dengan model usang *Implicit Flow* yang rawan kebocoran token di riwayat URL (*URL Hash Leakage*), GitHub di sini HANYA mengirimkan kode acak sementara yang berumur sangat pendek (10 menit) dan otomatis hangus setelah dipakai 1 kali (*single-use nonce*).\n\n" +
-                    "4. Langkah 4 — Pencegatan Kode di Next.js Route Handler Backend: Serverless Route Handler di `src/app/auth/callback/route.ts` mengekstrak parameter `code` dari URL query string di lingkungan backend server secara terisolasi tanpa terekspos ke sisi klien.\n\n" +
-                    "5. Langkah 5 — Pertukaran Rahasia Saluran Privat Server-ke-Server (*Backchannel Communication*): Route Handler backend memanggil `supabase.auth.exchangeCodeForSession(code)`. Supabase Auth Gateway lalu menghubungi server GitHub API secara langsung melalui saluran terenkripsi HTTPS privat (*backchannel*) menggunakan `Client Secret` (kunci rahasia milik aplikasi yang haram berada di browser bundle) untuk menukarkan kode sementara tersebut dengan akses token dan profil pengguna terverifikasi.\n\n" +
-                    "6. Langkah 6 — Penerbitan Stateless JWT Sesi & Pengalihan ke Dashboard: Supabase GoTrue Engine memverifikasi respons GitHub, membuat/mencocokkan entitas akun di `auth.users`, menerbitkan pasangan token sesi Stateless JWT (`sb-access-token` dan `sb-refresh-token`), lalu membungkusnya ke dalam cookie HTTP-Only yang aman dari serangan XSS. Route Handler kemudian mengembalikan respons `NextResponse.redirect('/dashboard')` sehingga pengguna resmi masuk ke aplikasi.",
+                "2. Langkah 2 — Pengesahan Identitas & Persetujuan Pengguna di GitHub: GitHub menampilkan layar persetujuan (*Consent Screen*). Pengguna mengautentikasi akun GitHub mereka dan menekan tombol 'Authorize Application'. Dalam model ini, aplikasi kita sama sekali tidak pernah menyentuh password GitHub pengguna (*Zero Password Liability*).\n\n" +
+                "3. Langkah 3 — Penerbitan Kode Otorisasi Sementara (Authorization Code Grant): GitHub mengalihkan kembali (*HTTP 302 Redirect*) peramban ke URL aplikasi: `/auth/callback?code=gh_auth_code_xyz`. Berbeda dengan model usang *Implicit Flow* yang rawan kebocoran token di riwayat URL (*URL Hash Leakage*), GitHub di sini HANYA mengirimkan kode acak sementara yang berumur sangat pendek (10 menit) dan otomatis hangus setelah dipakai 1 kali (*single-use nonce*).\n\n" +
+                "4. Langkah 4 — Pencegatan Kode di Next.js Route Handler Backend: Serverless Route Handler di `src/app/auth/callback/route.ts` mengekstrak parameter `code` dari URL query string di lingkungan backend server secara terisolasi tanpa terekspos ke sisi klien.\n\n" +
+                "5. Langkah 5 — Pertukaran Rahasia Saluran Privat Server-ke-Server (*Backchannel Communication*): Route Handler backend memanggil `supabase.auth.exchangeCodeForSession(code)`. Supabase Auth Gateway lalu menghubungi server GitHub API secara langsung melalui saluran terenkripsi HTTPS privat (*backchannel*) menggunakan `Client Secret` (kunci rahasia milik aplikasi yang haram berada di browser bundle) untuk menukarkan kode sementara tersebut dengan akses token dan profil pengguna terverifikasi.\n\n" +
+                "6. Langkah 6 — Penerbitan Stateless JWT Sesi & Pengalihan ke Dashboard: Supabase GoTrue Engine memverifikasi respons GitHub, membuat/mencocokkan entitas akun di `auth.users`, menerbitkan pasangan token sesi Stateless JWT (`sb-access-token` dan `sb-refresh-token`), lalu membungkusnya ke dalam cookie HTTP-Only yang aman dari serangan XSS. Route Handler kemudian mengembalikan respons `NextResponse.redirect('/dashboard')` sehingga pengguna resmi masuk ke aplikasi.",
               code: `// Inisiasi Login OAuth GitHub dari Client Component
 "use client";
 
@@ -2835,8 +2835,8 @@ export function LoginGithubButton() {
             {
               label: "Email Magic Link & Passwordless Authentication",
               text: "1. Passwordless Authentication (Autentikasi Tanpa Sandi): Metode pembuktian identitas tanpa menggunakan kata sandi sama sekali, mengeliminasi 100% risiko serangan *Credential Stuffing* dan bahaya kebocoran hash kata sandi pada basis data aplikasi.\n\n" +
-                    "2. Mekanisme Time-Based Single-Use Token (Nonce): Supabase Auth membangkitkan token acak kriptografis sekali pakai (*Number Used Once / Nonce*) dengan masa berlaku 10–15 menit, lalu menyematkannya ke dalam URL tautan unik (*magic link*). Begitu tautan diklik satu kali, token langsung hangus secara permanen di server, mencegah serangan pemutaran ulang (*replay attack*).\n\n" +
-                    "3. Verifikasi Jalur Luar (*Out-of-Band Verification*): Mengonfirmasi kepemilikan akun melalui kanal komunikasi sekunder (kotak masuk email pribadi pengguna). Proses ini secara otomatis memvalidasi bahwa email tersebut benar-benar aktif dan dapat diakses oleh pemiliknya tanpa memerlukan alur verifikasi email terpisah yang memakan waktu.",
+                "2. Mekanisme Time-Based Single-Use Token (Nonce): Supabase Auth membangkitkan token acak kriptografis sekali pakai (*Number Used Once / Nonce*) dengan masa berlaku 10–15 menit, lalu menyematkannya ke dalam URL tautan unik (*magic link*). Begitu tautan diklik satu kali, token langsung hangus secara permanen di server, mencegah serangan pemutaran ulang (*replay attack*).\n\n" +
+                "3. Verifikasi Jalur Luar (*Out-of-Band Verification*): Mengonfirmasi kepemilikan akun melalui kanal komunikasi sekunder (kotak masuk email pribadi pengguna). Proses ini secara otomatis memvalidasi bahwa email tersebut benar-benar aktif dan dapat diakses oleh pemiliknya tanpa memerlukan alur verifikasi email terpisah yang memakan waktu.",
               code: `// Mengirimkan Tautan Ajaib (Magic Link) via Server Action
 import { createClient } from "@/utils/supabase/server";
 
@@ -2858,8 +2858,8 @@ export async function sendMagicLinkAction(email: string) {
             {
               label: "Unified Auth Portal: Arsitektur Multi-Provider Terintegrasi",
               text: "1. Desain Antarmuka Multi-Provider Terpadu (*Unified Multi-Provider Interface*): Antarmuka masuk tunggal yang memadukan tombol 1-klik GitHub OAuth di posisi teratas (memaksimalkan konversi *Zero Friction*) dan tab switcher di bawahnya yang memungkinkan pengguna berpindah mulus antara formulir Email/Password konvensional dan Magic Link.\n\n" +
-                    "2. Normalisasi Mesin GoTrue (@supabase/ssr): Mesin autentikasi Supabase menyatukan seluruh metode masuk yang berbeda ke dalam satu model sesi terpadu berbasis Stateless JWT (`sb-access-token` dan `sb-refresh-token`), sehingga lapisan otorisasi backend dan Proxy memperlakukan sesi pengguna secara identik tanpa perkecualian.\n\n" +
-                    "3. Reaktivitas Status & Validasi Zod: Validasi skema input formulir di sisi klien dan server menggunakan pustaka Zod, didukung oleh komponen reaktif Shadcn UI yang menampilkan status loading, animasi spinner, dan umpan balik kesalahan secara real-time.",
+                "2. Normalisasi Mesin GoTrue (@supabase/ssr): Mesin autentikasi Supabase menyatukan seluruh metode masuk yang berbeda ke dalam satu model sesi terpadu berbasis Stateless JWT (`sb-access-token` dan `sb-refresh-token`), sehingga lapisan otorisasi backend dan Proxy memperlakukan sesi pengguna secara identik tanpa perkecualian.\n\n" +
+                "3. Reaktivitas Status & Validasi Zod: Validasi skema input formulir di sisi klien dan server menggunakan pustaka Zod, didukung oleh komponen reaktif Shadcn UI yang menampilkan status loading, animasi spinner, dan umpan balik kesalahan secara real-time.",
               code: `// Struktur Logika Unified Auth Portal (src/components/auth/unified-auth-card.tsx)
 <Card className="max-w-md mx-auto p-6 backdrop-blur-md">
   {/* Opsi 1: 1-Click Social Login */}
@@ -2892,9 +2892,9 @@ export async function sendMagicLinkAction(email: string) {
             {
               label: "Evolusi Next.js 16: Dari middleware.ts ke src/proxy.ts (Network Boundary)",
               text: "1. Depresiasi Resmi middleware.ts ke src/proxy.ts: Di Next.js 16, konvensi berkas `middleware.ts` resmi didepresiasi dan digantikan oleh `src/proxy.ts` dengan ekspor fungsi utama `export async function proxy(request: NextRequest)`. Penamaan ini menegaskan perannya sebagai *Reverse Proxy / Network Boundary* (gerbang batas jaringan terdepan) yang mengevaluasi setiap *incoming request* sebelum mencapai Server Components atau Route Handlers.\n\n" +
-                    "2. Peralihan Lingkungan ke Node.js Runtime: Berbeda dengan middleware lama yang dipaksa berjalan pada Edge runtime dengan banyak limitasi API, `proxy.ts` di Next.js 16 berjalan secara bawaan pada lingkungan *Node.js Runtime*, memberikan akses penuh ke seluruh ekosistem modul Node.js standar tanpa kompromi kompatibilitas.\n\n" +
-                    "3. Filter Regex Matcher (Negative Lookahead): Konfigurasi filter rute pada objek `config.matcher` menggunakan ekspresi reguler negatif untuk mengecualikan berkas statis (`_next/static`, `_next/image`, favicon, gambar) agar langsung dilewati tanpa memicu eksekusi kode proxy yang boros komputasi CPU.\n\n" +
-                    "4. Zero Flash of Unauthenticated Content (FOUC): Jaminan keamanan antarmuka di mana konten halaman privat yang dilindungi tidak akan pernah sempat terkirim atau terlihat sekilas di browser pengguna yang belum login, karena proxy langsung mencegat dan mengalihkan *request* sebelum proses rendering server dimulai.",
+                "2. Peralihan Lingkungan ke Node.js Runtime: Berbeda dengan middleware lama yang dipaksa berjalan pada Edge runtime dengan banyak limitasi API, `proxy.ts` di Next.js 16 berjalan secara bawaan pada lingkungan *Node.js Runtime*, memberikan akses penuh ke seluruh ekosistem modul Node.js standar tanpa kompromi kompatibilitas.\n\n" +
+                "3. Filter Regex Matcher (Negative Lookahead): Konfigurasi filter rute pada objek `config.matcher` menggunakan ekspresi reguler negatif untuk mengecualikan berkas statis (`_next/static`, `_next/image`, favicon, gambar) agar langsung dilewati tanpa memicu eksekusi kode proxy yang boros komputasi CPU.\n\n" +
+                "4. Zero Flash of Unauthenticated Content (FOUC): Jaminan keamanan antarmuka di mana konten halaman privat yang dilindungi tidak akan pernah sempat terkirim atau terlihat sekilas di browser pengguna yang belum login, karena proxy langsung mencegat dan mengalihkan *request* sebelum proses rendering server dimulai.",
               code: `// src/proxy.ts (Konvensi Resmi Next.js 16, Menggantikan middleware.ts)
 import { type NextRequest } from "next/server";
 import { updateSession } from "@/utils/supabase/middleware";
@@ -2916,8 +2916,8 @@ export const config = {
             {
               label: "Sinkronisasi & Rotasi Token Sesi di Proxy (updateSession)",
               text: "1. Bahaya Kritis getSession() vs Keamanan auth.getUser(): Metode `supabase.auth.getSession()` adalah *anti-pattern* fatal di layer Proxy karena hanya membaca payload cookie lokal tanpa menghubungi server Supabase—sehingga akun yang telah diblokir administrator atau kata sandinya telah diganti tetap dianggap aktif! Sebaliknya, `supabase.auth.getUser()` melakukan verifikasi kriptografis real-time langsung ke server Supabase Auth dan otomatis me-refresh token jika masa aktif mendekati habis.\n\n" +
-                    "2. Mekanisme Dual-Cookie Synchronization (Sinkronisasi Ganda Cookie): Helper `updateSession` wajib menulis pasangan token baru hasil rotasi ke DUA tempat sekaligus: ke `request.cookies` (agar React Server Component di hilir membaca identitas terbaru pada siklus render saat ini) dan ke `response.cookies` (agar peramban menyimpan cookie terbaru melalui header HTTP `Set-Cookie`).\n\n" +
-                    "3. Pencegahan Session Desynchronization (Session Desync): Kondisi anomali fatal di mana token pada cookie peramban sudah kedaluwarsa sementara Server Component menganggap sesi masih aktif (atau sebaliknya), yang memicu kegagalan sistemik seperti *infinite redirect loop* atau sesi pengguna terputus mendadak di tengah aktivitas.",
+                "2. Mekanisme Dual-Cookie Synchronization (Sinkronisasi Ganda Cookie): Helper `updateSession` wajib menulis pasangan token baru hasil rotasi ke DUA tempat sekaligus: ke `request.cookies` (agar React Server Component di hilir membaca identitas terbaru pada siklus render saat ini) dan ke `response.cookies` (agar peramban menyimpan cookie terbaru melalui header HTTP `Set-Cookie`).\n\n" +
+                "3. Pencegahan Session Desynchronization (Session Desync): Kondisi anomali fatal di mana token pada cookie peramban sudah kedaluwarsa sementara Server Component menganggap sesi masih aktif (atau sebaliknya), yang memicu kegagalan sistemik seperti *infinite redirect loop* atau sesi pengguna terputus mendadak di tengah aktivitas.",
               code: `// src/utils/supabase/middleware.ts (Helper Session Refresher)
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
@@ -2975,8 +2975,8 @@ export async function updateSession(request: NextRequest) {
             {
               label: "Proteksi Rute Dinamis: Public vs Private vs Auth Routes",
               text: "1. Triad Klasifikasi Rute Aplikasi: Pemisahan arsitektur rute web menjadi tiga kategori terisolasi: Rute Publik (`/` bebas diakses siapa pun), Rute Khusus Auth (`/login`, `/register` hanya boleh diakses tamu yang belum masuk), dan Rute Privat (`/dashboard`, `/tasks` terkunci khusus pengguna terautentikasi).\n\n" +
-                    "2. Mekanisme State Preservation (?next=): Teknik penyimpanan URL tujuan asli ke dalam query parameter saat tamu dialihkan paksa ke halaman login (misalnya tamu membuka `/dashboard/tasks?filter=urgent`, maka dialihkan ke `/login?next=%2Fdashboard%2Ftasks%3Ffilter%3Durgent`). Setelah proses autentikasi berhasil, aplikasi membaca parameter ini dan langsung mengembalikan pengguna ke halaman yang dituju tanpa tersesat.\n\n" +
-                    "3. Protokol HTTP 307 Temporary Redirect: Kode status pengalihan HTTP yang secara ketat mempertahankan metode pemanggilan (GET tetap GET, POST tetap POST) dan muatan data (*body payload*) asli tanpa mengubahnya menjadi metode GET, menjaga integritas alur pengiriman formulir.",
+                "2. Mekanisme State Preservation (?next=): Teknik penyimpanan URL tujuan asli ke dalam query parameter saat tamu dialihkan paksa ke halaman login (misalnya tamu membuka `/dashboard/tasks?filter=urgent`, maka dialihkan ke `/login?next=%2Fdashboard%2Ftasks%3Ffilter%3Durgent`). Setelah proses autentikasi berhasil, aplikasi membaca parameter ini dan langsung mengembalikan pengguna ke halaman yang dituju tanpa tersesat.\n\n" +
+                "3. Protokol HTTP 307 Temporary Redirect: Kode status pengalihan HTTP yang secara ketat mempertahankan metode pemanggilan (GET tetap GET, POST tetap POST) dan muatan data (*body payload*) asli tanpa mengubahnya menjadi metode GET, menjaga integritas alur pengiriman formulir.",
               code: `// Logika Seleksi Matriks Rute di updateSession:
 const isAuthRoute = request.nextUrl.pathname.startsWith("/login");
 const isProtectedRoute = request.nextUrl.pathname.startsWith("/dashboard");
@@ -3021,8 +3021,8 @@ if (user && isAuthRoute) {
             {
               label: "Pemisahan auth.users (Sistem) dan public.profiles (Aplikasi)",
               text: "1. Prinsip Isolasi Skema Sistem vs Domain: Skema `auth.users` dikelola secara eksklusif oleh *GoTrue Engine* Supabase dan dilindungi dari modifikasi langsung. Menambahkan kolom kustom ke `auth.users` adalah pelanggaran arsitektur berat yang dapat merusak skema migrasi bawaan Supabase. Seluruh data domain bisnis aplikasi (nama lengkap, foto avatar, bio, role) wajib diisolasi di skema aplikasi `public.profiles`.\n\n" +
-                    "2. Integritas Relasional Foreign Key ON DELETE CASCADE: Tabel `public.profiles` dihubungkan ke `auth.users(id)` dengan relasi berantai (*cascade cleanup*), menjamin bahwa ketika sebuah akun dihapus dari sistem autentikasi, seluruh data profil terkait otomatis terhapus bersih dari basis data tanpa menyisakan baris data sampah (*orphaned data*).\n\n" +
-                    "3. Keamanan Tingkat Baris Row Level Security (RLS): Fitur keamanan bawaan mesin PostgreSQL di mana setiap baris tabel memiliki aturan evaluasi mandiri (*security policy*). Data profil dapat dibaca oleh publik (`SELECT true`), tetapi mutasi data (`UPDATE`) hanya diizinkan jika `auth.uid() = id`, menjamin pengguna tidak bisa memanipulasi profil milik pengguna lain.",
+                "2. Integritas Relasional Foreign Key ON DELETE CASCADE: Tabel `public.profiles` dihubungkan ke `auth.users(id)` dengan relasi berantai (*cascade cleanup*), menjamin bahwa ketika sebuah akun dihapus dari sistem autentikasi, seluruh data profil terkait otomatis terhapus bersih dari basis data tanpa menyisakan baris data sampah (*orphaned data*).\n\n" +
+                "3. Keamanan Tingkat Baris Row Level Security (RLS): Fitur keamanan bawaan mesin PostgreSQL di mana setiap baris tabel memiliki aturan evaluasi mandiri (*security policy*). Data profil dapat dibaca oleh publik (`SELECT true`), tetapi mutasi data (`UPDATE`) hanya diizinkan jika `auth.uid() = id`, menjamin pengguna tidak bisa memanipulasi profil milik pengguna lain.",
               code: `-- Skema Tabel Profil Pengguna (public.profiles)
 CREATE TABLE public.profiles (
   id UUID PRIMARY KEY REFERENCES auth.users(id) ON DELETE CASCADE,
@@ -3049,8 +3049,8 @@ CREATE POLICY "Users can update their own profile."
             {
               label: "PostgreSQL Trigger Otomatis: on_auth_user_created",
               text: "1. Kelemahan Pembuatan Profil di Layer Aplikasi: Jika pembuatan baris profil dijalankan secara manual di kode frontend atau backend aplikasi, risiko *Network Partition* (gangguan jaringan saat redirect) atau kegagalan eksekusi aplikasi dapat menyebabkan akun tercipta di `auth.users` namun profilnya gagal terbuat di `public.profiles`, menghasilkan fenomena *Orphaned User Anomaly*.\n\n" +
-                    "2. Jaminan ACID Atomicity di Tingkat Kernel Database: Pemicu (*Database Trigger*) `AFTER INSERT ON auth.users` mengeksekusi fungsi stored procedure `handle_new_user()` langsung di dalam mesin PostgreSQL. Eksekusi ini berada dalam satu transaksi ACID atomik—jika pembuatan profil gagal, transaksi pembuatan akun ikut dibatalkan (*rollback*), menjamin 100% konsistensi relasi data.\n\n" +
-                    "3. Hak Akses Khusus SECURITY DEFINER: Klausa keamanan pada fungsi PL/pgSQL yang menginstruksikan PostgreSQL untuk mengeksekusi kode fungsi menggunakan privilese pemilik fungsi (superuser/postgres) bukan pengguna biasa yang sedang login. Hal ini mutlak diperlukan karena skema `auth` berada di area terisolasi yang tidak dapat diakses langsung oleh *anonymous role* atau pengguna biasa saat membaca metadata `raw_user_meta_data`.",
+                "2. Jaminan ACID Atomicity di Tingkat Kernel Database: Pemicu (*Database Trigger*) `AFTER INSERT ON auth.users` mengeksekusi fungsi stored procedure `handle_new_user()` langsung di dalam mesin PostgreSQL. Eksekusi ini berada dalam satu transaksi ACID atomik—jika pembuatan profil gagal, transaksi pembuatan akun ikut dibatalkan (*rollback*), menjamin 100% konsistensi relasi data.\n\n" +
+                "3. Hak Akses Khusus SECURITY DEFINER: Klausa keamanan pada fungsi PL/pgSQL yang menginstruksikan PostgreSQL untuk mengeksekusi kode fungsi menggunakan privilese pemilik fungsi (superuser/postgres) bukan pengguna biasa yang sedang login. Hal ini mutlak diperlukan karena skema `auth` berada di area terisolasi yang tidak dapat diakses langsung oleh *anonymous role* atau pengguna biasa saat membaca metadata `raw_user_meta_data`.",
               code: `-- Fungsi Trigger Otomasi Profil Pengguna
 CREATE OR REPLACE FUNCTION public.handle_new_user()
 RETURNS trigger AS $$
@@ -3845,28 +3845,28 @@ BERKAS 3: src/app/page.tsx (ROOT NAVIGATION RULE)
           title: "1. Arsitektur Komputasi Ganda: Paradigma Monolith Modern Next.js vs Decoupled REST API",
           badge: "Pilar 1: Fondasi Komputasi Ganda",
           content: "Next.js 16 mengusung paradigma **'Unified Full-Stack Monolith'**: satu arsitektur aplikasi tunggal terpadu yang menyatukan rendering antarmuka di sisi server (`React Server Components`), eksekusi mutasi data aman (`Server Actions`), akses database langsung via `@supabase/ssr`, dan manajemen status URL (`URL as State`). Pendekatan ini meniadakan latensi bolak-balik jaringan (*round-trip latency*) dan menghasilkan `0 kB JavaScript bundle` untuk logika pemuatan data di peramban.\n\n" +
-                   "Namun, saat sistem dituntut melayani klien native multi-platform (`Flutter`, `React Native`, `iOS/Android`, maupun automasi `cURL`/webhook eksternal), arsitektur monolith web murni menghadapi **keterbatasan protokol komputasi**: klien non-web tidak memiliki *reconciler* Virtual DOM React untuk mencerna stream instruksi `Flight RPC` dan tidak berbagi sesi kuki peramban (*browser cookie jar*).\n\n" +
-                   "Oleh karena itu, kita merancang **Arsitektur Ganda (Hybrid Dual-Architecture)**: memadukan efisiensi **Full-Stack Monolith Web** untuk pengguna internal peramban dengan **Universal REST API Route Handlers** (`/api/v1/*`) terstandarisasi untuk ekosistem mobile dan integrasi pihak ketiga.",
+            "Namun, saat sistem dituntut melayani klien native multi-platform (`Flutter`, `React Native`, `iOS/Android`, maupun automasi `cURL`/webhook eksternal), arsitektur monolith web murni menghadapi **keterbatasan protokol komputasi**: klien non-web tidak memiliki *reconciler* Virtual DOM React untuk mencerna stream instruksi `Flight RPC` dan tidak berbagi sesi kuki peramban (*browser cookie jar*).\n\n" +
+            "Oleh karena itu, kita merancang **Arsitektur Ganda (Hybrid Dual-Architecture)**: memadukan efisiensi **Full-Stack Monolith Web** untuk pengguna internal peramban dengan **Universal REST API Route Handlers** (`/api/v1/*`) terstandarisasi untuk ekosistem mobile dan integrasi pihak ketiga.",
           subpoints: [
             {
               label: "Paradigma Full-Stack Monolith Modern: Anatomi, Keunggulan & Protokol Flight RPC",
               text: "1. Definisi Unified Monolith di Next.js 16:\n" +
-                    "Monolith modern **BUKAN** arsitektur usang (*legacy*) era MVC klasik yang serba lambat. Di Next.js App Router, seluruh siklus komputasi web—mulai dari kueri database `PostgreSQL`, autentikasi kuki server, rendering HTML komponen, hingga mutasi data—terkolokasi dalam satu proyek terpadu tanpa lapisan *glue code* atau DTO manual yang membingungkan.\n\n" +
-                    "2. 4 Keunggulan Utama Monolith Modern:\n" +
-                    "- **Zero-Bundle Data Fetching**: `React Server Components (RSC)` mengeksekusi kueri Supabase langsung di server, menghasilkan `0 kB JavaScript bundle` ke peramban untuk pemuatan data.\n" +
-                    "- **End-to-End Type Safety**: Perubahan tipe data pada skema database langsung terdeteksi oleh TypeScript hingga ke formulir UI tanpa generator OpenAPI.\n" +
-                    "- **Colocation & Zero API Waterfall**: Mutasi form dan pemuatan data berada berdampingan di server, meniadakan latensi bolak-balik jaringan yang berulang.\n" +
-                    "- **Sesi Kuki Otomatis (HttpOnly)**: Autentikasi sesi dikelola otomatis oleh *browser cookie jar*, kebal dari pencurian token via skrip XSS peramban.\n\n" +
-                    "3. Mekanisme Komunikasi Internal (React Flight RPC):\n" +
-                    "Saat form web memicu Server Action (`'use server'`), browser mengirimkan request HTTP POST dengan header `Next-Action: <hash>`. Server mengeksekusi mutasi, memanggil `revalidatePath('/tasks')`, dan merespons dengan stream protokol **React Flight** (instruksi diff Virtual DOM) yang langsung memperbarui tampilan tanpa *full page reload*.\n\n" +
-                    "4. Blueprint Teknis: 5 Komponen & Berkas Pembangun CRUD Monolith Web:\n" +
-                    "- **Prasyarat Proyek**: Pemasangan pustaka `use-debounce` (`npm install use-debounce`) dan komponen atomik Shadcn UI (`npx shadcn@latest add button card input label badge table`).\n" +
-                    "- **Berkas 1 (Kontrak Validasi)**: `src/lib/schemas.ts` — Skema Zod terpusat (`taskSchema`) sebagai *Single Source of Truth* validasi input di server, mendukung field opsional `project_id`.\n" +
-                    "- **Berkas 2 (Server Actions Mutasi)**: `src/actions/tasks.ts` — Mutasi data sisi server (`'use server'`) membaca kuki sesi (`@supabase/ssr`), menyelaraskan `project_id` via helper auto-provisioning `resolveTargetProjectId`, mengeksekusi kueri PostgreSQL, dan memicu `revalidatePath('/tasks')`.\n" +
-                    "- **Berkas 3 (Form Feedback Interaktif)**: `src/components/tasks/task-form.tsx` — Client Component (`'use client'`) memanfaatkan hook React 19 `useActionState` dan `useFormStatus` untuk indikator pending tanpa *full page reload*.\n" +
-                    "- **Berkas 4 (Sinkronisasi Filter URL)**: `src/components/tasks/task-search-input.tsx` — Client Component yang menyinkronkan ketikan ke URL Search Params (`?search=...`) dengan jeda *debounce* `300ms`.\n" +
-                    "- **Berkas 5 (Halaman Dashboard RSC)**: `src/app/(dashboard)/tasks/page.tsx` — Server Component membaca props asinkron `const { search, page } = await searchParams;`, kueri Supabase `.range(from, to)`, serta kontrol pagination.\n" +
-                    "- **Konsistensi Relasi 3-Tier (Modul 4)**: Karena skema DDL menetapkan `tasks.project_id NOT NULL REFERENCES projects(id)`, Server Action dan REST API menyertakan helper cerdas `resolveTargetProjectId` untuk mengaitkan tugas ke proyek aktif user atau membuatkan proyek default (`Proyek Utama (General)`) secara otomatis jika `project_id` belum ditentukan klien.",
+                "Monolith modern **BUKAN** arsitektur usang (*legacy*) era MVC klasik yang serba lambat. Di Next.js App Router, seluruh siklus komputasi web—mulai dari kueri database `PostgreSQL`, autentikasi kuki server, rendering HTML komponen, hingga mutasi data—terkolokasi dalam satu proyek terpadu tanpa lapisan *glue code* atau DTO manual yang membingungkan.\n\n" +
+                "2. 4 Keunggulan Utama Monolith Modern:\n" +
+                "- **Zero-Bundle Data Fetching**: `React Server Components (RSC)` mengeksekusi kueri Supabase langsung di server, menghasilkan `0 kB JavaScript bundle` ke peramban untuk pemuatan data.\n" +
+                "- **End-to-End Type Safety**: Perubahan tipe data pada skema database langsung terdeteksi oleh TypeScript hingga ke formulir UI tanpa generator OpenAPI.\n" +
+                "- **Colocation & Zero API Waterfall**: Mutasi form dan pemuatan data berada berdampingan di server, meniadakan latensi bolak-balik jaringan yang berulang.\n" +
+                "- **Sesi Kuki Otomatis (HttpOnly)**: Autentikasi sesi dikelola otomatis oleh *browser cookie jar*, kebal dari pencurian token via skrip XSS peramban.\n\n" +
+                "3. Mekanisme Komunikasi Internal (React Flight RPC):\n" +
+                "Saat form web memicu Server Action (`'use server'`), browser mengirimkan request HTTP POST dengan header `Next-Action: <hash>`. Server mengeksekusi mutasi, memanggil `revalidatePath('/tasks')`, dan merespons dengan stream protokol **React Flight** (instruksi diff Virtual DOM) yang langsung memperbarui tampilan tanpa *full page reload*.\n\n" +
+                "4. Blueprint Teknis: 5 Komponen & Berkas Pembangun CRUD Monolith Web:\n" +
+                "- **Prasyarat Proyek**: Pemasangan pustaka `use-debounce` (`npm install use-debounce`) dan komponen atomik Shadcn UI (`npx shadcn@latest add button card input label badge table`).\n" +
+                "- **Berkas 1 (Kontrak Validasi)**: `src/lib/schemas.ts` — Skema Zod terpusat (`taskSchema`) sebagai *Single Source of Truth* validasi input di server, mendukung field opsional `project_id`.\n" +
+                "- **Berkas 2 (Server Actions Mutasi)**: `src/actions/tasks.ts` — Mutasi data sisi server (`'use server'`) membaca kuki sesi (`@supabase/ssr`), menyelaraskan `project_id` via helper auto-provisioning `resolveTargetProjectId`, mengeksekusi kueri PostgreSQL, dan memicu `revalidatePath('/tasks')`.\n" +
+                "- **Berkas 3 (Form Feedback Interaktif)**: `src/components/tasks/task-form.tsx` — Client Component (`'use client'`) memanfaatkan hook React 19 `useActionState` dan `useFormStatus` untuk indikator pending tanpa *full page reload*.\n" +
+                "- **Berkas 4 (Sinkronisasi Filter URL)**: `src/components/tasks/task-search-input.tsx` — Client Component yang menyinkronkan ketikan ke URL Search Params (`?search=...`) dengan jeda *debounce* `300ms`.\n" +
+                "- **Berkas 5 (Halaman Dashboard RSC)**: `src/app/(dashboard)/tasks/page.tsx` — Server Component membaca props asinkron `const { search, page } = await searchParams;`, kueri Supabase `.range(from, to)`, serta kontrol pagination.\n" +
+                "- **Konsistensi Relasi 3-Tier (Modul 4)**: Karena skema DDL menetapkan `tasks.project_id NOT NULL REFERENCES projects(id)`, Server Action dan REST API menyertakan helper cerdas `resolveTargetProjectId` untuk mengaitkan tugas ke proyek aktif user atau membuatkan proyek default (`Proyek Utama (General)`) secara otomatis jika `project_id` belum ditentukan klien.",
               code: `// src/actions/tasks.ts ('use server' - Mutasi Monolith Web)
 import { revalidatePath } from 'next/cache';
 import { createClient } from '@/utils/supabase/server';
@@ -3935,19 +3935,19 @@ export async function createTaskAction(prevState: unknown, formData: FormData) {
             {
               label: "Keterbatasan Monolith pada Mobile & Blueprint Teknis Decoupled Universal REST API",
               text: "1. Titik Batas Monolith: Mengapa Klien Mobile Tidak Bisa Memakai Server Actions?:\n" +
-                    "- **Ketiadaan React Reconciler**: Aplikasi mobile native (`Flutter`, `Kotlin Android`, `Swift iOS`) tidak memiliki engine Virtual DOM React untuk mencerna stream instruksi Flight RPC yang dihasilkan Server Actions.\n" +
-                    "- **Keterikatan pada Kuki Peramban**: Server Actions mengandalkan otomatisasi cookie jar browser. Klien mobile beroperasi secara terpisah dan membutuhkan token JWT stateless pada header `Authorization: Bearer <token>`.\n" +
-                    "- **Kebutuhan Kontrak Universal**: Klien mobile dan pihak ketiga (webhook/cURL) menuntut payload data universal: `application/json` murni dengan status code HTTP standar via Route Handlers (`src/app/api/.../route.ts`).\n\n" +
-                    "2. Blueprint Teknis: 6 Komponen & Berkas Pembangun Decoupled Universal REST API:\n" +
-                    "- **Prasyarat Konfigurasi**: Sediakan environment variables (`NEXT_PUBLIC_SUPABASE_URL` & `ANON_KEY`) dan pastikan `Row Level Security (RLS)` PostgreSQL aktif.\n" +
-                    "- **Berkas 1 (Helper Respons & CORS)**: `src/lib/api-response.ts` — Mendeklarasikan objek `corsHeaders` (`Access-Control-Allow-*`), helper `apiSuccess()`, dan standarisasi IETF RFC 7807 `apiError()`.\n" +
-                    "- **Berkas 2 (Gatekeeper Keamanan)**: `src/lib/api-auth.ts` — Fungsi `verifyApiAuth(request)` yang mengekstrak Bearer Token dari header, memvalidasi tanda tangan JWT ke `supabase.auth.getUser(token)`, dan menginisialisasi client Supabase dengan menyematkan token user agar Row Level Security (RLS) PostgreSQL aktif (menolak keras kebocoran `SERVICE_ROLE_KEY`).\n" +
-                    "- **Berkas 3 (Route Koleksi)**: `src/app/api/v1/tasks/route.ts` — Menangani method `OPTIONS` (preflight CORS 204), `GET` (membaca searchParams, filter status, dan pagination range), serta `POST` (membaca request.json(), validasi Zod safeParse, dan insert user_id).\n" +
-                    "- **Berkas 4 (Route Item Dinamis)**: `src/app/api/v1/tasks/[id]/route.ts` — Menangani parameter dinamis asinkron Next.js 16 (`const { id } = await params;`), method `OPTIONS`, `GET` by ID, `PUT` (update parsial via `taskUpdateSchema`), dan `DELETE` (penghapusan aman).\n" +
-                    "- **Berkas 5 (Mobile API Playground Sandbox)**: `src/app/(dashboard)/tasks/api-tester/page.tsx` — Client Component di browser untuk menguji endpoint REST API secara visual (pemilih method HTTP, tombol ambil token sesi otomatis, editor request body JSON, dan inspektur respons status code semantik).\n" +
-                    "- **Berkas 6 (Navigasi Beranda Cerdas)**: `src/app/page.tsx` — Hero CTA yang menghubungkan pengguna ke Dashboard Web Monolith (`/tasks`) dan Mobile API Tester (`/tasks/api-tester`).\n\n" +
-                    "3. Menyatukan Dua Dunia via Prinsip DRY (Don't Repeat Yourself):\n" +
-                    "Meskipun jalur komputasi terpisah (Web via Flight RPC vs Mobile via REST JSON), aturan bisnis (*business rules*) **DILARANG KERAS** diduplikasi. Skema Zod dideklarasikan satu kali saja di `src/lib/schemas.ts` dan diimpor bersama oleh Server Action form web serta Route Handler REST API.",
+                "- **Ketiadaan React Reconciler**: Aplikasi mobile native (`Flutter`, `Kotlin Android`, `Swift iOS`) tidak memiliki engine Virtual DOM React untuk mencerna stream instruksi Flight RPC yang dihasilkan Server Actions.\n" +
+                "- **Keterikatan pada Kuki Peramban**: Server Actions mengandalkan otomatisasi cookie jar browser. Klien mobile beroperasi secara terpisah dan membutuhkan token JWT stateless pada header `Authorization: Bearer <token>`.\n" +
+                "- **Kebutuhan Kontrak Universal**: Klien mobile dan pihak ketiga (webhook/cURL) menuntut payload data universal: `application/json` murni dengan status code HTTP standar via Route Handlers (`src/app/api/.../route.ts`).\n\n" +
+                "2. Blueprint Teknis: 6 Komponen & Berkas Pembangun Decoupled Universal REST API:\n" +
+                "- **Prasyarat Konfigurasi**: Sediakan environment variables (`NEXT_PUBLIC_SUPABASE_URL` & `ANON_KEY`) dan pastikan `Row Level Security (RLS)` PostgreSQL aktif.\n" +
+                "- **Berkas 1 (Helper Respons & CORS)**: `src/lib/api-response.ts` — Mendeklarasikan objek `corsHeaders` (`Access-Control-Allow-*`), helper `apiSuccess()`, dan standarisasi IETF RFC 7807 `apiError()`.\n" +
+                "- **Berkas 2 (Gatekeeper Keamanan)**: `src/lib/api-auth.ts` — Fungsi `verifyApiAuth(request)` yang mengekstrak Bearer Token dari header, memvalidasi tanda tangan JWT ke `supabase.auth.getUser(token)`, dan menginisialisasi client Supabase dengan menyematkan token user agar Row Level Security (RLS) PostgreSQL aktif (menolak keras kebocoran `SERVICE_ROLE_KEY`).\n" +
+                "- **Berkas 3 (Route Koleksi)**: `src/app/api/v1/tasks/route.ts` — Menangani method `OPTIONS` (preflight CORS 204), `GET` (membaca searchParams, filter status, dan pagination range), serta `POST` (membaca request.json(), validasi Zod safeParse, dan insert user_id).\n" +
+                "- **Berkas 4 (Route Item Dinamis)**: `src/app/api/v1/tasks/[id]/route.ts` — Menangani parameter dinamis asinkron Next.js 16 (`const { id } = await params;`), method `OPTIONS`, `GET` by ID, `PUT` (update parsial via `taskUpdateSchema`), dan `DELETE` (penghapusan aman).\n" +
+                "- **Berkas 5 (Mobile API Playground Sandbox)**: `src/app/(dashboard)/tasks/api-tester/page.tsx` — Client Component di browser untuk menguji endpoint REST API secara visual (pemilih method HTTP, tombol ambil token sesi otomatis, editor request body JSON, dan inspektur respons status code semantik).\n" +
+                "- **Berkas 6 (Navigasi Beranda Cerdas)**: `src/app/page.tsx` — Hero CTA yang menghubungkan pengguna ke Dashboard Web Monolith (`/tasks`) dan Mobile API Tester (`/tasks/api-tester`).\n\n" +
+                "3. Menyatukan Dua Dunia via Prinsip DRY (Don't Repeat Yourself):\n" +
+                "Meskipun jalur komputasi terpisah (Web via Flight RPC vs Mobile via REST JSON), aturan bisnis (*business rules*) **DILARANG KERAS** diduplikasi. Skema Zod dideklarasikan satu kali saja di `src/lib/schemas.ts` dan diimpor bersama oleh Server Action form web serta Route Handler REST API.",
               code: `// src/lib/schemas.ts (Shared Single Source of Truth)
 import { z } from 'zod';
 
@@ -3971,22 +3971,22 @@ export type TaskUpdateInput = z.infer<typeof taskUpdateSchema>;`,
             {
               label: "Standarisasi Format Respons RESTful & HTTP Status Code Semantics (RFC 7807)",
               text: "1. Kebutuhan Kontrak Respons Terstandarisasi:\n" +
-                    "Aplikasi mobile (seperti parser model Dart di Flutter) rentan mengalami *fatal crash* jika struktur respons error berubah-ubah secara acak. Oleh karena itu, kita mengadopsi spesifikasi industri baku **IETF RFC 7807 (Problem Details for HTTP APIs)**.\n\n" +
-                    "2. 5 Properti Baku Format RFC 7807:\n" +
-                    "- **`type`**: URI identifier jenis kesalahan (contoh: `https://httpstatuses.com/422`).\n" +
-                    "- **`title`**: Kode ringkas kesalahan dalam format SCREAMING_SNAKE_CASE (contoh: `VALIDATION_ERROR`).\n" +
-                    "- **`status`**: HTTP Status Code numerik yang sinkron dengan status header HTTP (contoh: `422`).\n" +
-                    "- **`detail`**: Penjelasan kesalahan yang ramah dibaca manusia (contoh: `Input data tidak memenuhi validasi skema`).\n" +
-                    "- **`errors`**: Objek rincian kesalahan per-kolom (*field-level errors*) dari Zod (`{ title: ['Judul minimal 3 karakter'] }`).\n\n" +
-                    "3. Semantika Status Code HTTP:\n" +
-                    "Dilarang keras mengembalikan HTTP 200 OK jika terjadi kesalahan (*anti-pattern*: `{ status: 200, error: 'Password salah' }`). Gunakan kode status resmi:\n" +
-                    "- **`200 OK`**: Pembacaan data (`GET`) atau pembaruan sukses (`PUT`).\n" +
-                    "- **`201 Created`**: Pembuatan entitas baru berhasil (`POST`).\n" +
-                    "- **`400 Bad Request`**: Format JSON rusak atau *malformed syntax*.\n" +
-                    "- **`401 Unauthorized`**: Kredensial Bearer Token tidak ada atau kedaluwarsa.\n" +
-                    "- **`404 Not Found`**: Data dengan ID spesifik tidak ditemukan di database.\n" +
-                    "- **`422 Unprocessable Content`**: Data tidak lolos validasi skema Zod.\n" +
-                    "- **`500 Internal Server Error`**: Kesalahan sistem serverless / database terputus.",
+                "Aplikasi mobile (seperti parser model Dart di Flutter) rentan mengalami *fatal crash* jika struktur respons error berubah-ubah secara acak. Oleh karena itu, kita mengadopsi spesifikasi industri baku **IETF RFC 7807 (Problem Details for HTTP APIs)**.\n\n" +
+                "2. 5 Properti Baku Format RFC 7807:\n" +
+                "- **`type`**: URI identifier jenis kesalahan (contoh: `https://httpstatuses.com/422`).\n" +
+                "- **`title`**: Kode ringkas kesalahan dalam format SCREAMING_SNAKE_CASE (contoh: `VALIDATION_ERROR`).\n" +
+                "- **`status`**: HTTP Status Code numerik yang sinkron dengan status header HTTP (contoh: `422`).\n" +
+                "- **`detail`**: Penjelasan kesalahan yang ramah dibaca manusia (contoh: `Input data tidak memenuhi validasi skema`).\n" +
+                "- **`errors`**: Objek rincian kesalahan per-kolom (*field-level errors*) dari Zod (`{ title: ['Judul minimal 3 karakter'] }`).\n\n" +
+                "3. Semantika Status Code HTTP:\n" +
+                "Dilarang keras mengembalikan HTTP 200 OK jika terjadi kesalahan (*anti-pattern*: `{ status: 200, error: 'Password salah' }`). Gunakan kode status resmi:\n" +
+                "- **`200 OK`**: Pembacaan data (`GET`) atau pembaruan sukses (`PUT`).\n" +
+                "- **`201 Created`**: Pembuatan entitas baru berhasil (`POST`).\n" +
+                "- **`400 Bad Request`**: Format JSON rusak atau *malformed syntax*.\n" +
+                "- **`401 Unauthorized`**: Kredensial Bearer Token tidak ada atau kedaluwarsa.\n" +
+                "- **`404 Not Found`**: Data dengan ID spesifik tidak ditemukan di database.\n" +
+                "- **`422 Unprocessable Content`**: Data tidak lolos validasi skema Zod.\n" +
+                "- **`500 Internal Server Error`**: Kesalahan sistem serverless / database terputus.",
               code: `// src/lib/api-response.ts (Helper Respons Baku RFC 7807)
 import { NextResponse } from 'next/server';
 
@@ -4036,19 +4036,19 @@ export function apiError(detail: string, code = 'BAD_REQUEST', status = 400, err
           title: "2. Standar Keamanan Optimal Serverless REST API & Pragmatic RBAC (Bearer JWT, CORS & RLS)",
           badge: "Pilar 2: Benteng Keamanan & Otorisasi",
           content: "Membuka endpoint REST API dan operasi mutasi data ke publik menuntut pemisahan tegas antara **Autentikasi (Siapa Anda)** dan **Otorisasi (Apa yang boleh Anda lakukan)**. Kita menerapkan **empat pilar pertahanan keamanan serverless**:\n\n" +
-                   "1. **Autentikasi Stateless Bearer JWT**: Verifikasi kriptografis token pada header `Authorization: Bearer <jwt>` tanpa ketergantungan pada session store peramban.\n\n" +
-                   "2. **CORS & Preflight Handling**: Pengendalian hak akses origin domain luar serta penanganan method pra-uji HTTP `OPTIONS` dengan status `204 No Content`.\n\n" +
-                   "3. **Penegakan Mutlak RLS PostgreSQL**: Isolasi data baris per baris via `auth.uid() = user_id`, serta **MENOLAK MUTLAK** penggunaan `SERVICE_ROLE_KEY` di rute publik.\n\n" +
-                   "4. **Pragmatic RBAC (Admin vs Member)**: Penegakan kontrol akses berbasis peran di mana peran `admin` memiliki hak mengelola seluruh proyek/tugas, sedangkan peran `member` dibatasi hanya pada data miliknya sendiri.",
+            "1. **Autentikasi Stateless Bearer JWT**: Verifikasi kriptografis token pada header `Authorization: Bearer <jwt>` tanpa ketergantungan pada session store peramban.\n\n" +
+            "2. **CORS & Preflight Handling**: Pengendalian hak akses origin domain luar serta penanganan method pra-uji HTTP `OPTIONS` dengan status `204 No Content`.\n\n" +
+            "3. **Penegakan Mutlak RLS PostgreSQL**: Isolasi data baris per baris via `auth.uid() = user_id`, serta **MENOLAK MUTLAK** penggunaan `SERVICE_ROLE_KEY` di rute publik.\n\n" +
+            "4. **Pragmatic RBAC (Admin vs Member)**: Penegakan kontrol akses berbasis peran di mana peran `admin` memiliki hak mengelola seluruh proyek/tugas, sedangkan peran `member` dibatasi hanya pada data miliknya sendiri.",
           subpoints: [
             {
               label: "Autentikasi Stateless Bearer Token JWT & Validasi Supabase Auth",
               text: "1. Mengapa Klien Mobile Membutuhkan Bearer Token:\n" +
-                    "Berbeda dengan peramban web yang otomatis mengelola kuki, aplikasi mobile (`Flutter`, `React Native`, `iOS/Android`) menyimpan Access Token di media terenkripsi perangkat (*Keychain / EncryptedSharedPreferences*). Setiap permintaan HTTP wajib menyertakan header resmi: `Authorization: Bearer <jwt_access_token>`.\n\n" +
-                    "2. Ekstraksi & Verifikasi Tanda Tangan Kriptografis di Route Handler:\n" +
-                    "Route Handler membaca header `Authorization`, memisahkan prefiks `Bearer `, lalu memanggil method resmi `supabase.auth.getUser(token)`. Supabase memvalidasi keabsahan tanda tangan JWT secara stateless tanpa latensi kueri tabel sesi.\n\n" +
-                    "3. Penolakan Cepat (Fast-Fail HTTP 401):\n" +
-                    "Jika header `Authorization` kosong, token berformat cacat, atau masa berlaku token telah habis, Route Handler **langsung memutus eksekusi** dan mengembalikan respons `401 Unauthorized` sebelum menyentuh database.",
+                "Berbeda dengan peramban web yang otomatis mengelola kuki, aplikasi mobile (`Flutter`, `React Native`, `iOS/Android`) menyimpan Access Token di media terenkripsi perangkat (*Keychain / EncryptedSharedPreferences*). Setiap permintaan HTTP wajib menyertakan header resmi: `Authorization: Bearer <jwt_access_token>`.\n\n" +
+                "2. Ekstraksi & Verifikasi Tanda Tangan Kriptografis di Route Handler:\n" +
+                "Route Handler membaca header `Authorization`, memisahkan prefiks `Bearer `, lalu memanggil method resmi `supabase.auth.getUser(token)`. Supabase memvalidasi keabsahan tanda tangan JWT secara stateless tanpa latensi kueri tabel sesi.\n\n" +
+                "3. Penolakan Cepat (Fast-Fail HTTP 401):\n" +
+                "Jika header `Authorization` kosong, token berformat cacat, atau masa berlaku token telah habis, Route Handler **langsung memutus eksekusi** dan mengembalikan respons `401 Unauthorized` sebelum menyentuh database.",
               code: `// src/lib/api-auth.ts
 import { createClient } from '@supabase/supabase-js';
 
@@ -4083,13 +4083,13 @@ export async function verifyApiAuth(request: Request) {
             {
               label: "CORS (Cross-Origin Resource Sharing) & Penanganan Preflight OPTIONS",
               text: "1. Mekanisme Keamanan Same-Origin Browser:\n" +
-                    "Saat aplikasi web frontend terpisah (`client.com`) atau aplikasi mobile web memanggil API di domain berbeda (`api.com`), peramban secara otomatis **memblokir respons** kecuali server memberikan izin eksplisit via header CORS.\n\n" +
-                    "2. Pra-uji Otomatis Peramban (HTTP OPTIONS Preflight):\n" +
-                    "Sebelum mengirimkan method dengan potensi mutasi data (`POST`, `PUT`, `DELETE`) atau header kustom (`Authorization`), peramban mengirim permintaan pendahuluan otomatis bertipe `OPTIONS`. Route Handler wajib menangkap method `OPTIONS` ini dan segera merespons dengan status `204 No Content` beserta header CORS yang sah.\n\n" +
-                    "3. 3 Header CORS Wajib pada Arsitektur Serverless:\n" +
-                    "- **`Access-Control-Allow-Origin`**: Mengizinkan origin pemanggil (`'*'` untuk mobile/API publik, atau domain spesifik untuk dashboard internal).\n" +
-                    "- **`Access-Control-Allow-Methods`**: `GET, POST, PUT, DELETE, OPTIONS`.\n" +
-                    "- **`Access-Control-Allow-Headers`**: `Content-Type, Authorization`.",
+                "Saat aplikasi web frontend terpisah (`client.com`) atau aplikasi mobile web memanggil API di domain berbeda (`api.com`), peramban secara otomatis **memblokir respons** kecuali server memberikan izin eksplisit via header CORS.\n\n" +
+                "2. Pra-uji Otomatis Peramban (HTTP OPTIONS Preflight):\n" +
+                "Sebelum mengirimkan method dengan potensi mutasi data (`POST`, `PUT`, `DELETE`) atau header kustom (`Authorization`), peramban mengirim permintaan pendahuluan otomatis bertipe `OPTIONS`. Route Handler wajib menangkap method `OPTIONS` ini dan segera merespons dengan status `204 No Content` beserta header CORS yang sah.\n\n" +
+                "3. 3 Header CORS Wajib pada Arsitektur Serverless:\n" +
+                "- **`Access-Control-Allow-Origin`**: Mengizinkan origin pemanggil (`'*'` untuk mobile/API publik, atau domain spesifik untuk dashboard internal).\n" +
+                "- **`Access-Control-Allow-Methods`**: `GET, POST, PUT, DELETE, OPTIONS`.\n" +
+                "- **`Access-Control-Allow-Headers`**: `Content-Type, Authorization`.",
               code: `// Helper CORS Headers baku di Next.js 16:
 export const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -4110,11 +4110,11 @@ export async function OPTIONS() {
             {
               label: "Isolasi Keamanan: RLS Enforcement vs Bahaya Service Role Key di Endpoint Publik",
               text: "1. Aturan Emas Keamanan Serverless (Golden Rule):\n" +
-                    "**DILARANG KERAS** mengimpor `SUPABASE_SERVICE_ROLE_KEY` di dalam Route Handler yang dapat diakses publik! Service Role Key memiliki hak akses *superuser admin* yang **mem-bypass seluruh kebijakan Row Level Security (RLS)** PostgreSQL.\n\n" +
-                    "2. Bahaya Fatal Privilege Escalation (Injeksi Lintas Akun):\n" +
-                    "Jika Route Handler memakai Service Role Key, penyerang dapat mengirim request `GET /api/v1/tasks/<uuid-orang-lain>` dan membaca seluruh data rahasia orang lain karena RLS tidak dievaluasi oleh PostgreSQL.\n\n" +
-                    "3. Pola Penegakan RLS yang Aman (Best Practice):\n" +
-                    "Selalu inisialisasi client Supabase menggunakan token pengguna dari header request: `createClient(url, anonKey, { global: { headers: { Authorization: \`Bearer \${token}\` } } })`. PostgreSQL secara otomatis menyuntikkan klaim `auth.uid() = user_id` ke setiap kueri `SELECT`, `INSERT`, `UPDATE`, dan `DELETE`.",
+                "**DILARANG KERAS** mengimpor `SUPABASE_SERVICE_ROLE_KEY` di dalam Route Handler yang dapat diakses publik! Service Role Key memiliki hak akses *superuser admin* yang **mem-bypass seluruh kebijakan Row Level Security (RLS)** PostgreSQL.\n\n" +
+                "2. Bahaya Fatal Privilege Escalation (Injeksi Lintas Akun):\n" +
+                "Jika Route Handler memakai Service Role Key, penyerang dapat mengirim request `GET /api/v1/tasks/<uuid-orang-lain>` dan membaca seluruh data rahasia orang lain karena RLS tidak dievaluasi oleh PostgreSQL.\n\n" +
+                "3. Pola Penegakan RLS yang Aman (Best Practice):\n" +
+                "Selalu inisialisasi client Supabase menggunakan token pengguna dari header request: `createClient(url, anonKey, { global: { headers: { Authorization: \`Bearer \${token}\` } } })`. PostgreSQL secara otomatis menyuntikkan klaim `auth.uid() = user_id` ke setiap kueri `SELECT`, `INSERT`, `UPDATE`, dan `DELETE`.",
               code: `// ❌ ANTI-PATTERN FATAL (Bypass RLS - Bahaya Kebocoran Data!):
 // const supabaseAdmin = createClient(url, process.env.SUPABASE_SERVICE_ROLE_KEY!);
 // await supabaseAdmin.from('tasks').select('*'); // Mengembalikan seluruh data semua user!
@@ -4131,12 +4131,12 @@ const { data, error } = await supabaseUser.from('tasks').select('*');`,
             {
               label: "Pragmatic RBAC: Otorisasi Multi-Role (Admin vs Member) pada CRUD & PostgreSQL RLS",
               text: "1. Mengapa Aplikasi Manajemen Tugas Membutuhkan Role:\n" +
-                    "Setelah pengguna berhasil login (Autentikasi), sistem harus menentukan batas wewenang mereka (Otorisasi). Dalam domain aplikasi proyek dan tugas, peran **`admin`** bertindak sebagai koordinator proyek yang berhak mengawasi dan mengelola seluruh tugas tim, sedangkan peran **`member`** hanya berhak memanipulasi tugas yang ia miliki.\n\n" +
-                    "2. Migrasi Database Sederhana (Pragmatic Column Pattern):\n" +
-                    "Alih-alih membuat tabel izin yang rumit, kita menambahkan kolom enum `role` pada tabel `public.profiles` dengan aturan integritas `CHECK (role IN ('admin', 'member'))` dan default `'member'`.\n\n" +
-                    "3. Penerapan Otorisasi Berlapis (Defense-in-Depth):\n" +
-                    "- **Lapisan 1 (Server Actions)**: Sebelum menjalankan mutasi hapus (`deleteTaskAction`), server memeriksa apakah pengguna adalah `admin`. Jika ya, filter kepemilikan di-bypass; jika bukan, klausa `.eq('user_id', user.id)` wajib disematkan.\n" +
-                    "- **Lapisan 2 (PostgreSQL RLS Policy)**: Di level database, policy `tasks` dievaluasi menggunakan subkueri `EXISTS (SELECT 1 FROM profiles WHERE id = auth.uid() AND role = 'admin')` sehingga jika klien memanggil REST API langsung, database tetap menolak akses ilegal.",
+                "Setelah pengguna berhasil login (Autentikasi), sistem harus menentukan batas wewenang mereka (Otorisasi). Dalam domain aplikasi proyek dan tugas, peran **`admin`** bertindak sebagai koordinator proyek yang berhak mengawasi dan mengelola seluruh tugas tim, sedangkan peran **`member`** hanya berhak memanipulasi tugas yang ia miliki.\n\n" +
+                "2. Migrasi Database Sederhana (Pragmatic Column Pattern):\n" +
+                "Alih-alih membuat tabel izin yang rumit, kita menambahkan kolom enum `role` pada tabel `public.profiles` dengan aturan integritas `CHECK (role IN ('admin', 'member'))` dan default `'member'`.\n\n" +
+                "3. Penerapan Otorisasi Berlapis (Defense-in-Depth):\n" +
+                "- **Lapisan 1 (Server Actions)**: Sebelum menjalankan mutasi hapus (`deleteTaskAction`), server memeriksa apakah pengguna adalah `admin`. Jika ya, filter kepemilikan di-bypass; jika bukan, klausa `.eq('user_id', user.id)` wajib disematkan.\n" +
+                "- **Lapisan 2 (PostgreSQL RLS Policy)**: Di level database, policy `tasks` dievaluasi menggunakan subkueri `EXISTS (SELECT 1 FROM profiles WHERE id = auth.uid() AND role = 'admin')` sehingga jika klien memanggil REST API langsung, database tetap menolak akses ilegal.",
               code: `-- 1. Migrasi Penambahan Kolom Role di public.profiles:
 ALTER TABLE public.profiles 
 ADD COLUMN IF NOT EXISTS role TEXT NOT NULL DEFAULT 'member' 
@@ -4173,17 +4173,17 @@ WITH CHECK (
           title: "3. Endpoint REST API CRUD Lengkap & Penanganan Async Params Next.js 16",
           badge: "Pilar 3: Implementasi Route Handlers",
           content: "Implementasi REST API di Next.js 16 App Router terbagi menjadi dua kategori struktur rute terpisah:\n\n" +
-                   "1. **Endpoint Koleksi** (`src/app/api/v1/tasks/route.ts`): Menangani operasi data jamak seperti pemfilteran kata kunci (`?search=...`), paginasi berindeks (`.range(from, to)`), dan pembuatan entitas baru (`POST` + validasi `taskSchema`).\n\n" +
-                   "2. **Endpoint Item Spesifik** (`src/app/api/v1/tasks/[id]/route.ts`): Menangani operasi entitas tunggal (`GET`, `PUT`, `DELETE`). Rute ini menerapkan **Breaking Change Next.js 16** di mana `params` bersifat asinkron (`Promise`) sehingga wajib diekstrak via `const { id } = await params;`.",
+            "1. **Endpoint Koleksi** (`src/app/api/v1/tasks/route.ts`): Menangani operasi data jamak seperti pemfilteran kata kunci (`?search=...`), paginasi berindeks (`.range(from, to)`), dan pembuatan entitas baru (`POST` + validasi `taskSchema`).\n\n" +
+            "2. **Endpoint Item Spesifik** (`src/app/api/v1/tasks/[id]/route.ts`): Menangani operasi entitas tunggal (`GET`, `PUT`, `DELETE`). Rute ini menerapkan **Breaking Change Next.js 16** di mana `params` bersifat asinkron (`Promise`) sehingga wajib diekstrak via `const { id } = await params;`.",
           subpoints: [
             {
               label: "Endpoint Koleksi: GET (Filtering & Pagination) & POST (Creation)",
               text: "1. Struktur Berkas src/app/api/v1/tasks/route.ts:\n" +
-                    "Menangani operasi data pada path koleksi. Method `GET` membaca query parameters URL untuk memfilter status, kata kunci judul, dan nomor halaman secara server-side.\n\n" +
-                    "2. Ekstraksi Query String URL di Route Handler:\n" +
-                    "Gunakan `const { searchParams } = new URL(request.url)` untuk mengekstrak parameter seperti `?search=laporan&page=1&limit=10`.\n\n" +
-                    "3. Method POST dengan Validasi Skema Zod Terpusat:\n" +
-                    "Membaca request body via `await request.json()`, memvalidasi data menggunakan `taskSchema.safeParse(body)`, lalu menyisipkan `user_id: user.id` dari token JWT terverifikasi sebelum mengirim kueri `INSERT` ke database PostgreSQL Supabase.",
+                "Menangani operasi data pada path koleksi. Method `GET` membaca query parameters URL untuk memfilter status, kata kunci judul, dan nomor halaman secara server-side.\n\n" +
+                "2. Ekstraksi Query String URL di Route Handler:\n" +
+                "Gunakan `const { searchParams } = new URL(request.url)` untuk mengekstrak parameter seperti `?search=laporan&page=1&limit=10`.\n\n" +
+                "3. Method POST dengan Validasi Skema Zod Terpusat:\n" +
+                "Membaca request body via `await request.json()`, memvalidasi data menggunakan `taskSchema.safeParse(body)`, lalu menyisipkan `user_id: user.id` dari token JWT terverifikasi sebelum mengirim kueri `INSERT` ke database PostgreSQL Supabase.",
               code: `// src/app/api/v1/tasks/route.ts
 import { NextResponse } from 'next/server';
 import { verifyApiAuth } from '@/lib/api-auth';
@@ -4223,8 +4223,8 @@ export async function GET(request: Request) {
             {
               label: "Endpoint Item Spesifik: GET by ID, PUT & DELETE (Async Params Next.js 16)",
               text: "1. Breaking Change Next.js 16 pada Route Handler Params: Parameter dinamis kedua dari Route Handler sekarang bertipe Promise: `{ params }: { params: Promise<{ id: string }> }`. Anda WAJIB mengeksekusi `const { id } = await params;` sebelum membaca nilai ID.\n\n" +
-                    "2. Operasi PUT (Update Parsial/Penuh): Memvalidasi perubahan data dan memperbarui record dengan klausa `.eq('id', id)`. Berkat RLS, operasi update otomatis gagal jika data tersebut bukan milik user yang sedang login.\n\n" +
-                    "3. Operasi DELETE (Penghapusan Bersih): Menghapus entitas berdasarkan ID dan mengembalikan konfirmasi respons JSON dengan status 200 OK.",
+                "2. Operasi PUT (Update Parsial/Penuh): Memvalidasi perubahan data dan memperbarui record dengan klausa `.eq('id', id)`. Berkat RLS, operasi update otomatis gagal jika data tersebut bukan milik user yang sedang login.\n\n" +
+                "3. Operasi DELETE (Penghapusan Bersih): Menghapus entitas berdasarkan ID dan mengembalikan konfirmasi respons JSON dengan status 200 OK.",
               code: `// src/app/api/v1/tasks/[id]/route.ts
 import { NextResponse } from 'next/server';
 import { verifyApiAuth } from '@/lib/api-auth';
@@ -4309,18 +4309,18 @@ export async function DELETE(
           title: "4. URL as State & Server-Side Filtering & Pagination",
           badge: "Pilar 4: State Management & UX",
           content: "Pada arsitektur modern Next.js 16, **URL peramban adalah Single Source of Truth** untuk seluruh status antarmuka data. Menyimpan kata kunci pencarian, filter status, dan nomor halaman di parameter URL (`?search=...&page=...`) menjamin tiga pilar pengalaman pengguna:\n\n" +
-                   "1. **Shareable & Bookmarkable**: Tautan URL dapat disalin dan dibagikan ke rekan tim dengan jaminan menampilkan hasil filter yang identik.\n\n" +
-                   "2. **State Persistence on Reload**: Data filter tidak hilang saat peramban di-*refresh*, dan riwayat navigasi peramban (*Back / Forward*) bekerja secara alami tanpa state library eksternal.\n\n" +
-                   "3. **Eliminasi Request Storm via Debounce 300ms**: Menggunakan hook `useDebouncedCallback` dari pustaka `use-debounce` untuk menunda sinkronisasi URL hingga pengetikan jeda selama `300ms`, mencegah kebanjiran kueri database yang tidak perlu.",
+            "1. **Shareable & Bookmarkable**: Tautan URL dapat disalin dan dibagikan ke rekan tim dengan jaminan menampilkan hasil filter yang identik.\n\n" +
+            "2. **State Persistence on Reload**: Data filter tidak hilang saat peramban di-*refresh*, dan riwayat navigasi peramban (*Back / Forward*) bekerja secara alami tanpa state library eksternal.\n\n" +
+            "3. **Eliminasi Request Storm via Debounce 300ms**: Menggunakan hook `useDebouncedCallback` dari pustaka `use-debounce` untuk menunda sinkronisasi URL hingga pengetikan jeda selama `300ms`, mencegah kebanjiran kueri database yang tidak perlu.",
           subpoints: [
             {
               label: "URL Search Parameters sebagai Single Source of Truth",
               text: "1. Keterbatasan Fatal Menyimpan Filter di useState Lokal:\n" +
-                    "Jika status pencarian hanya disimpan di memori klien (`useState`), saat pengguna menyalin tautan dan mengirimkannya ke orang lain, penerima akan melihat halaman awal kosong tanpa filter. Demikian pula saat pengguna menekan tombol *reload*, filter akan ter-reset hilang seketika.\n\n" +
-                    "2. Paradigma URL as State di App Router:\n" +
-                    "Setiap ketikan input memperbarui query string URL peramban melalui navigasi Next.js (`useRouter`, `usePathname`, dan `useSearchParams`). Server Component di App Router secara otomatis menangkap nilai terbaru via `await searchParams` dan merender ulang data berindeks langsung dari PostgreSQL Supabase.\n\n" +
-                    "3. Dukungan Native Browser History & Navigasi Back/Forward:\n" +
-                    "Dengan URL as State, tombol *Back* dan *Forward* peramban berfungsi secara alami untuk memulihkan status filter sebelumnya tanpa pustaka *state management* eksternal (seperti Redux atau Zustand).",
+                "Jika status pencarian hanya disimpan di memori klien (`useState`), saat pengguna menyalin tautan dan mengirimkannya ke orang lain, penerima akan melihat halaman awal kosong tanpa filter. Demikian pula saat pengguna menekan tombol *reload*, filter akan ter-reset hilang seketika.\n\n" +
+                "2. Paradigma URL as State di App Router:\n" +
+                "Setiap ketikan input memperbarui query string URL peramban melalui navigasi Next.js (`useRouter`, `usePathname`, dan `useSearchParams`). Server Component di App Router secara otomatis menangkap nilai terbaru via `await searchParams` dan merender ulang data berindeks langsung dari PostgreSQL Supabase.\n\n" +
+                "3. Dukungan Native Browser History & Navigasi Back/Forward:\n" +
+                "Dengan URL as State, tombol *Back* dan *Forward* peramban berfungsi secara alami untuk memulihkan status filter sebelumnya tanpa pustaka *state management* eksternal (seperti Redux atau Zustand).",
               code: `// src/components/tasks/task-search-input.tsx ('use client')
 import { useRouter, usePathname, useSearchParams } from 'next/navigation';
 import { useDebouncedCallback } from 'use-debounce';
@@ -4358,14 +4358,14 @@ export function TaskSearchInput() {
             {
               label: "Server-Side Range Query Supabase & Debounced Input",
               text: "1. Breaking Change Async searchParams di Next.js 16:\n" +
-                    "Pada Server Component `page.tsx`, props `searchParams` bersifat asinkron (`Promise`). Anda **WAJIB** mengeksekusi `const { search, page } = await searchParams;` sebelum mengakses propertinya.\n\n" +
-                    "2. Rumus Matematika Paginasi PostgreSQL Supabase:\n" +
-                    "Supabase menggunakan klausa berbasis range indeks: `.range(from, to)`. Rumus perhitungan offset dan limit:\n" +
-                    "- **`from`**: `(page - 1) * pageSize`\n" +
-                    "- **`to`**: `from + pageSize - 1`\n" +
-                    "Contoh untuk `pageSize = 10`: Halaman 1 membaca `range(0, 9)`, Halaman 2 membaca `range(10, 19)`, Halaman 3 membaca `range(20, 29)`.\n\n" +
-                    "3. Optimasi ILIKE Search & B-Tree Indexing:\n" +
-                    "Gunakan kueri `.ilike('title', \`%\${search}%\`)` untuk pencarian *case-insensitive* yang cepat dengan memanfaatkan indeks B-Tree PostgreSQL yang telah kita konfigurasikan.",
+                "Pada Server Component `page.tsx`, props `searchParams` bersifat asinkron (`Promise`). Anda **WAJIB** mengeksekusi `const { search, page } = await searchParams;` sebelum mengakses propertinya.\n\n" +
+                "2. Rumus Matematika Paginasi PostgreSQL Supabase:\n" +
+                "Supabase menggunakan klausa berbasis range indeks: `.range(from, to)`. Rumus perhitungan offset dan limit:\n" +
+                "- **`from`**: `(page - 1) * pageSize`\n" +
+                "- **`to`**: `from + pageSize - 1`\n" +
+                "Contoh untuk `pageSize = 10`: Halaman 1 membaca `range(0, 9)`, Halaman 2 membaca `range(10, 19)`, Halaman 3 membaca `range(20, 29)`.\n\n" +
+                "3. Optimasi ILIKE Search & B-Tree Indexing:\n" +
+                "Gunakan kueri `.ilike('title', \`%\${search}%\`)` untuk pencarian *case-insensitive* yang cepat dengan memanfaatkan indeks B-Tree PostgreSQL yang telah kita konfigurasikan.",
               code: `// src/app/(dashboard)/tasks/page.tsx (Server Component)
 import { createClient } from '@/utils/supabase/server';
 
@@ -5081,19 +5081,19 @@ BERKAS 6: src/app/page.tsx (ROOT NAVIGATION RULE)
           title: "1. Paradigma Animasi Modern: Fisika Pegas (Spring Physics) vs Transisi Durasi Linier & Batasan RSC Next.js 16",
           badge: "Pilar 1: Fondasi Fisika Animasi",
           content: "Sebelum era pustaka fisika modern, animasi web didominasi oleh transisi waktu linier CSS (`transition: all 300ms ease-in-out`). Pendekatan ini memiliki kelemahan fundamental: jika pengguna mengklik elemen di tengah-tengah animasi, browser akan memotong jalur gerakan secara tiba-tiba (*jarring snap*) atau membalikkan waktu secara tidak natural.\n\n" +
-                   "Framer Motion merevolusi cara kerja ini dengan memperkenalkan **Fisika Pegas (Spring Physics)** yang mensimulasikan hukum fisika dunia nyata: elemen memiliki massa (*mass*), gaya lentur pegas (*stiffness*), dan hambatan gesek (*damping*). Gerakan tidak lagi ditentukan oleh durasi detik yang kaku, melainkan oleh keseimbangan energi kinetik yang elastis dan mulus.\n\n" +
-                   "Di lingkungan **Next.js 16 App Router**, animasi melibatkan komputasi Virtual DOM dan event listener browser pada setiap frame (60–120 FPS). Oleh karena itu, kita wajib menerapkan arsitektur *'Pushing use client to the Leaves'*: menjaga Server Components (RSC) tetap murni 0 kB bundle di level layout dan halaman, lalu membungkus animasi ke dalam komponen daun (*leaf components*) terluar.",
+            "Framer Motion merevolusi cara kerja ini dengan memperkenalkan **Fisika Pegas (Spring Physics)** yang mensimulasikan hukum fisika dunia nyata: elemen memiliki massa (*mass*), gaya lentur pegas (*stiffness*), dan hambatan gesek (*damping*). Gerakan tidak lagi ditentukan oleh durasi detik yang kaku, melainkan oleh keseimbangan energi kinetik yang elastis dan mulus.\n\n" +
+            "Di lingkungan **Next.js 16 App Router**, animasi melibatkan komputasi Virtual DOM dan event listener browser pada setiap frame (60–120 FPS). Oleh karena itu, kita wajib menerapkan arsitektur *'Pushing use client to the Leaves'*: menjaga Server Components (RSC) tetap murni 0 kB bundle di level layout dan halaman, lalu membungkus animasi ke dalam komponen daun (*leaf components*) terluar.",
           subpoints: [
             {
               label: "Anatomi Animasi Deklaratif: Motion Primitives, Properti initial, animate, & transition",
               text: "1. Konsep Dasar Motion Primitives:\n" +
-                    "Framer Motion menyediakan elemen HTML yang telah disuntikkan kemampuan animasi supercharged melalui namespace `motion.*` (seperti `motion.div`, `motion.button`, `motion.ul`, `motion.li`). Elemen ini menerima properti animasi secara deklaratif tanpa memerlukan manipulasi DOM manual (`document.querySelector`) atau keyframe CSS rumit.\n\n" +
-                    "2. Tiga Pilar Properti Utama:\n" +
-                    "- **`initial`**: Menentukan state visual awal elemen saat pertama kali masuk ke pohon DOM (misal: transparan `opacity: 0` dan bergeser ke bawah `y: 20`). Jika diset ke `false`, elemen langsung merender state `animate` tanpa transisi awal (berguna untuk Server-Side Rendering).\n" +
-                    "- **`animate`**: Menentukan state visual target akhir yang ingin dicapai (misal: `opacity: 1` dan kembali ke posisi normal `y: 0`). Properti ini bereaksi reaktif terhadap perubahan *state* React.\n" +
-                    "- **`transition`**: Mengonfigurasi matematika di balik gerakan, menentukan apakah menggunakan fisika pegas (`type: 'spring'`) atau interpolasi kurva bezier (`type: 'tween'`).\n\n" +
-                    "3. Mengapa Animasi Deklaratif Lebih Unggul:\n" +
-                    "Developer cukup mendeskripsikan *'seperti apa wujud akhirnya'*, dan Framer Motion yang bertugas menghitung diferensial kecepatan, percepatan, serta interpolasi frame per frame secara otomatis.",
+                "Framer Motion menyediakan elemen HTML yang telah disuntikkan kemampuan animasi supercharged melalui namespace `motion.*` (seperti `motion.div`, `motion.button`, `motion.ul`, `motion.li`). Elemen ini menerima properti animasi secara deklaratif tanpa memerlukan manipulasi DOM manual (`document.querySelector`) atau keyframe CSS rumit.\n\n" +
+                "2. Tiga Pilar Properti Utama:\n" +
+                "- **`initial`**: Menentukan state visual awal elemen saat pertama kali masuk ke pohon DOM (misal: transparan `opacity: 0` dan bergeser ke bawah `y: 20`). Jika diset ke `false`, elemen langsung merender state `animate` tanpa transisi awal (berguna untuk Server-Side Rendering).\n" +
+                "- **`animate`**: Menentukan state visual target akhir yang ingin dicapai (misal: `opacity: 1` dan kembali ke posisi normal `y: 0`). Properti ini bereaksi reaktif terhadap perubahan *state* React.\n" +
+                "- **`transition`**: Mengonfigurasi matematika di balik gerakan, menentukan apakah menggunakan fisika pegas (`type: 'spring'`) atau interpolasi kurva bezier (`type: 'tween'`).\n\n" +
+                "3. Mengapa Animasi Deklaratif Lebih Unggul:\n" +
+                "Developer cukup mendeskripsikan *'seperti apa wujud akhirnya'*, dan Framer Motion yang bertugas menghitung diferensial kecepatan, percepatan, serta interpolasi frame per frame secara otomatis.",
               code: `// src/components/ui/fade-in-card.tsx
 'use client';
 
@@ -5134,12 +5134,12 @@ export function FadeInCard({ children, delay = 0 }: FadeInCardProps) {
             {
               label: "Fisika Pegas (Spring Physics) vs Kurva Durasi Linier CSS: Mengapa Pegas Terasa Alami?",
               text: "1. Anatomi Parameter Matematika Fisika Pegas:\n" +
-                    "- **`stiffness` (Kekakuan Pegas)**: Mengontrol seberapa kuat gaya tarik pegas menuju posisi target. Semakin tinggi nilainya (misal: `400–600`), gerakan semakin cepat dan agresif (*snappy*).\n" +
-                    "- **`damping` (Gaya Redaman/Gesekan)**: Mengontrol seberapa cepat osilasi getaran diredam hingga berhenti. Nilai rendah (`< 15`) menghasilkan pantulan elastis (*bouncy*); nilai seimbang (`20–30`) menghasilkan pendaratan mantap tanpa getaran berlebih (*critical damping*).\n" +
-                    "- **`mass` (Inersia Bobot)**: Mensimulasikan berat elemen. Elemen berbobot besar (`mass: 2`) membutuhkan energi lebih besar untuk bergerak dan membutuhkan waktu lebih lama untuk berhenti.\n" +
-                    "- **`velocity` (Kecepatan Awal)**: Kecepatan bawaan yang diwarisi dari gestur pengguna (misal: kecepatan lemparan saat di-drag).\n\n" +
-                    "2. Keunggulan Menghadapi Interupsi Pengguna (Interruption Resilience):\n" +
-                    "Dalam antarmuka nyata, pengguna sering mengklik tombol atau berpindah tab secara cepat sebelum animasi sebelumnya selesai. Pada CSS biasa (`transition: 300ms`), membalikkan animasi di tengah jalan memicu lonjakan visual (*visual glitch*). Namun pada Fisika Pegas, vektor kecepatan saat ini langsung diintegrasikan ke arah target baru, menjaga kesinambungan momentum gerak secara organik.",
+                "- **`stiffness` (Kekakuan Pegas)**: Mengontrol seberapa kuat gaya tarik pegas menuju posisi target. Semakin tinggi nilainya (misal: `400–600`), gerakan semakin cepat dan agresif (*snappy*).\n" +
+                "- **`damping` (Gaya Redaman/Gesekan)**: Mengontrol seberapa cepat osilasi getaran diredam hingga berhenti. Nilai rendah (`< 15`) menghasilkan pantulan elastis (*bouncy*); nilai seimbang (`20–30`) menghasilkan pendaratan mantap tanpa getaran berlebih (*critical damping*).\n" +
+                "- **`mass` (Inersia Bobot)**: Mensimulasikan berat elemen. Elemen berbobot besar (`mass: 2`) membutuhkan energi lebih besar untuk bergerak dan membutuhkan waktu lebih lama untuk berhenti.\n" +
+                "- **`velocity` (Kecepatan Awal)**: Kecepatan bawaan yang diwarisi dari gestur pengguna (misal: kecepatan lemparan saat di-drag).\n\n" +
+                "2. Keunggulan Menghadapi Interupsi Pengguna (Interruption Resilience):\n" +
+                "Dalam antarmuka nyata, pengguna sering mengklik tombol atau berpindah tab secara cepat sebelum animasi sebelumnya selesai. Pada CSS biasa (`transition: 300ms`), membalikkan animasi di tengah jalan memicu lonjakan visual (*visual glitch*). Namun pada Fisika Pegas, vektor kecepatan saat ini langsung diintegrasikan ke arah target baru, menjaga kesinambungan momentum gerak secara organik.",
               code: `// Perbandingan: CSS Duration vs Framer Spring Physics
 
 // ❌ 1. Pendekatan Tradisional (CSS Tween / Easing Kaku)
@@ -5164,12 +5164,12 @@ const organicSpringTransition = {
             {
               label: "Arsitektur Animasi pada Next.js 16: Pushing 'use client' to the Leaves",
               text: "1. Batasan Arsitektur App Router:\n" +
-                    "Pustaka animasi seperti Framer Motion bergantung pada siklus render browser, Web Animations API, dan event listener DOM peramban. Oleh karena itu, komponen yang mengimpor `motion.*` **WAJIB** berada di lingkungan Client Component (`'use client'`).\n\n" +
-                    "2. Hukum Dosa: Dilarang Menjadikan Seluruh Page 'use client'!\n" +
-                    "Banyak developer pemula secara sembrono menambahkan direktif `'use client'` di puncak file `src/app/(dashboard)/tasks/page.tsx` hanya agar bisa menambahkan animasi fade-in pada halaman. Hal ini menghancurkan seluruh keunggulan Server Components (RSC): data fetching Supabase beralih ke browser, token database terancam bocor, dan bundle JavaScript klien membengkak puluhan kilobyte!\n\n" +
-                    "3. Solusi Pola Desain (Interleaving Leaf Pattern):\n" +
-                    "- Halaman utama `page.tsx` tetap murni **React Server Component (0 kB)** yang mengambil data tugas langsung dari PostgreSQL Supabase.\n" +
-                    "- Data hasil kueri dilewatkan ke komponen pembungkus animasi daun (*leaf component*) seperti `AnimatedTaskList.tsx` yang bertindak sebagai *client boundary* terisolasi.",
+                "Pustaka animasi seperti Framer Motion bergantung pada siklus render browser, Web Animations API, dan event listener DOM peramban. Oleh karena itu, komponen yang mengimpor `motion.*` **WAJIB** berada di lingkungan Client Component (`'use client'`).\n\n" +
+                "2. Hukum Dosa: Dilarang Menjadikan Seluruh Page 'use client'!\n" +
+                "Banyak developer pemula secara sembrono menambahkan direktif `'use client'` di puncak file `src/app/(dashboard)/tasks/page.tsx` hanya agar bisa menambahkan animasi fade-in pada halaman. Hal ini menghancurkan seluruh keunggulan Server Components (RSC): data fetching Supabase beralih ke browser, token database terancam bocor, dan bundle JavaScript klien membengkak puluhan kilobyte!\n\n" +
+                "3. Solusi Pola Desain (Interleaving Leaf Pattern):\n" +
+                "- Halaman utama `page.tsx` tetap murni **React Server Component (0 kB)** yang mengambil data tugas langsung dari PostgreSQL Supabase.\n" +
+                "- Data hasil kueri dilewatkan ke komponen pembungkus animasi daun (*leaf component*) seperti `AnimatedTaskList.tsx` yang bertindak sebagai *client boundary* terisolasi.",
               code: `// src/app/(dashboard)/tasks/page.tsx (Server Component - 0 kB Bundle!)
 import { createClient } from '@/utils/supabase/server';
 import { AnimatedTaskGrid } from '@/components/tasks/animated-task-grid';
@@ -5198,17 +5198,17 @@ export default async function TasksPage() {
           title: "2. Orkestrasi Visual Tingkat Lanjut: Arsitektur Variants, Stagger Children & Dynamic Injections",
           badge: "Pilar 2: Orkestrasi & Hierarki",
           content: "Saat membangun antarmuka web modern berskala produksi (seperti dashboard manajemen proyek atau kanban board), kita sering menghadapi antarmuka hierarkis dengan puluhan elemen bersarang: kontainer daftar, kartu tugas, avatar anggota tim, badge status, dan menu dropdown.\n\n" +
-                   "Menuliskan properti `initial` dan `animate` secara *inline* pada setiap tag HTML secara terpisah adalah **anti-pattern** yang memicu *code duplication*, sulit dirawat, dan mustahil dikoordinasikan secara sekuensial.\n\n" +
-                   "Framer Motion menyediakan solusi arsitektur elegan bernama **Variants**: objek konfigurasi deklaratif yang memisahkan definisi state visual dari struktur JSX, sekaligus memungkinkan propagasi state otomatis dari kontainer induk (*parent*) ke seluruh elemen anak (*children*) dengan orkestrasi waktu bertingkat (*staggered timeline*).",
+            "Menuliskan properti `initial` dan `animate` secara *inline* pada setiap tag HTML secara terpisah adalah **anti-pattern** yang memicu *code duplication*, sulit dirawat, dan mustahil dikoordinasikan secara sekuensial.\n\n" +
+            "Framer Motion menyediakan solusi arsitektur elegan bernama **Variants**: objek konfigurasi deklaratif yang memisahkan definisi state visual dari struktur JSX, sekaligus memungkinkan propagasi state otomatis dari kontainer induk (*parent*) ke seluruh elemen anak (*children*) dengan orkestrasi waktu bertingkat (*staggered timeline*).",
           subpoints: [
             {
               label: "Masalah Hardcoded Props & Keunggulan Arsitektur Variants",
               text: "1. Anatomi Objek Variants:\n" +
-                    "Variant adalah kamus JavaScript murni bertipe `Variants` yang memetakan nama state semantik (misal: `hidden`, `visible`, `hover`, `exit`) ke target properti gaya visual dan konfigurasinya.\n\n" +
-                    "2. Mekanisme Propagasi Otomatis (Parent-Child Propagation):\n" +
-                    "Ketika komponen induk (`motion.ul`) memiliki variant `hidden` dan `visible`, dan kita mengaktifkan `animate=\"visible\"` pada induk, maka setiap elemen anak (`motion.li`) yang memiliki variant dengan nama kunci yang sama akan otomatis beralih ke state `visible` secara sinkron tanpa perlu menuliskan props `animate` manual pada setiap anak!\n\n" +
-                    "3. Dekopel Logika dari Presentasi:\n" +
-                    "Seluruh aturan animasi dapat diekstraksi ke berkas konfigurasi tersendiri (misal: `src/lib/animations.ts`), menjaga berkas komponen UI tetap bersih, ramping, dan mudah diuji.",
+                "Variant adalah kamus JavaScript murni bertipe `Variants` yang memetakan nama state semantik (misal: `hidden`, `visible`, `hover`, `exit`) ke target properti gaya visual dan konfigurasinya.\n\n" +
+                "2. Mekanisme Propagasi Otomatis (Parent-Child Propagation):\n" +
+                "Ketika komponen induk (`motion.ul`) memiliki variant `hidden` dan `visible`, dan kita mengaktifkan `animate=\"visible\"` pada induk, maka setiap elemen anak (`motion.li`) yang memiliki variant dengan nama kunci yang sama akan otomatis beralih ke state `visible` secara sinkron tanpa perlu menuliskan props `animate` manual pada setiap anak!\n\n" +
+                "3. Dekopel Logika dari Presentasi:\n" +
+                "Seluruh aturan animasi dapat diekstraksi ke berkas konfigurasi tersendiri (misal: `src/lib/animations.ts`), menjaga berkas komponen UI tetap bersih, ramping, dan mudah diuji.",
               code: `// src/lib/animations.ts
 import { Variants } from 'framer-motion';
 
@@ -5246,11 +5246,11 @@ export const itemVariants: Variants = {
             {
               label: "Efek Sekuensial Bertahap: Stagger Children & Delay Orchestration",
               text: "1. Mengapa Efek Stagger Sangat Disukai Pengguna:\n" +
-                    "Jika 15 kartu tugas dimuat ke layar secara serentak dalam 1 milidetik, mata pengguna mengalami *cognitive sensory overload* karena seluruh layar berubah sekaligus. Dengan menerapkan `staggerChildren: 0.06`, kartu muncul mengalir berurutan dari atas ke bawah seperti air terjun (*waterfall cascade*). Ini memberikan waktu bagi mata untuk menangkap struktur layout secara intuitif.\n\n" +
-                    "2. Properti Kunci Orkestrasi Waktu:\n" +
-                    "- **`staggerChildren`**: Interval jeda waktu (dalam detik) antara mulainya animasi dari satu anak ke anak berikutnya.\n" +
-                    "- **`staggerDirection`**: Arah urutan kemunculan (`1` untuk urutan maju dari indeks pertama, `-1` untuk urutan mundur dari indeks terakhir).\n" +
-                    "- **`when`**: Mengontrol urutan relasi induk dan anak. Nilai `\"beforeChildren\"` memastikan animasi transisi induk selesai terlebih dahulu sebelum anak mulai beranimasi; nilai `\"afterChildren\"` berlaku sebaliknya.",
+                "Jika 15 kartu tugas dimuat ke layar secara serentak dalam 1 milidetik, mata pengguna mengalami *cognitive sensory overload* karena seluruh layar berubah sekaligus. Dengan menerapkan `staggerChildren: 0.06`, kartu muncul mengalir berurutan dari atas ke bawah seperti air terjun (*waterfall cascade*). Ini memberikan waktu bagi mata untuk menangkap struktur layout secara intuitif.\n\n" +
+                "2. Properti Kunci Orkestrasi Waktu:\n" +
+                "- **`staggerChildren`**: Interval jeda waktu (dalam detik) antara mulainya animasi dari satu anak ke anak berikutnya.\n" +
+                "- **`staggerDirection`**: Arah urutan kemunculan (`1` untuk urutan maju dari indeks pertama, `-1` untuk urutan mundur dari indeks terakhir).\n" +
+                "- **`when`**: Mengontrol urutan relasi induk dan anak. Nilai `\"beforeChildren\"` memastikan animasi transisi induk selesai terlebih dahulu sebelum anak mulai beranimasi; nilai `\"afterChildren\"` berlaku sebaliknya.",
               code: `// src/components/tasks/animated-task-grid.tsx
 'use client';
 
@@ -5294,9 +5294,9 @@ export function AnimatedTaskGrid({ tasks }: { tasks: Task[] }) {
             {
               label: "Dynamic Variants Berbasis Indeks (Custom Prop Injections)",
               text: "1. Kebutuhan Animasi Terpersonalisasi per Elemen:\n" +
-                    "Terkadang kita membutuhkan perhitungan dinamis pada masing-masing item, misalnya: elemen yang berada di sisi kiri layar meluncur dari kiri (`x: -50`), sedangkan elemen di sisi kanan meluncur dari kanan (`x: 50`), atau jeda waktu yang dihitung berdasarkan rumus matematika kompleks.\n\n" +
-                    "2. Cara Kerja Prop `custom`:\n" +
-                    "Alih-alih mendefinisikan variant sebagai objek statis, kita dapat menulisnya sebagai sebuah **fungsi** yang menerima argumen: `(custom: T) => TargetAndTransition`. Nilai ini diinjeksikan langsung melalui prop `custom={i}` pada tag `motion.*`.",
+                "Terkadang kita membutuhkan perhitungan dinamis pada masing-masing item, misalnya: elemen yang berada di sisi kiri layar meluncur dari kiri (`x: -50`), sedangkan elemen di sisi kanan meluncur dari kanan (`x: 50`), atau jeda waktu yang dihitung berdasarkan rumus matematika kompleks.\n\n" +
+                "2. Cara Kerja Prop `custom`:\n" +
+                "Alih-alih mendefinisikan variant sebagai objek statis, kita dapat menulisnya sebagai sebuah **fungsi** yang menerima argumen: `(custom: T) => TargetAndTransition`. Nilai ini diinjeksikan langsung melalui prop `custom={i}` pada tag `motion.*`.",
               code: `// src/components/tasks/dynamic-stagger-item.tsx
 'use client';
 
@@ -5347,19 +5347,19 @@ export function DynamicTaskItem({ task, index }: { task: any; index: number }) {
           title: "3. Siklus Hidup Unmounting (AnimatePresence) & Transisi Layout Magis (FLIP & layoutId)",
           badge: "Pilar 3: Siklus Hidup & Layout",
           content: "Salah satu tantangan terbesar dalam ekosistem React adalah penanganan elemen yang dihapus dari tampilan (*unmounting*). Di React standar, saat sebuah elemen dihilangkan dari Virtual DOM (misal: tugas dihapus atau dialog modal ditutup), React langsung mencabut elemen tersebut dari DOM peramban dalam 0 milidetik. Akibatnya, animasi transisi keluar (*exit animation*) tidak pernah sempat terlihat oleh mata pengguna!\n\n" +
-                   "Framer Motion menyelesaikan dilema arsitektur ini melalui komponen sakral **`AnimatePresence`**: sebuah komponen pembungkus yang mampu 'mencegat' proses penghapusan DOM, menahan elemen yang sedang di-unmount di tempatnya, menunggu hingga animasi `exit` selesai diputar, barulah mengizinkan React mencabut node DOM tersebut secara permanen.\n\n" +
-                   "Selain itu, Framer Motion menghadirkan kekuatan **Shared Element Transitions** berbasis prop **`layout`** dan **`layoutId`**. Dengan algoritma komputasi FLIP internal, elemen antarmuka yang berpindah posisi atau bertransisi antar kontainer dapat meluncur dengan keanggunan tingkat tinggi tanpa developer perlu menghitung koordinat piksel `getBoundingClientRect()` secara manual.",
+            "Framer Motion menyelesaikan dilema arsitektur ini melalui komponen sakral **`AnimatePresence`**: sebuah komponen pembungkus yang mampu 'mencegat' proses penghapusan DOM, menahan elemen yang sedang di-unmount di tempatnya, menunggu hingga animasi `exit` selesai diputar, barulah mengizinkan React mencabut node DOM tersebut secara permanen.\n\n" +
+            "Selain itu, Framer Motion menghadirkan kekuatan **Shared Element Transitions** berbasis prop **`layout`** dan **`layoutId`**. Dengan algoritma komputasi FLIP internal, elemen antarmuka yang berpindah posisi atau bertransisi antar kontainer dapat meluncur dengan keanggunan tingkat tinggi tanpa developer perlu menghitung koordinat piksel `getBoundingClientRect()` secara manual.",
           subpoints: [
             {
               label: "Dilema Unmounting React & Cara Kerja AnimatePresence",
               text: "1. Mekanisme Kerja Komponen AnimatePresence:\n" +
-                    "Komponen `<AnimatePresence>` bertindak sebagai penjaga gerbang (*lifecycle gatekeeper*). Ketika kondisi rendering berubah (misal: `{isOpen && <Modal />}` atau saat item dihapus dari array), `AnimatePresence` mendeteksi bahwa elemen anak akan dicabut. Ia membaca konfigurasi pada prop `exit` elemen tersebut, mengeksekusinya hingga tuntas, lalu melepas node DOM.\n\n" +
-                    "2. Aturan Wajib: Identitas Unik Prop `key`!\n" +
-                    "Setiap elemen anak langsung di dalam `<AnimatePresence>` **WAJIB** memiliki prop `key` yang unik dan deterministik (misal: ID database `task.id`). Framer Motion menggunakan `key` untuk melacak apakah sebuah elemen masih ada, sedang masuk, atau sedang keluar. Jangan pernah menggunakan indeks array (`key={index}`) karena akan merusak pelacakan elemen yang dihapus!\n\n" +
-                    "3. Mode Eksekusi AnimatePresence:\n" +
-                    "- **`mode=\"sync\"` (Default)**: Elemen baru yang masuk dan elemen lama yang keluar beranimasi secara bersamaan.\n" +
-                    "- **`mode=\"wait\"`**: Elemen lama menyelesaikan animasi `exit` terlebih dahulu hingga hilang sempurna, barulah elemen baru mulai memutar animasi masuk `initial` ➔ `animate` (sangat ideal untuk transisi halaman atau pergantian tab).\n" +
-                    "- **`mode=\"popLayout\"`**: Elemen yang sedang keluar langsung dilepaskan dari aliran layout normal (*popped out of document flow*), sehingga elemen-elemen di sekitarnya dapat segera meluncur mengisi celah kosong tanpa menunggu exit animation selesai.",
+                "Komponen `<AnimatePresence>` bertindak sebagai penjaga gerbang (*lifecycle gatekeeper*). Ketika kondisi rendering berubah (misal: `{isOpen && <Modal />}` atau saat item dihapus dari array), `AnimatePresence` mendeteksi bahwa elemen anak akan dicabut. Ia membaca konfigurasi pada prop `exit` elemen tersebut, mengeksekusinya hingga tuntas, lalu melepas node DOM.\n\n" +
+                "2. Aturan Wajib: Identitas Unik Prop `key`!\n" +
+                "Setiap elemen anak langsung di dalam `<AnimatePresence>` **WAJIB** memiliki prop `key` yang unik dan deterministik (misal: ID database `task.id`). Framer Motion menggunakan `key` untuk melacak apakah sebuah elemen masih ada, sedang masuk, atau sedang keluar. Jangan pernah menggunakan indeks array (`key={index}`) karena akan merusak pelacakan elemen yang dihapus!\n\n" +
+                "3. Mode Eksekusi AnimatePresence:\n" +
+                "- **`mode=\"sync\"` (Default)**: Elemen baru yang masuk dan elemen lama yang keluar beranimasi secara bersamaan.\n" +
+                "- **`mode=\"wait\"`**: Elemen lama menyelesaikan animasi `exit` terlebih dahulu hingga hilang sempurna, barulah elemen baru mulai memutar animasi masuk `initial` ➔ `animate` (sangat ideal untuk transisi halaman atau pergantian tab).\n" +
+                "- **`mode=\"popLayout\"`**: Elemen yang sedang keluar langsung dilepaskan dari aliran layout normal (*popped out of document flow*), sehingga elemen-elemen di sekitarnya dapat segera meluncur mengisi celah kosong tanpa menunggu exit animation selesai.",
               code: `// src/components/tasks/dismissable-task-item.tsx
 'use client';
 
@@ -5406,15 +5406,15 @@ export function DismissableTaskItem({ task, onDelete }: TaskItemProps) {
             {
               label: "Transisi Layout Otomatis (Prop layout) & Algoritma FLIP",
               text: "1. Mengapa Animasi Posisi CSS Tradisional Sangat Lambat:\n" +
-                    "Menganimasikan properti geometri CSS seperti `top`, `left`, `width`, atau `height` memaksa mesin peramban melakukan *Layout Reflow* pada setiap frame (menghitung ulang geometri seluruh halaman). Ini adalah penyebab utama antarmuka web patah-patah (*jank*) pada perangkat mobile.\n\n" +
-                    "2. Revolusi Algoritma FLIP (First, Last, Invert, Play):\n" +
-                    "Saat kita menambahkan prop boolean `layout` pada elemen `motion.*`, Framer Motion secara otomatis menjalankan teknik FLIP:\n" +
-                    "- **F (First)**: Merekam posisi awal elemen di layar.\n" +
-                    "- **L (Last)**: Membiarkan peramban merender posisi akhir elemen secara instan.\n" +
-                    "- **I (Invert)**: Menghitung selisih koordinat (delta X, Y, Scale) dan menggunakan transformasi GPU (`transform: translate(...)`) untuk membalikkan elemen ke posisi awal dalam hitungan fraksi milidetik.\n" +
-                    "- **P (Play)**: Memainkan animasi transisi dari posisi terbalik ke posisi akhir menggunakan akselerasi GPU 60 FPS murni!\n\n" +
-                    "3. Kasus Penggunaan Nyata:\n" +
-                    "Ketika pengguna menyaring daftar tugas berdasarkan status (misal dari 'Semua' ke 'Selesai'), kartu-kartu yang tersisa tidak melompat secara kasar, melainkan bergeser (*glide*) dengan mulus mengisi ruang kosong.",
+                "Menganimasikan properti geometri CSS seperti `top`, `left`, `width`, atau `height` memaksa mesin peramban melakukan *Layout Reflow* pada setiap frame (menghitung ulang geometri seluruh halaman). Ini adalah penyebab utama antarmuka web patah-patah (*jank*) pada perangkat mobile.\n\n" +
+                "2. Revolusi Algoritma FLIP (First, Last, Invert, Play):\n" +
+                "Saat kita menambahkan prop boolean `layout` pada elemen `motion.*`, Framer Motion secara otomatis menjalankan teknik FLIP:\n" +
+                "- **F (First)**: Merekam posisi awal elemen di layar.\n" +
+                "- **L (Last)**: Membiarkan peramban merender posisi akhir elemen secara instan.\n" +
+                "- **I (Invert)**: Menghitung selisih koordinat (delta X, Y, Scale) dan menggunakan transformasi GPU (`transform: translate(...)`) untuk membalikkan elemen ke posisi awal dalam hitungan fraksi milidetik.\n" +
+                "- **P (Play)**: Memainkan animasi transisi dari posisi terbalik ke posisi akhir menggunakan akselerasi GPU 60 FPS murni!\n\n" +
+                "3. Kasus Penggunaan Nyata:\n" +
+                "Ketika pengguna menyaring daftar tugas berdasarkan status (misal dari 'Semua' ke 'Selesai'), kartu-kartu yang tersisa tidak melompat secara kasar, melainkan bergeser (*glide*) dengan mulus mengisi ruang kosong.",
               code: `// Contoh implementasi layout FLIP pada daftar yang dapat difilter
 <motion.div layout className="grid grid-cols-1 md:grid-cols-2 gap-4">
   <AnimatePresence mode="popLayout">
@@ -5438,9 +5438,9 @@ export function DismissableTaskItem({ task, onDelete }: TaskItemProps) {
             {
               label: "Shared Element Transitions dengan layoutId: Efek Magis Antar Elemen Terpisah",
               text: "1. Konsep Shared Element Transitions:\n" +
-                    "Terkadang kita memiliki dua komponen visual yang berbeda secara hierarki DOM, namun secara mental pengguna memandangnya sebagai satu objek yang berpindah (misal: indikator aktif pill latar belakang pada menu tabs yang meluncur dari satu tab ke tab lain saat diklik).\n\n" +
-                    "2. Cara Kerja Prop `layoutId`:\n" +
-                    "Cukup berikan prop string yang identik `layoutId=\"activeIndicator\"` pada elemen yang aktif. Saat tab yang aktif berpindah, Framer Motion akan secara otomatis membuat ilusi optik bahwa elemen tersebut terbang dan bertransformasi bentuk dari posisi tab lama ke posisi tab baru secara presisi!",
+                "Terkadang kita memiliki dua komponen visual yang berbeda secara hierarki DOM, namun secara mental pengguna memandangnya sebagai satu objek yang berpindah (misal: indikator aktif pill latar belakang pada menu tabs yang meluncur dari satu tab ke tab lain saat diklik).\n\n" +
+                "2. Cara Kerja Prop `layoutId`:\n" +
+                "Cukup berikan prop string yang identik `layoutId=\"activeIndicator\"` pada elemen yang aktif. Saat tab yang aktif berpindah, Framer Motion akan secara otomatis membuat ilusi optik bahwa elemen tersebut terbang dan bertransformasi bentuk dari posisi tab lama ke posisi tab baru secara presisi!",
               code: `// src/components/tasks/animated-filter-tabs.tsx
 'use client';
 
@@ -5493,19 +5493,19 @@ export function AnimatedFilterTabs({ activeTab, onTabChange }: FilterTabsProps) 
           title: "4. Mikro-Interaksi Gestur Taktil & Rekayasa Performa GPU 60 FPS (Zero-Jank UI)",
           badge: "Pilar 4: Gestur & Performa GPU",
           content: "Di era aplikasi modern, antarmuka statis yang tidak bereaksi terhadap sentuhan terasa 'mati' dan tidak responsif. Pengguna mengharapkan respons visual seketika (*micro-interactions*) yang memberikan konfirmasi taktil saat mereka mengarahkan kursor, menekan tombol, atau menggeser elemen.\n\n" +
-                   "Namun, antarmuka beranimasi yang tidak dioptimalkan dapat menjadi bumerang performa: konsumsi daya baterai melonjak (*battery drain*), kipas laptop berputar kencang, dan framerate peramban anjlok di bawah 60 FPS (*frame drop / jank*).\n\n" +
-                   "Dalam pilar ini, kita mempelajari **Rekayasa Performa Komposit GPU**: prinsip arsitektur yang menjamin animasi berjalan 100% pada chip grafis perangkat tanpa membebani thread utama CPU, disertai penerapan kepatuhan aksesibilitas universal untuk menghormati pengguna dengan kebutuhan *Reduced Motion*.",
+            "Namun, antarmuka beranimasi yang tidak dioptimalkan dapat menjadi bumerang performa: konsumsi daya baterai melonjak (*battery drain*), kipas laptop berputar kencang, dan framerate peramban anjlok di bawah 60 FPS (*frame drop / jank*).\n\n" +
+            "Dalam pilar ini, kita mempelajari **Rekayasa Performa Komposit GPU**: prinsip arsitektur yang menjamin animasi berjalan 100% pada chip grafis perangkat tanpa membebani thread utama CPU, disertai penerapan kepatuhan aksesibilitas universal untuk menghormati pengguna dengan kebutuhan *Reduced Motion*.",
           subpoints: [
             {
               label: "Mikro-Interaksi Gestur: whileHover, whileTap, & Haptic Feedback Visual",
               text: "1. Kekuatan Mikro-Interaksi Gestur:\n" +
-                    "Framer Motion menyediakan penangan gestur deklaratif yang menyederhanakan *event listener* peramban menjadi props intuitif:\n" +
-                    "- **`whileHover`**: State animasi saat kursor mouse berada di atas elemen (misal: elevasi bayangan dan sedikit terangkat `y: -3, scale: 1.02`).\n" +
-                    "- **`whileTap`**: State animasi saat tombol mouse ditekan atau layar sentuh disentuh (misal: efek kompresi tombol `scale: 0.96` yang memberikan umpan balik taktil virtual layaknya tombol fisik).\n" +
-                    "- **`whileFocus`**: State animasi saat elemen menerima fokus keyboard (aksesibilitas tabulasi).\n" +
-                    "- **`whileDrag`**: State visual saat elemen diseret pengguna (misal: rotasi miring dan bayangan melayang tebal).\n\n" +
-                    "2. Menghindari Ketergantungan State Manual:\n" +
-                    "Kita tidak perlu lagi menulis kode imperatif `const [isHovered, setIsHovered] = useState(false)` yang memicu re-render seluruh pohon komponen. Framer Motion menangani transisi gestur ini secara mandiri di luar siklus render React biasa.",
+                "Framer Motion menyediakan penangan gestur deklaratif yang menyederhanakan *event listener* peramban menjadi props intuitif:\n" +
+                "- **`whileHover`**: State animasi saat kursor mouse berada di atas elemen (misal: elevasi bayangan dan sedikit terangkat `y: -3, scale: 1.02`).\n" +
+                "- **`whileTap`**: State animasi saat tombol mouse ditekan atau layar sentuh disentuh (misal: efek kompresi tombol `scale: 0.96` yang memberikan umpan balik taktil virtual layaknya tombol fisik).\n" +
+                "- **`whileFocus`**: State animasi saat elemen menerima fokus keyboard (aksesibilitas tabulasi).\n" +
+                "- **`whileDrag`**: State visual saat elemen diseret pengguna (misal: rotasi miring dan bayangan melayang tebal).\n\n" +
+                "2. Menghindari Ketergantungan State Manual:\n" +
+                "Kita tidak perlu lagi menulis kode imperatif `const [isHovered, setIsHovered] = useState(false)` yang memicu re-render seluruh pohon komponen. Framer Motion menangani transisi gestur ini secara mandiri di luar siklus render React biasa.",
               code: `// src/components/ui/elastic-button.tsx
 'use client';
 
@@ -5545,17 +5545,17 @@ export function ElasticButton({ children, onClick, className }: ElasticButtonPro
             {
               label: "Rekayasa Performa 60 FPS: Mengapa Wajib Hanya Properti Komposit GPU?",
               text: "1. Pipeline Rendering Peramban (Browser Rendering Pipeline):\n" +
-                    "Setiap kali peramban menggambar ulang layar, ada 4 tahapan eksekusi:\n" +
-                    "- **1. JavaScript/Recalculate Style**: Menghitung aturan CSS yang berlaku.\n" +
-                    "- **2. Layout (Reflow)**: Menghitung koordinat posisi dan dimensi setiap kotak elemen di layar (Sangat Berat untuk CPU!).\n" +
-                    "- **3. Paint (Repaint)**: Mengisi warna piksel, teks, gambar, dan bayangan ke dalam layer bitmap.\n" +
-                    "- **4. Composite Layers**: Mengirim layer bitmap ke GPU untuk digabungkan dan diproyeksikan ke layar monitor.\n\n" +
-                    "2. Dua Properti Ajaib yang Diakselerasi GPU (Transform & Opacity):\n" +
-                    "Hanya ada **DUA** properti yang dapat dianimasikan sepenuhnya di tahap **Composite** tanpa memicu Layout atau Paint berulang:\n" +
-                    "- **`transform`**: Termasuk `translateX`, `translateY`, `translateZ`, `scale`, dan `rotate`.\n" +
-                    "- **`opacity`**: Mengatur transparansi layer.\n\n" +
-                    "3. Dosa Besar Animasi: Menganimasikan Geometri Layout:\n" +
-                    "Jangan pernah menganimasikan `height`, `width`, `top`, `left`, `margin`, atau `padding`. Menganimasikan properti ini memaksa CPU menghitung ulang layout seluruh halaman pada kecepatan 60 kali per detik, menyebabkan *dropped frames* dan tampilan macet (*stuttering*).",
+                "Setiap kali peramban menggambar ulang layar, ada 4 tahapan eksekusi:\n" +
+                "- **1. JavaScript/Recalculate Style**: Menghitung aturan CSS yang berlaku.\n" +
+                "- **2. Layout (Reflow)**: Menghitung koordinat posisi dan dimensi setiap kotak elemen di layar (Sangat Berat untuk CPU!).\n" +
+                "- **3. Paint (Repaint)**: Mengisi warna piksel, teks, gambar, dan bayangan ke dalam layer bitmap.\n" +
+                "- **4. Composite Layers**: Mengirim layer bitmap ke GPU untuk digabungkan dan diproyeksikan ke layar monitor.\n\n" +
+                "2. Dua Properti Ajaib yang Diakselerasi GPU (Transform & Opacity):\n" +
+                "Hanya ada **DUA** properti yang dapat dianimasikan sepenuhnya di tahap **Composite** tanpa memicu Layout atau Paint berulang:\n" +
+                "- **`transform`**: Termasuk `translateX`, `translateY`, `translateZ`, `scale`, dan `rotate`.\n" +
+                "- **`opacity`**: Mengatur transparansi layer.\n\n" +
+                "3. Dosa Besar Animasi: Menganimasikan Geometri Layout:\n" +
+                "Jangan pernah menganimasikan `height`, `width`, `top`, `left`, `margin`, atau `padding`. Menganimasikan properti ini memaksa CPU menghitung ulang layout seluruh halaman pada kecepatan 60 kali per detik, menyebabkan *dropped frames* dan tampilan macet (*stuttering*).",
               code: `// Tabel Rekayasa Performa Properti Animasi Web
 
 // ❌ 1. PROPERTI TERLARANG (MEMICU CPU REFLOW & PAINT SETIAP FRAME):
@@ -5576,11 +5576,11 @@ const performantAnimation = {
             {
               label: "Etika Aksesibilitas Web: Menghormati Reduced Motion (WCAG 2.1 AAA)",
               text: "1. Mengapa Aksesibilitas Gerak Penting:\n" +
-                    "Bagi pengguna yang menderita gangguan vestibular (gangguan keseimbangan telinga dalam), animasi pergerakan cepat, pergeseran skala besar, atau efek zooming dapat memicu rasa pusing, mual, dan disorientasi spasial yang parah.\n\n" +
-                    "2. Fitur Sistem Operasi 'Prefers Reduced Motion':\n" +
-                    "Sistem operasi modern (macOS, Windows, iOS, Android) menyediakan pengaturan sistem untuk membatasi animasi berlebihan (*Reduce Motion*).\n\n" +
-                    "3. Hook Penyelamat: `useReducedMotion()`:\n" +
-                    "Framer Motion menyediakan hook `useReducedMotion()` yang mendeteksi preferensi pengguna ini. Jika aktif, kita dapat mengganti animasi perpindahan koordinat (`x`, `y`, `scale`) dengan transisi `opacity` (fade) yang lembut dan aman bagi semua kalangan.",
+                "Bagi pengguna yang menderita gangguan vestibular (gangguan keseimbangan telinga dalam), animasi pergerakan cepat, pergeseran skala besar, atau efek zooming dapat memicu rasa pusing, mual, dan disorientasi spasial yang parah.\n\n" +
+                "2. Fitur Sistem Operasi 'Prefers Reduced Motion':\n" +
+                "Sistem operasi modern (macOS, Windows, iOS, Android) menyediakan pengaturan sistem untuk membatasi animasi berlebihan (*Reduce Motion*).\n\n" +
+                "3. Hook Penyelamat: `useReducedMotion()`:\n" +
+                "Framer Motion menyediakan hook `useReducedMotion()` yang mendeteksi preferensi pengguna ini. Jika aktif, kita dapat mengganti animasi perpindahan koordinat (`x`, `y`, `scale`) dengan transisi `opacity` (fade) yang lembut dan aman bagi semua kalangan.",
               code: `// src/components/ui/accessible-motion-card.tsx
 'use client';
 
@@ -6317,23 +6317,23 @@ Selesaikan seluruh instruksi di atas secara langsung dan tuntas!`,
           title: "1. Arsitektur Inti @dnd-kit, Sensor Primitives, & Algoritma Collision Detection",
           badge: "Pilar 1: Arsitektur Headless & Sensor",
           content: "Interaksi Drag & Drop adalah salah satu tantangan rekayasa frontend paling kompleks karena menuntut sinkronisasi antara pergerakan pointer perangkat keras (mouse/touch/stylus) pada frekuensi 60–120 FPS dengan rekonsiliasi pohon Virtual DOM React.\n\n" +
-                   "HTML5 Drag and Drop API standar (`draggable=\"true\"`) telah lama ditinggalkan pada aplikasi modern karena keterbatasan fundamental: tidak mendukung layar sentuh seluler (*touch devices*), sangat kaku dalam kustomisasi tampilan drag image, dan memiliki aksesibilitas keyboard yang sangat buruk bagi pengguna disabilitas.\n\n" +
-                   "Pustaka `@dnd-kit` merevolusi paradigma ini dengan menghadirkan arsitektur **Headless & Modular**: library ini tidak memaksakan struktur CSS atau elemen DOM tertentu, melainkan hanya menyediakan logika matematika murni (vektor koordinat, matriks transformasi, dan collision detection). Pada arsitektur **Next.js 16 App Router**, seluruh komputasi interaksi ini diisolasi secara elegan pada komponen daun terluar (*leaf Client Component*) ber-`'use client'`, menjaga komponen halaman server tetap murni 0 kB JavaScript bundle.",
+            "HTML5 Drag and Drop API standar (`draggable=\"true\"`) telah lama ditinggalkan pada aplikasi modern karena keterbatasan fundamental: tidak mendukung layar sentuh seluler (*touch devices*), sangat kaku dalam kustomisasi tampilan drag image, dan memiliki aksesibilitas keyboard yang sangat buruk bagi pengguna disabilitas.\n\n" +
+            "Pustaka `@dnd-kit` merevolusi paradigma ini dengan menghadirkan arsitektur **Headless & Modular**: library ini tidak memaksakan struktur CSS atau elemen DOM tertentu, melainkan hanya menyediakan logika matematika murni (vektor koordinat, matriks transformasi, dan collision detection). Pada arsitektur **Next.js 16 App Router**, seluruh komputasi interaksi ini diisolasi secara elegan pada komponen daun terluar (*leaf Client Component*) ber-`'use client'`, menjaga komponen halaman server tetap murni 0 kB JavaScript bundle.",
           subpoints: [
             {
               label: "Anatomi DndContext, Collision Detection Algorithms (closestCorners vs rectIntersection), & Event Lifecycle",
               text: "1. Anatomi dan Tanggung Jawab `DndContext`:\n" +
-                    "`DndContext` bertindak sebagai penyedia konteks tunggal (*context provider*) yang membungkus seluruh area interaksi drag and drop. Komponen ini mendengarkan event sensor, menghitung posisi kursor relatif terhadap viewport, dan mempublikasikan data koordinat ke seluruh elemen anak yang terdaftar.\n\n" +
-                    "2. Matriks Algoritma Collision Detection:\n" +
-                    "Dalam arsitektur Kanban multi-kolom, kita wajib memilih algoritma deteksi tabrakan yang tepat:\n" +
-                    "- **`rectIntersection`**: Mendeteksi tabrakan hanya jika kotak pembatas (*bounding box*) elemen yang ditarik secara fisik berpotongan dengan kontainer target. Algoritma ini kurang optimal untuk kartu Kanban yang ditarik cepat ke kolom kosong.\n" +
-                    "- **`closestCorners` (Sangat Direkomendasikan)**: Menghitung jarak Euclidean terkecil antara keempat sudut kartu yang ditarik dengan sudut-sudut kontainer di sekitarnya. Algoritma ini memberikan rasa navigasi yang sangat alami dan presisi tinggi saat kartu melayang di antara dua kolom berdekatan.\n" +
-                    "- **`pointerWithin`**: Menentukan target berdasarkan koordinat tepat ujung kursor mouse/titik sentuh pengguna.\n\n" +
-                    "3. Empat Siklus Event Dragging Utama:\n" +
-                    "- **`onDragStart`**: Dipicu saat elemen mulai diangkat; digunakan untuk merekam ID elemen aktif (`activeId`) dan menampilkan kartu pratinjau.\n" +
-                    "- **`onDragOver`**: Dipicu berulang kali saat elemen melayang di atas target lain; krusial untuk memindahkan kartu sementara ke kolom baru saat melintasi batas kolom.\n" +
-                    "- **`onDragEnd`**: Dipicu saat elemen dilepaskan pengguna; tempat kita memfinalisasi urutan data dan memicu persistensi database.\n" +
-                    "- **`onDragCancel`**: Dipicu jika interaksi dibatalkan (misal tombol Escape ditekan atau koneksi sentuh terputus), mengembalikan kartu ke koordinat asal secara aman.",
+                "`DndContext` bertindak sebagai penyedia konteks tunggal (*context provider*) yang membungkus seluruh area interaksi drag and drop. Komponen ini mendengarkan event sensor, menghitung posisi kursor relatif terhadap viewport, dan mempublikasikan data koordinat ke seluruh elemen anak yang terdaftar.\n\n" +
+                "2. Matriks Algoritma Collision Detection:\n" +
+                "Dalam arsitektur Kanban multi-kolom, kita wajib memilih algoritma deteksi tabrakan yang tepat:\n" +
+                "- **`rectIntersection`**: Mendeteksi tabrakan hanya jika kotak pembatas (*bounding box*) elemen yang ditarik secara fisik berpotongan dengan kontainer target. Algoritma ini kurang optimal untuk kartu Kanban yang ditarik cepat ke kolom kosong.\n" +
+                "- **`closestCorners` (Sangat Direkomendasikan)**: Menghitung jarak Euclidean terkecil antara keempat sudut kartu yang ditarik dengan sudut-sudut kontainer di sekitarnya. Algoritma ini memberikan rasa navigasi yang sangat alami dan presisi tinggi saat kartu melayang di antara dua kolom berdekatan.\n" +
+                "- **`pointerWithin`**: Menentukan target berdasarkan koordinat tepat ujung kursor mouse/titik sentuh pengguna.\n\n" +
+                "3. Empat Siklus Event Dragging Utama:\n" +
+                "- **`onDragStart`**: Dipicu saat elemen mulai diangkat; digunakan untuk merekam ID elemen aktif (`activeId`) dan menampilkan kartu pratinjau.\n" +
+                "- **`onDragOver`**: Dipicu berulang kali saat elemen melayang di atas target lain; krusial untuk memindahkan kartu sementara ke kolom baru saat melintasi batas kolom.\n" +
+                "- **`onDragEnd`**: Dipicu saat elemen dilepaskan pengguna; tempat kita memfinalisasi urutan data dan memicu persistensi database.\n" +
+                "- **`onDragCancel`**: Dipicu jika interaksi dibatalkan (misal tombol Escape ditekan atau koneksi sentuh terputus), mengembalikan kartu ke koordinat asal secara aman.",
               code: `// src/components/kanban/dnd-kanban-provider.tsx
 'use client';
 
@@ -6394,12 +6394,12 @@ export function DndKanbanProvider({ children }: DndKanbanProviderProps) {
             {
               label: "Rekayasa Sensor Interaksi: Pointer, Touch, & Navigasi Keyboard WAI-ARIA Aksesibel",
               text: "1. Masalah Konflik Klik vs Drag pada Elemen UI:\n" +
-                    "Jika sebuah kartu tugas memiliki tombol aksi (seperti tombol edit, hapus, atau link ke halaman detail), browser seringkali bingung membedakan antara aksi 'klik biasa' dengan 'tarikan kartu'. Tanpa batasan yang presisi, pengguna yang hanya ingin mengklik judul tugas akan secara tidak sengaja memicu status drag.\n\n" +
-                    "2. Konfigurasi `activationConstraint` pada Sensor:\n" +
-                    "- **Jarak Gerak Piksel (`distance: 8`)**: Mengharuskan kursor mouse bergerak minimal 8 piksel sebelum interaksi drag dianggap sah. Ini memungkinkan klik biasa tetap dieksekusi dengan normal tanpa lag.\n" +
-                    "- **Penundaan Waktu Sentuh (`delay: 250, tolerance: 5`)**: Pada layar sentuh seluler (Touch), penundaan 250 milidetik memberi kesempatan browser membedakan antara gestur scroll halaman vertikal dengan gestur mengangkat kartu tugas.\n\n" +
-                    "3. Aksesibilitas Universal dengan `KeyboardSensor` (WAI-ARIA):\n" +
-                    "`@dnd-kit` menyertakan `KeyboardSensor` yang telah memenuhi standar WAI-ARIA Authoring Practices Guide: pengguna disabilitas motorik dapat menekan tombol `Space` atau `Enter` untuk mengangkat kartu, tombol panah (`Up`/`Down`/`Left`/`Right`) untuk memindahkan posisi, dan `Space`/`Enter` kembali untuk menjatuhkan kartu, dengan pengumuman pembaca layar (*screen reader live region announcements*) otomatis.",
+                "Jika sebuah kartu tugas memiliki tombol aksi (seperti tombol edit, hapus, atau link ke halaman detail), browser seringkali bingung membedakan antara aksi 'klik biasa' dengan 'tarikan kartu'. Tanpa batasan yang presisi, pengguna yang hanya ingin mengklik judul tugas akan secara tidak sengaja memicu status drag.\n\n" +
+                "2. Konfigurasi `activationConstraint` pada Sensor:\n" +
+                "- **Jarak Gerak Piksel (`distance: 8`)**: Mengharuskan kursor mouse bergerak minimal 8 piksel sebelum interaksi drag dianggap sah. Ini memungkinkan klik biasa tetap dieksekusi dengan normal tanpa lag.\n" +
+                "- **Penundaan Waktu Sentuh (`delay: 250, tolerance: 5`)**: Pada layar sentuh seluler (Touch), penundaan 250 milidetik memberi kesempatan browser membedakan antara gestur scroll halaman vertikal dengan gestur mengangkat kartu tugas.\n\n" +
+                "3. Aksesibilitas Universal dengan `KeyboardSensor` (WAI-ARIA):\n" +
+                "`@dnd-kit` menyertakan `KeyboardSensor` yang telah memenuhi standar WAI-ARIA Authoring Practices Guide: pengguna disabilitas motorik dapat menekan tombol `Space` atau `Enter` untuk mengangkat kartu, tombol panah (`Up`/`Down`/`Left`/`Right`) untuk memindahkan posisi, dan `Space`/`Enter` kembali untuk menjatuhkan kartu, dengan pengumuman pembaca layar (*screen reader live region announcements*) otomatis.",
               code: `// src/components/kanban/kanban-sensors.ts
 import {
   useSensors,
@@ -6440,11 +6440,11 @@ export function useKanbanSensors() {
             {
               label: "Primitif DragOverlay & Portal Rendering: Menghindari Z-Index Clipping & DOM Layout Shift",
               text: "1. Dilema Reflow & Z-Index saat Dragging Berlangsung:\n" +
-                    "Saat sebuah elemen HTML ditarik keluar dari posisinya, elemen tersebut seringkali terpotong (*clipped*) oleh kontainer induk yang memiliki properti CSS `overflow: hidden` atau `overflow: auto`. Selain itu, konflik `z-index` dan *stacking context* sering menyebabkan kartu tenggelam di balik kolom tetangga.\n\n" +
-                    "2. Keunggulan `DragOverlay` vs Kloning DOM Konvensional:\n" +
-                    "Komponen `<DragOverlay>` dari `@dnd-kit/core` merender salinan visual elemen langsung ke luar hierarki DOM reguler (menggunakan React Portal ke `document.body`). Kartu asli di dalam kolom dapat dirender dengan efek transparan samar (`opacity: 0.4`), sementara kartu di dalam `DragOverlay` melayang bebas di atas seluruh lapisan antarmuka tanpa terikat batasan overflow kontainer mana pun.\n\n" +
-                    "3. Pengayaan Visual Taktil dengan Rotasi & Elevasi Bayangan:\n" +
-                    "Karena `DragOverlay` sepenuhnya dapat dikustomisasi, kita dapat menambahkan efek fisika sentuhan halus: kartu yang melayang diberi sedikit rotasi miring (`rotate-2` atau `rotate-[3deg]`), skala membesar lembut (`scale-105`), dan bayangan tebal (`shadow-2xl`) untuk memberikan sensasi fisik bahwa kartu benar-benar sedang diangkat dari permukaan layar.",
+                "Saat sebuah elemen HTML ditarik keluar dari posisinya, elemen tersebut seringkali terpotong (*clipped*) oleh kontainer induk yang memiliki properti CSS `overflow: hidden` atau `overflow: auto`. Selain itu, konflik `z-index` dan *stacking context* sering menyebabkan kartu tenggelam di balik kolom tetangga.\n\n" +
+                "2. Keunggulan `DragOverlay` vs Kloning DOM Konvensional:\n" +
+                "Komponen `<DragOverlay>` dari `@dnd-kit/core` merender salinan visual elemen langsung ke luar hierarki DOM reguler (menggunakan React Portal ke `document.body`). Kartu asli di dalam kolom dapat dirender dengan efek transparan samar (`opacity: 0.4`), sementara kartu di dalam `DragOverlay` melayang bebas di atas seluruh lapisan antarmuka tanpa terikat batasan overflow kontainer mana pun.\n\n" +
+                "3. Pengayaan Visual Taktil dengan Rotasi & Elevasi Bayangan:\n" +
+                "Karena `DragOverlay` sepenuhnya dapat dikustomisasi, kita dapat menambahkan efek fisika sentuhan halus: kartu yang melayang diberi sedikit rotasi miring (`rotate-2` atau `rotate-[3deg]`), skala membesar lembut (`scale-105`), dan bayangan tebal (`shadow-2xl`) untuk memberikan sensasi fisik bahwa kartu benar-benar sedang diangkat dari permukaan layar.",
               code: `// src/components/kanban/kanban-drag-overlay.tsx
 'use client';
 
@@ -6512,22 +6512,22 @@ export function KanbanDragOverlay({ activeTask }: KanbanDragOverlayProps) {
           title: "2. Primitif Sortable, Transform Matrix, & Arsitektur Multi-Column Kanban",
           badge: "Pilar 2: Multi-Container Kanban",
           content: "Dalam arsitektur papan Kanban modern, elemen kartu tugas tidak hanya diurutkan dalam satu kolom vertikal tunggal (*intra-column sorting*), melainkan harus dapat dipindahkan melintasi kolom-kolom status yang berbeda (*inter-column transfer* seperti Todo ➔ In Progress ➔ Done).\n\n" +
-                   "Paket `@dnd-kit/sortable` menyediakan fondasi komputasi untuk skenario ini melalui hook `useSortable` dan pembungkus `SortableContext`. Kunci keberhasilan implementasi ini terletak pada pemisahan yang jelas antara state visual sementara saat dragging berlangsung dengan state data terurut (*ordered data truth*), serta penanganan matriks transformasi geometri yang presisi agar kartu tidak mengalami distorsi skala.",
+            "Paket `@dnd-kit/sortable` menyediakan fondasi komputasi untuk skenario ini melalui hook `useSortable` dan pembungkus `SortableContext`. Kunci keberhasilan implementasi ini terletak pada pemisahan yang jelas antara state visual sementara saat dragging berlangsung dengan state data terurut (*ordered data truth*), serta penanganan matriks transformasi geometri yang presisi agar kartu tidak mengalami distorsi skala.",
           subpoints: [
             {
               label: "Hook useSortable, Matriks Geometri CSS, & Perbedaan Kritis CSS.Translate vs CSS.Transform",
               text: "1. Anatomi Nilai Kembalian `useSortable`:\n" +
-                    "Hook `useSortable({ id })` mengembalikan sekumpulan properti esensial:\n" +
-                    "- **`setNodeRef`**: Callback ref untuk merekatkan elemen DOM fisik ke sistem pemantau posisi `@dnd-kit`.\n" +
-                    "- **`attributes` & `listeners`**: Kumpulan atribut ARIA dan event handler (`onPointerDown`, `onKeyDown`) yang diikatkan ke elemen kartu atau gagang drag.\n" +
-                    "- **`transform`**: Objek koordinat `{ x, y, scaleX, scaleY }` yang menunjukkan pergeseran kartu relatif terhadap posisi aslinya.\n" +
-                    "- **`transition`**: String transisi CSS dinamis yang disediakan oleh dnd-kit untuk menganimasikan pergeseran kartu di sekitarnya secara otomatis.\n\n" +
-                    "2. Perbedaan Kritis: `CSS.Translate.toString` vs `CSS.Transform.toString`:\n" +
-                    "Ini adalah salah satu kesalahan paling umum (*pitfall*) developer saat menggunakan `@dnd-kit/sortable`:\n" +
-                    "- **`CSS.Transform.toString(transform)` (Anti-Pattern pada Kartu Teks)**: Mengaplikasikan matriks transformasi lengkap termasuk `scaleX` dan `scaleY`. Jika ukuran kartu target sedikit berbeda, kartu yang ditarik akan tampak terdistorsi, teks memanjang, atau gambar buram (*stretched visual*).\n" +
-                    "- **`CSS.Translate.toString(transform)` (Best Practice Standar Industri)**: Hanya mengaplikasikan pergeseran translasi koordinat horizontal dan vertikal (`translate3d(x, y, 0)`), menjaga dimensi lebar, tinggi, dan rasio teks kartu 100% konsisten tanpa distorsi skala.\n\n" +
-                    "3. Pemisahan Drag Handle vs Area Konten Interaktif:\n" +
-                    "Daripada mengikatkan `listeners` ke seluruh bodi kartu, praktik terbaik adalah menyematkannya pada tombol khusus drag handle (misal: ikon titik enam `GripVertical`). Hal ini memungkinkan pengguna tetap dapat menyeleksi teks, mengklik checkbox, atau membuka menu dropdown di dalam kartu tanpa takut memicu dragging yang tidak disengaja.",
+                "Hook `useSortable({ id })` mengembalikan sekumpulan properti esensial:\n" +
+                "- **`setNodeRef`**: Callback ref untuk merekatkan elemen DOM fisik ke sistem pemantau posisi `@dnd-kit`.\n" +
+                "- **`attributes` & `listeners`**: Kumpulan atribut ARIA dan event handler (`onPointerDown`, `onKeyDown`) yang diikatkan ke elemen kartu atau gagang drag.\n" +
+                "- **`transform`**: Objek koordinat `{ x, y, scaleX, scaleY }` yang menunjukkan pergeseran kartu relatif terhadap posisi aslinya.\n" +
+                "- **`transition`**: String transisi CSS dinamis yang disediakan oleh dnd-kit untuk menganimasikan pergeseran kartu di sekitarnya secara otomatis.\n\n" +
+                "2. Perbedaan Kritis: `CSS.Translate.toString` vs `CSS.Transform.toString`:\n" +
+                "Ini adalah salah satu kesalahan paling umum (*pitfall*) developer saat menggunakan `@dnd-kit/sortable`:\n" +
+                "- **`CSS.Transform.toString(transform)` (Anti-Pattern pada Kartu Teks)**: Mengaplikasikan matriks transformasi lengkap termasuk `scaleX` dan `scaleY`. Jika ukuran kartu target sedikit berbeda, kartu yang ditarik akan tampak terdistorsi, teks memanjang, atau gambar buram (*stretched visual*).\n" +
+                "- **`CSS.Translate.toString(transform)` (Best Practice Standar Industri)**: Hanya mengaplikasikan pergeseran translasi koordinat horizontal dan vertikal (`translate3d(x, y, 0)`), menjaga dimensi lebar, tinggi, dan rasio teks kartu 100% konsisten tanpa distorsi skala.\n\n" +
+                "3. Pemisahan Drag Handle vs Area Konten Interaktif:\n" +
+                "Daripada mengikatkan `listeners` ke seluruh bodi kartu, praktik terbaik adalah menyematkannya pada tombol khusus drag handle (misal: ikon titik enam `GripVertical`). Hal ini memungkinkan pengguna tetap dapat menyeleksi teks, mengklik checkbox, atau membuka menu dropdown di dalam kartu tanpa takut memicu dragging yang tidak disengaja.",
               code: `// src/components/kanban/sortable-task-card.tsx
 'use client';
 
@@ -6601,13 +6601,13 @@ export function SortableTaskCard({ task }: SortableTaskCardProps) {
             {
               label: "SortableContext, Strategi verticalListSortingStrategy, & Utilitas Imutabel arrayMove",
               text: "1. Peran `SortableContext` sebagai Boundary ID Koleksi:\n" +
-                    "Setiap kolom Kanban wajib dibungkus oleh komponen `<SortableContext items={itemIds} strategy={...}>`. Prop `items` menerima array string atau angka ID unik dari kartu-kartu yang berada di dalam kolom tersebut. `SortableContext` menggunakan array ini untuk menentukan indeks relatif elemen dan mengarahkan ke mana elemen lain harus bergeser saat sebuah kartu melayang di atasnya.\n\n" +
-                    "2. Pilihan Strategi Pengurutan (`SortingStrategy`):\n" +
-                    "- **`verticalListSortingStrategy`**: Dioptimalkan khusus untuk daftar kartu yang tersusun vertikal satu dimensi dari atas ke bawah (seperti kolom Kanban standar). Strategi ini mengabaikan pergeseran sumbu X dan hanya menganimasikan sumbu Y, menghemat siklus komputasi peramban.\n" +
-                    "- **`horizontalListSortingStrategy`**: Digunakan untuk daftar horizontal (misal tab atau carousel).\n" +
-                    "- **`rectSortingStrategy`**: Digunakan untuk grid dua dimensi (misal galeri foto multi-baris).\n\n" +
-                    "3. Kalkulasi Indeks Baru Imutabel via `arrayMove`:\n" +
-                    "Ketika kartu digeser dari indeks 3 ke indeks 1, kita tidak boleh memutasi array asli secara langsung (`Array.prototype.splice` in-place). `@dnd-kit/sortable` menyediakan fungsi utilitas murni `arrayMove(array, fromIndex, toIndex)` yang mengembalikan salinan array baru secara imutabel tanpa merusak referensi state React.",
+                "Setiap kolom Kanban wajib dibungkus oleh komponen `<SortableContext items={itemIds} strategy={...}>`. Prop `items` menerima array string atau angka ID unik dari kartu-kartu yang berada di dalam kolom tersebut. `SortableContext` menggunakan array ini untuk menentukan indeks relatif elemen dan mengarahkan ke mana elemen lain harus bergeser saat sebuah kartu melayang di atasnya.\n\n" +
+                "2. Pilihan Strategi Pengurutan (`SortingStrategy`):\n" +
+                "- **`verticalListSortingStrategy`**: Dioptimalkan khusus untuk daftar kartu yang tersusun vertikal satu dimensi dari atas ke bawah (seperti kolom Kanban standar). Strategi ini mengabaikan pergeseran sumbu X dan hanya menganimasikan sumbu Y, menghemat siklus komputasi peramban.\n" +
+                "- **`horizontalListSortingStrategy`**: Digunakan untuk daftar horizontal (misal tab atau carousel).\n" +
+                "- **`rectSortingStrategy`**: Digunakan untuk grid dua dimensi (misal galeri foto multi-baris).\n\n" +
+                "3. Kalkulasi Indeks Baru Imutabel via `arrayMove`:\n" +
+                "Ketika kartu digeser dari indeks 3 ke indeks 1, kita tidak boleh memutasi array asli secara langsung (`Array.prototype.splice` in-place). `@dnd-kit/sortable` menyediakan fungsi utilitas murni `arrayMove(array, fromIndex, toIndex)` yang mengembalikan salinan array baru secara imutabel tanpa merusak referensi state React.",
               code: `// src/components/kanban/kanban-column.tsx
 'use client';
 
@@ -6673,12 +6673,12 @@ export function KanbanColumn({ columnId, title, tasks }: KanbanColumnProps) {
             {
               label: "Orkestrasi Multi-Container: Pembagian Peran onDragOver vs onDragEnd & Transfer Antar-Kolom",
               text: "1. Tantangan Pemindahan Antar-Wadah (Inter-Container Transfer):\n" +
-                    "Ketika kartu ditarik dari kolom 'Todo' ke kolom 'In Progress', terdapat dua kebutuhan yang saling bertentangan: antarmuka harus segera memperlihatkan kartu berpindah kolom agar pengguna tahu di mana kartu akan mendarat (*real-time feedback*), namun database hanya boleh diperbarui satu kali setelah pengguna benar-benar melepas klik mouse (*commit phase*).\n\n" +
-                    "2. Pembagian Peran Baku: `onDragOver` vs `onDragEnd`:\n" +
-                    "- **`onDragOver` (Visual Staging)**: Dipanggil secara kontinu saat kartu aktif melintasi perbatasan kolom yang berbeda. Di sinilah kita mendeteksi bahwa kartu milik Kolom A sedang berada di atas Kolom B, lalu secara dinamis memindahkan kartu tersebut ke array Kolom B di state visual sementara. Ini menciptakan celah kosong yang rapi di kolom tujuan sebelum kartu dijatuhkan.\n" +
-                    "- **`onDragEnd` (Commit & Persistence)**: Dipanggil tepat satu kali saat tombol mouse/jari dilepaskan. Di sinilah kita memeriksa apakah kolom atau urutan kartu final benar-benar berubah, memperbarui state permanen, dan mengirim payload mutasi ke Server Action.\n\n" +
-                    "3. Menangani Skenario Khusus Kolom Kosong (*Empty Column Droppable Area*):\n" +
-                    "Jika sebuah kolom Kanban belum memiliki kartu sama sekali, `SortableContext` tidak memiliki item untuk dideteksi tabrakannya. Solusinya: jadikan kontainer kolom itu sendiri sebagai target droppable mandiri menggunakan `useDroppable({ id: columnId })` sehingga kartu dapat dijatuhkan ke kolom kosong dengan mulus.",
+                "Ketika kartu ditarik dari kolom 'Todo' ke kolom 'In Progress', terdapat dua kebutuhan yang saling bertentangan: antarmuka harus segera memperlihatkan kartu berpindah kolom agar pengguna tahu di mana kartu akan mendarat (*real-time feedback*), namun database hanya boleh diperbarui satu kali setelah pengguna benar-benar melepas klik mouse (*commit phase*).\n\n" +
+                "2. Pembagian Peran Baku: `onDragOver` vs `onDragEnd`:\n" +
+                "- **`onDragOver` (Visual Staging)**: Dipanggil secara kontinu saat kartu aktif melintasi perbatasan kolom yang berbeda. Di sinilah kita mendeteksi bahwa kartu milik Kolom A sedang berada di atas Kolom B, lalu secara dinamis memindahkan kartu tersebut ke array Kolom B di state visual sementara. Ini menciptakan celah kosong yang rapi di kolom tujuan sebelum kartu dijatuhkan.\n" +
+                "- **`onDragEnd` (Commit & Persistence)**: Dipanggil tepat satu kali saat tombol mouse/jari dilepaskan. Di sinilah kita memeriksa apakah kolom atau urutan kartu final benar-benar berubah, memperbarui state permanen, dan mengirim payload mutasi ke Server Action.\n\n" +
+                "3. Menangani Skenario Khusus Kolom Kosong (*Empty Column Droppable Area*):\n" +
+                "Jika sebuah kolom Kanban belum memiliki kartu sama sekali, `SortableContext` tidak memiliki item untuk dideteksi tabrakannya. Solusinya: jadikan kontainer kolom itu sendiri sebagai target droppable mandiri menggunakan `useDroppable({ id: columnId })` sehingga kartu dapat dijatuhkan ke kolom kosong dengan mulus.",
               code: `// src/components/kanban/kanban-board.tsx
 'use client';
 
@@ -6762,19 +6762,19 @@ export function useMultiContainerKanban(initialTasks: Task[]) {
           title: "3. Optimistic UI Updates & Manajemen State Reaktif React 19",
           badge: "Pilar 3: Latensi 0ms & Rollback",
           content: "Pengalaman pengguna (*UX*) pada aplikasi produktivitas modern menuntut interaksi fisik yang terasa instan. Menunggu respons round-trip jaringan server selama 300–800ms hanya untuk melihat kartu berpindah posisi akan merusak persepsi kelancaran aplikasi (*perceived performance*).\n\n" +
-                   "Paradigma **Optimistic UI** memecahkan masalah ini dengan memperbarui antarmuka pengguna di layar secara spekulatif (latensi 0ms) seolah-olah operasi server telah berhasil 100%, sembari mengirimkan mutasi asinkron di latar belakang. React 19 menghadirkan hook resmi `useOptimistic` yang mengubah cara kita mengelola state spekulatif: tidak ada lagi kebutuhan untuk menulis puluhan baris kode rollback manual yang rawan bug dan membingungkan.",
+            "Paradigma **Optimistic UI** memecahkan masalah ini dengan memperbarui antarmuka pengguna di layar secara spekulatif (latensi 0ms) seolah-olah operasi server telah berhasil 100%, sembari mengirimkan mutasi asinkron di latar belakang. React 19 menghadirkan hook resmi `useOptimistic` yang mengubah cara kita mengelola state spekulatif: tidak ada lagi kebutuhan untuk menulis puluhan baris kode rollback manual yang rawan bug dan membingungkan.",
           subpoints: [
             {
               label: "Anatomi React 19 useOptimistic untuk Struktur State Multi-Kolom Kanban",
               text: "1. Perbedaan Paradigma State Tradisional vs React 19 `useOptimistic`:\n" +
-                    "Pada React terdahulu, implementasi optimistic updates menuntut developer menyimpan salinan state lama (`previousTasks`), melakukan `setTasks(newTasks)` secara optimistik, lalu di dalam blok `catch` mengembalikan `setTasks(previousTasks)`. Pendekatan ini sangat rawan bug sinkronisasi jika ada beberapa aksi dragging berturut-turut.\n" +
-                    "Hook `useOptimistic(passthroughState, updateFn)` dari React 19 merevolusi pola ini: ia menerima data acuan asli dari server (*server truth*), dan menyediakan fungsi dispatcher untuk memproyeksikan state sementara (*optimistic projection*). Begitu operasi server selesai dan halaman direvalidasi, React secara otomatis beralih kembali ke data server tanpa kedipan (*zero-flash*).\n\n" +
-                    "2. Desain Action Reducer Spekulatif:\n" +
-                    "Fungsi pembaruan optimistik (`updateFn`) bertindak sebagai reducer yang menerima state saat ini dan payload aksi, misalnya:\n" +
-                    "- Aksi `REORDER`: Memperbarui urutan kartu di dalam satu kolom yang sama via `arrayMove`.\n" +
-                    "- Aksi `MOVE_COLUMN`: Memperbarui `status` dan `position` kartu yang berpindah kolom.\n\n" +
-                    "3. Integrasi Wajib dengan React 19 `startTransition`:\n" +
-                    "Pembaruan state optimistik `setOptimisticTasks()` **WAJIB** dibungkus di dalam `startTransition(() => { ... })`. Ini memberitahu React runtime bahwa pembaruan antarmuka ini bersifat transisi spekulatif yang dapat disela jika pengguna melakukan interaksi baru.",
+                "Pada React terdahulu, implementasi optimistic updates menuntut developer menyimpan salinan state lama (`previousTasks`), melakukan `setTasks(newTasks)` secara optimistik, lalu di dalam blok `catch` mengembalikan `setTasks(previousTasks)`. Pendekatan ini sangat rawan bug sinkronisasi jika ada beberapa aksi dragging berturut-turut.\n" +
+                "Hook `useOptimistic(passthroughState, updateFn)` dari React 19 merevolusi pola ini: ia menerima data acuan asli dari server (*server truth*), dan menyediakan fungsi dispatcher untuk memproyeksikan state sementara (*optimistic projection*). Begitu operasi server selesai dan halaman direvalidasi, React secara otomatis beralih kembali ke data server tanpa kedipan (*zero-flash*).\n\n" +
+                "2. Desain Action Reducer Spekulatif:\n" +
+                "Fungsi pembaruan optimistik (`updateFn`) bertindak sebagai reducer yang menerima state saat ini dan payload aksi, misalnya:\n" +
+                "- Aksi `REORDER`: Memperbarui urutan kartu di dalam satu kolom yang sama via `arrayMove`.\n" +
+                "- Aksi `MOVE_COLUMN`: Memperbarui `status` dan `position` kartu yang berpindah kolom.\n\n" +
+                "3. Integrasi Wajib dengan React 19 `startTransition`:\n" +
+                "Pembaruan state optimistik `setOptimisticTasks()` **WAJIB** dibungkus di dalam `startTransition(() => { ... })`. Ini memberitahu React runtime bahwa pembaruan antarmuka ini bersifat transisi spekulatif yang dapat disela jika pengguna melakukan interaksi baru.",
               code: `// src/hooks/use-optimistic-kanban.ts
 'use client';
 
@@ -6835,11 +6835,11 @@ export function useOptimisticKanban(serverTasks: Task[]) {
             {
               label: "Pencegahan Glitch Visual: Harmonisasi State Spekulatif Klien vs Revalidasi Cache Server",
               text: "1. Fenomena *Layout Stutter* dan *Flicker* saat Server Selesai Memproses:\n" +
-                    "Ketika Server Action selesai mengeksekusi mutasi dan memanggil `revalidatePath('/tasks')`, Next.js 16 akan merender ulang Server Component dan mengirimkan payload RSC baru ke peramban. Jika urutan data yang dikembalikan server berbeda beberapa milidetik dari state optimistik di memori klien, pengguna akan melihat kartu melompat (*flicker*) secara kasar.\n\n" +
-                    "2. Harmonisasi State Ganda (Dual-State Harmony):\n" +
-                    "Untuk mencegah kedipan visual tersebut, komponen Kanban klien harus mengikatkan daftar kartu ke state optimistik (`optimisticTasks`), bukan ke prop `initialTasks` mentah. Ketika server selesai memperbarui database dan mengirimkan data segar, React 19 secara cerdas menyelaraskan perbedaan Virtual DOM tanpa memicu unmount kartu.\n\n" +
-                    "3. Debouncing Mutasi Jaringan untuk Rapid Consecutive Dragging:\n" +
-                    "Jika pengguna menggeser 3 kartu dalam rentang waktu 2 detik, kita tidak boleh mengirimkan 3 mutasi jaringan terpisah yang saling bertumpuk (*race condition*). Kita menerapkan teknik debouncing singkat (misal: 300ms): state visual langsung bergerak seketika di layar, namun pengiriman Server Action ke database ditahan hingga gerakan drag pengguna benar-benar berhenti.",
+                "Ketika Server Action selesai mengeksekusi mutasi dan memanggil `revalidatePath('/tasks')`, Next.js 16 akan merender ulang Server Component dan mengirimkan payload RSC baru ke peramban. Jika urutan data yang dikembalikan server berbeda beberapa milidetik dari state optimistik di memori klien, pengguna akan melihat kartu melompat (*flicker*) secara kasar.\n\n" +
+                "2. Harmonisasi State Ganda (Dual-State Harmony):\n" +
+                "Untuk mencegah kedipan visual tersebut, komponen Kanban klien harus mengikatkan daftar kartu ke state optimistik (`optimisticTasks`), bukan ke prop `initialTasks` mentah. Ketika server selesai memperbarui database dan mengirimkan data segar, React 19 secara cerdas menyelaraskan perbedaan Virtual DOM tanpa memicu unmount kartu.\n\n" +
+                "3. Debouncing Mutasi Jaringan untuk Rapid Consecutive Dragging:\n" +
+                "Jika pengguna menggeser 3 kartu dalam rentang waktu 2 detik, kita tidak boleh mengirimkan 3 mutasi jaringan terpisah yang saling bertumpuk (*race condition*). Kita menerapkan teknik debouncing singkat (misal: 300ms): state visual langsung bergerak seketika di layar, namun pengiriman Server Action ke database ditahan hingga gerakan drag pengguna benar-benar berhenti.",
               code: `// src/components/kanban/debounced-sync.ts
 interface TaskPayload {
   id: string;
@@ -6875,11 +6875,11 @@ export function createDebouncedSync(syncFn: SyncCallback, waitMs = 300) {
             {
               label: "Pola Penanganan Error, Rollback Otomatis, & Notifikasi Toast Pemulihan",
               text: "1. Skenario Kegagalan Transaksi Nyata:\n" +
-                    "Di dunia nyata, mutasi jaringan dapat gagal karena berbagai alasan tak terduga: koneksi internet pengguna terputus saat di perjalanan, token autentikasi sesi JWT kedaluwarsa, atau terjadi konflik hak akses (RLS error 403 Forbidden).\n\n" +
-                    "2. Mekanisme Rollback Otomatis `useOptimistic`:\n" +
-                    "Keunggulan magis dari React 19 `useOptimistic` adalah: jika Server Action yang dibungkus di dalam `startTransition` melempar *error* atau mengembalikan status gagal, React secara otomatis membatalkan proyeksi spekulatif dan merender kembali kartu ke posisi semula sebelum di-drag, **tanpa perlu menulis 1 baris pun kode pembalikan array manual**!\n\n" +
-                    "3. Standar Umpan Balik UX Berbasis Notifikasi Toast:\n" +
-                    "Meskipun rollback terjadi secara otomatis, pengguna tidak boleh dibiarkan bingung mengapa kartu mereka tiba-tiba kembali ke kolom lama. Kita wajib memunculkan notifikasi peringatan (menggunakan pustaka Toast seperti Sonner atau Shadcn Toast) yang menginformasikan kegagalan jaringan secara ramah dan menyediakan tombol aksi 'Coba Lagi' (*Retry*).",
+                "Di dunia nyata, mutasi jaringan dapat gagal karena berbagai alasan tak terduga: koneksi internet pengguna terputus saat di perjalanan, token autentikasi sesi JWT kedaluwarsa, atau terjadi konflik hak akses (RLS error 403 Forbidden).\n\n" +
+                "2. Mekanisme Rollback Otomatis `useOptimistic`:\n" +
+                "Keunggulan magis dari React 19 `useOptimistic` adalah: jika Server Action yang dibungkus di dalam `startTransition` melempar *error* atau mengembalikan status gagal, React secara otomatis membatalkan proyeksi spekulatif dan merender kembali kartu ke posisi semula sebelum di-drag, **tanpa perlu menulis 1 baris pun kode pembalikan array manual**!\n\n" +
+                "3. Standar Umpan Balik UX Berbasis Notifikasi Toast:\n" +
+                "Meskipun rollback terjadi secara otomatis, pengguna tidak boleh dibiarkan bingung mengapa kartu mereka tiba-tiba kembali ke kolom lama. Kita wajib memunculkan notifikasi peringatan (menggunakan pustaka Toast seperti Sonner atau Shadcn Toast) yang menginformasikan kegagalan jaringan secara ramah dan menyediakan tombol aksi 'Coba Lagi' (*Retry*).",
               code: `// src/components/kanban/kanban-error-recovery.tsx
 'use client';
 
@@ -6918,20 +6918,20 @@ export async function handlePersistReorder(
           title: "4. Persistensi Urutan Database PostgreSQL & Integrasi Supabase RPC",
           badge: "Pilar 4: Arsitektur Basis Data & Persistensi",
           content: "Tantangan terbesar dalam rekayasa Drag & Drop bukan terletak pada animasi pergeseran kartu di browser, melainkan bagaimana data urutan tersebut disimpan ke dalam database relasional secara efisien, konsisten, dan tahan banting.\n\n" +
-                   "Jika sebuah kolom Todo memiliki ratusan tugas, menggeser satu kartu dari posisi paling bawah ke posisi paling atas tidak boleh memicu ratusan perintah `UPDATE` individual (anti-pattern N+1 query yang membebani koneksi database). Kita membedah dua pendekatan arsitektur data: **Integer Sequence Reindexing** berbasis Stored Procedure (RPC) PostgreSQL dan **Fractional Indexing (Lexorank)**, serta mengintegrasikannya secara aman dengan Next.js 16 Server Actions.",
+            "Jika sebuah kolom Todo memiliki ratusan tugas, menggeser satu kartu dari posisi paling bawah ke posisi paling atas tidak boleh memicu ratusan perintah `UPDATE` individual (anti-pattern N+1 query yang membebani koneksi database). Kita membedah dua pendekatan arsitektur data: **Integer Sequence Reindexing** berbasis Stored Procedure (RPC) PostgreSQL dan **Fractional Indexing (Lexorank)**, serta mengintegrasikannya secara aman dengan Next.js 16 Server Actions.",
           subpoints: [
             {
               label: "Komparasi Skema Urutan: Integer Indexing O(N) vs Fractional Indexing / Lexorank O(1)",
               text: "1. Model Konvensional Integer Reordering (`position INT` atau `sort_order INT`):\n" +
-                    "- Setiap kartu memiliki nomor urut bulat rapat (misal: 1, 2, 3, 4, 5).\n" +
-                    "- Saat kartu nomor 5 dipindahkan ke posisi 2, maka kartu posisi 2, 3, dan 4 harus digeser bertambah 1 (+1). Ini menuntut operasi pembaruan beberapa baris (*batch update* O(N)).\n" +
-                    "- Kelebihan: Sangat mudah dipahami, kueri pengurutan SQL murni `ORDER BY position ASC` berjalan sangat cepat dengan indeks B-Tree standar.\n\n" +
-                    "2. Model Modern Fractional Indexing / Lexorank (Midpoint Calculation):\n" +
-                    "- Alih-alih bilangan bulat rapat, posisi disimpan sebagai bilangan pecahan mengambang (*floating point*) atau string alfanumerik leksikografis (seperti algoritma Jira Lexorank).\n" +
-                    "- Saat kartu disisipkan di antara posisi `10.0` dan `20.0`, posisinya dihitung dari titik tengah: `(10.0 + 20.0) / 2 = 15.0`. Hanya **1 baris** yang perlu di-update di database (kompleksitas O(1) tunggal)!\n" +
-                    "- Kelemahan: Memerlukan penanganan presisi floating point (risiko batas pecahan mikroskopis setelah ratusan kali penyisipan di titik yang sama) yang menuntut proses *rebalancing* berkala.\n\n" +
-                    "3. Matriks Keputusan Rekayasa Proyek:\n" +
-                    "Untuk aplikasi skala tugas perkuliahan dan tim kerja hingga ribuan item per kolom, **Integer Reindexing dengan Stored Procedure PostgreSQL** adalah solusi paling pragmatis, kokoh, dan bebas dari kerumitan floating precision limit.",
+                "- Setiap kartu memiliki nomor urut bulat rapat (misal: 1, 2, 3, 4, 5).\n" +
+                "- Saat kartu nomor 5 dipindahkan ke posisi 2, maka kartu posisi 2, 3, dan 4 harus digeser bertambah 1 (+1). Ini menuntut operasi pembaruan beberapa baris (*batch update* O(N)).\n" +
+                "- Kelebihan: Sangat mudah dipahami, kueri pengurutan SQL murni `ORDER BY position ASC` berjalan sangat cepat dengan indeks B-Tree standar.\n\n" +
+                "2. Model Modern Fractional Indexing / Lexorank (Midpoint Calculation):\n" +
+                "- Alih-alih bilangan bulat rapat, posisi disimpan sebagai bilangan pecahan mengambang (*floating point*) atau string alfanumerik leksikografis (seperti algoritma Jira Lexorank).\n" +
+                "- Saat kartu disisipkan di antara posisi `10.0` dan `20.0`, posisinya dihitung dari titik tengah: `(10.0 + 20.0) / 2 = 15.0`. Hanya **1 baris** yang perlu di-update di database (kompleksitas O(1) tunggal)!\n" +
+                "- Kelemahan: Memerlukan penanganan presisi floating point (risiko batas pecahan mikroskopis setelah ratusan kali penyisipan di titik yang sama) yang menuntut proses *rebalancing* berkala.\n\n" +
+                "3. Matriks Keputusan Rekayasa Proyek:\n" +
+                "Untuk aplikasi skala tugas perkuliahan dan tim kerja hingga ribuan item per kolom, **Integer Reindexing dengan Stored Procedure PostgreSQL** adalah solusi paling pragmatis, kokoh, dan bebas dari kerumitan floating precision limit.",
               code: `-- supabase/migrations/04_kanban_tasks_schema.sql
 -- 1. Pastikan kolom status, position, user_id, dan updated_at tersedia
 ALTER TABLE public.tasks
@@ -6968,11 +6968,11 @@ ALTER TABLE public.tasks ENABLE ROW LEVEL SECURITY;`,
             {
               label: "Stored Procedure PostgreSQL (RPC) untuk Atomic Batch Reordering via jsonb_to_recordset",
               text: "1. Mengapa Single Loop Update di Browser adalah Anti-Pattern Fatal:\n" +
-                    "Mengeksekusi perulangan `for (const item of reordered) await supabase.from('tasks').update(...)` langsung dari browser menimbulkan 3 bahaya besar: memicu puluhan HTTP request terpisah (N+1 query), menghabiskan kuota koneksi serverless Supabase, dan jika koneksi internet terputus di tengah perulangan, urutan data di database akan korup dan berantakan (*inconsistent state*).\n\n" +
-                    "2. Prinsip Transaksi Atomik (ACID Transaction):\n" +
-                    "Seluruh pembaruan urutan kartu harus dieksekusi dengan prinsip 'semua berhasil atau semua gagal sama sekali' (*all-or-nothing*). Ini diwujudkan dengan membuat Stored Procedure (fungsi database) di PostgreSQL bernama `reorder_kanban_tasks`.\n\n" +
-                    "3. Mengurai Array JSON Menggunakan `jsonb_to_recordset`:\n" +
-                    "Fungsi PostgreSQL menerima parameter tunggal bertipe `JSONB` yang memuat array objek `[{ id, status, position }]`. Di dalam fungsi, fungsi bawaan `jsonb_to_recordset` mengubah array JSON tersebut menjadi tabel sementara (*virtual recordset*) secara instan dalam memori RAM PostgreSQL, lalu melakukan `UPDATE ... FROM` dalam **1 perintah SQL tunggal** berkecepatan mikrodetik.",
+                "Mengeksekusi perulangan `for (const item of reordered) await supabase.from('tasks').update(...)` langsung dari browser menimbulkan 3 bahaya besar: memicu puluhan HTTP request terpisah (N+1 query), menghabiskan kuota koneksi serverless Supabase, dan jika koneksi internet terputus di tengah perulangan, urutan data di database akan korup dan berantakan (*inconsistent state*).\n\n" +
+                "2. Prinsip Transaksi Atomik (ACID Transaction):\n" +
+                "Seluruh pembaruan urutan kartu harus dieksekusi dengan prinsip 'semua berhasil atau semua gagal sama sekali' (*all-or-nothing*). Ini diwujudkan dengan membuat Stored Procedure (fungsi database) di PostgreSQL bernama `reorder_kanban_tasks`.\n\n" +
+                "3. Mengurai Array JSON Menggunakan `jsonb_to_recordset`:\n" +
+                "Fungsi PostgreSQL menerima parameter tunggal bertipe `JSONB` yang memuat array objek `[{ id, status, position }]`. Di dalam fungsi, fungsi bawaan `jsonb_to_recordset` mengubah array JSON tersebut menjadi tabel sementara (*virtual recordset*) secara instan dalam memori RAM PostgreSQL, lalu melakukan `UPDATE ... FROM` dalam **1 perintah SQL tunggal** berkecepatan mikrodetik.",
               code: `-- supabase/migrations/04_kanban_reorder_rpc.sql
 -- Lepas fungsi versi lama bila signature/return type pernah berbeda (mencegah error 42P13)
 DROP FUNCTION IF EXISTS public.reorder_kanban_tasks(JSONB);
@@ -7020,11 +7020,11 @@ GRANT EXECUTE ON FUNCTION public.reorder_kanban_tasks(JSONB) TO authenticated;`,
             {
               label: "Integrasi Next.js 16 Server Actions dengan Supabase RPC, Zod Validation, & revalidatePath",
               text: "1. Arsitektur Pemanggilan `supabase.rpc()` di Sisi Server:\n" +
-                    "Server Action `reorderTasksAction` bertindak sebagai gerbang aman (*secure gateway*) yang menghubungkan peramban klien dengan Stored Procedure database. Menggunakan `@supabase/ssr` berbasis `async cookies()`, Server Action menjamin identitas pengguna diautentikasi secara sah sebelum RPC dipanggil.\n\n" +
-                    "2. Validasi Skema Payload Ketat Menggunakan Zod:\n" +
-                    "Sebelum data dikirim ke PostgreSQL, payload array divalidasi secara ketat: memastikan setiap elemen memiliki format UUID v4 yang valid, status kolom yang diizinkan (`todo`, `in_progress`, `done`), dan nilai posisi bertipe angka non-negatif (`z.number().int().min(0)`).\n\n" +
-                    "3. Revalidasi Cache Terkendali (`revalidatePath`):\n" +
-                    "Setelah RPC berhasil dieksekusi, Server Action memanggil `revalidatePath('/tasks/kanban')` dan `revalidatePath('/tasks')`. Next.js 16 menandai cache rute tersebut sebagai usang dan menyegarkan data server di latar belakang tanpa mengganggu jalannya animasi drag and drop yang sedang dinikmati pengguna.",
+                "Server Action `reorderTasksAction` bertindak sebagai gerbang aman (*secure gateway*) yang menghubungkan peramban klien dengan Stored Procedure database. Menggunakan `@supabase/ssr` berbasis `async cookies()`, Server Action menjamin identitas pengguna diautentikasi secara sah sebelum RPC dipanggil.\n\n" +
+                "2. Validasi Skema Payload Ketat Menggunakan Zod:\n" +
+                "Sebelum data dikirim ke PostgreSQL, payload array divalidasi secara ketat: memastikan setiap elemen memiliki format UUID v4 yang valid, status kolom yang diizinkan (`todo`, `in_progress`, `done`), dan nilai posisi bertipe angka non-negatif (`z.number().int().min(0)`).\n\n" +
+                "3. Revalidasi Cache Terkendali (`revalidatePath`):\n" +
+                "Setelah RPC berhasil dieksekusi, Server Action memanggil `revalidatePath('/tasks/kanban')` dan `revalidatePath('/tasks')`. Next.js 16 menandai cache rute tersebut sebagai usang dan menyegarkan data server di latar belakang tanpa mengganggu jalannya animasi drag and drop yang sedang dinikmati pengguna.",
               code: `// src/actions/kanban.ts
 'use server';
 
@@ -8368,18 +8368,18 @@ Cari berkas Navbar aktif dan eksekusi seluruh pembaruan 4 berkas di atas secara 
           title: "1. Arsitektur Media Serverless & CDN Edge Delivery (Cloudinary vs DB BLOB)",
           badge: "Pilar 1: Arsitektur Media Serverless",
           content: "Dalam rekayasa sistem terdistribusi modern, aset media (citra digital, video, dokumen PDF) memiliki karakteristik komputasi yang bertolak belakang dengan data transaksional relasional. Menyatukan keduanya dalam satu basis data monolitik adalah sumber utama kegagalan skalabilitas sistem (*system scalability failure*).\n\n" +
-                   "Pada platform *Serverless* seperti Vercel dan Supabase, batasan komputasi semakin nyata: memori eksekusi fungsi FaaS dibatasi (1024–3008 MB), ukuran payload HTTP dibatasi maksimal 4.5 MB, dan durasi eksekusi dipatok maksimal 10–15 detik. Mengalirkan byte biner media melalui serverless backend memicu *memory leak*, kehabisan *bandwidth pool*, dan memblokir thread eksekusi I/O.\n\n" +
-                   "Solusi baku industri adalah menerapkan **Dedicated AI Media CDN**: komputasi penyimpanan dan transformasi dialihkan sepenuhnya ke penyedia CDN terspesialisasi (Cloudinary), sementara basis data relasional (Supabase) hanya menyimpan pointer identitas string (`public_id`) yang berukuran beberapa puluh byte saja.",
+            "Pada platform *Serverless* seperti Vercel dan Supabase, batasan komputasi semakin nyata: memori eksekusi fungsi FaaS dibatasi (1024–3008 MB), ukuran payload HTTP dibatasi maksimal 4.5 MB, dan durasi eksekusi dipatok maksimal 10–15 detik. Mengalirkan byte biner media melalui serverless backend memicu *memory leak*, kehabisan *bandwidth pool*, dan memblokir thread eksekusi I/O.\n\n" +
+            "Solusi baku industri adalah menerapkan **Dedicated AI Media CDN**: komputasi penyimpanan dan transformasi dialihkan sepenuhnya ke penyedia CDN terspesialisasi (Cloudinary), sementara basis data relasional (Supabase) hanya menyimpan pointer identitas string (`public_id`) yang berukuran beberapa puluh byte saja.",
           subpoints: [
             {
               label: "Mengapa BLOB Database & Penyimpanan Lokal Anti-Pattern pada Serverless FaaS?",
               text: "1. Bahaya Kolom BYTEA / BLOB di Database Relasional:\n" +
-                    "Menyimpan file biner 3 MB langsung ke dalam kolom PostgreSQL memicu fenomena Database Bloat. Ukuran database yang awalnya 50 MB dapat melonjak menjadi 50 GB dalam beberapa minggu. Hal ini menyebabkan:\n" +
-                    "- Operasi pencadangan data (`pg_dump`) menjadi sangat lambat (berjam-jam alih-alih detik).\n" +
-                    "- Penurunan drastis performa buffer pool RAM database karena halaman memori dipenuhi byte gambar statis alih-alih indeks B-Tree yang sering diakses.\n" +
-                    "- Melewati kuota tier gratis database secara prematur.\n\n" +
-                    "2. Sifat Efemeral Serverless Filesystem (/tmp):\n" +
-                    "Pada fungsi serverless (Vercel Functions), sistem file lokal bersifat *stateless* dan *ephemeral* (hanya bertahan selama container aktif). Menulis file ke disk lokal (`fs.writeFileSync`) akan hilang seketika saat container dimatikan (*cold shutdown*).",
+                "Menyimpan file biner 3 MB langsung ke dalam kolom PostgreSQL memicu fenomena Database Bloat. Ukuran database yang awalnya 50 MB dapat melonjak menjadi 50 GB dalam beberapa minggu. Hal ini menyebabkan:\n" +
+                "- Operasi pencadangan data (`pg_dump`) menjadi sangat lambat (berjam-jam alih-alih detik).\n" +
+                "- Penurunan drastis performa buffer pool RAM database karena halaman memori dipenuhi byte gambar statis alih-alih indeks B-Tree yang sering diakses.\n" +
+                "- Melewati kuota tier gratis database secara prematur.\n\n" +
+                "2. Sifat Efemeral Serverless Filesystem (/tmp):\n" +
+                "Pada fungsi serverless (Vercel Functions), sistem file lokal bersifat *stateless* dan *ephemeral* (hanya bertahan selama container aktif). Menulis file ke disk lokal (`fs.writeFileSync`) akan hilang seketika saat container dimatikan (*cold shutdown*).",
               code: `// ❌ ANTI-PATTERN: Menyimpan Base64 / BLOB ke Database Supabase
 // Membengkakkan ukuran database hingga puluhan Gigabyte!
 const { data, error } = await supabase
@@ -8403,12 +8403,12 @@ const { data, error } = await supabase
             {
               label: "Arsitektur Multi-Tier & Global Edge Caching Cloudinary",
               text: "1. Tiga Lapisan Arsitektur Pengiriman Media:\n" +
-                    "Cloudinary mengadopsi topologi pengiriman multi-tier:\n" +
-                    "- **Tier 1: Global Edge POPs (Points of Presence)**: Jaringan server cache Akamai, Fastly, dan CloudFront di ratusan kota di seluruh dunia. Permintaan gambar disajikan dari lokasi fisik terdekat dengan pengguna (latensi < 25ms).\n" +
-                    "- **Tier 2: Origin Shield**: Lapisan perantara yang melindungi datacenter utama dari lonjakan trafik serentak (*thundering herd problem*).\n" +
-                    "- **Tier 3: Cloudinary AI Transformation Engine & Object Storage**: Klaster komputasi GPU/CPU yang mengeksekusi kompresi, cropping, dan konversi format saat terjadi Cache MISS.\n\n" +
-                    "2. Mekanisme Cache HIT vs Cache MISS:\n" +
-                    "Saat URL gambar diminta untuk pertama kali, terjadi Cache MISS (~280ms) di mana Cloudinary mentranskode gambar secara on-the-fly. Seluruh permintaan berikutnya dari peramban manapun akan langsung dijawab oleh Edge POP sebagai Cache HIT (~18ms) dengan biaya komputasi 0.",
+                "Cloudinary mengadopsi topologi pengiriman multi-tier:\n" +
+                "- **Tier 1: Global Edge POPs (Points of Presence)**: Jaringan server cache Akamai, Fastly, dan CloudFront di ratusan kota di seluruh dunia. Permintaan gambar disajikan dari lokasi fisik terdekat dengan pengguna (latensi < 25ms).\n" +
+                "- **Tier 2: Origin Shield**: Lapisan perantara yang melindungi datacenter utama dari lonjakan trafik serentak (*thundering herd problem*).\n" +
+                "- **Tier 3: Cloudinary AI Transformation Engine & Object Storage**: Klaster komputasi GPU/CPU yang mengeksekusi kompresi, cropping, dan konversi format saat terjadi Cache MISS.\n\n" +
+                "2. Mekanisme Cache HIT vs Cache MISS:\n" +
+                "Saat URL gambar diminta untuk pertama kali, terjadi Cache MISS (~280ms) di mana Cloudinary mentranskode gambar secara on-the-fly. Seluruh permintaan berikutnya dari peramban manapun akan langsung dijawab oleh Edge POP sebagai Cache HIT (~18ms) dengan biaya komputasi 0.",
               code: `// HTTP Response Headers dari Cloudinary Edge CDN
 HTTP/2 200 OK
 content-type: image/webp
@@ -8423,12 +8423,12 @@ access-control-allow-origin: *`,
             {
               label: "Format Otomatis (f_auto) & Kompresi Cerdas (q_auto) Berbasis AI",
               text: "1. Negosiasi Konten Dinamis via `f_auto`:\n" +
-                    "Parameter `f_auto` membaca header HTTP peramban `Accept: image/avif,image/webp,*/*`. Jika peramban mendukung format AVIF (Next-Gen), Cloudinary secara dinamis mengirimkan AVIF. Jika peramban versi lama (misal Safari lama), Cloudinary otomatis jatuh kembali ke WebP atau JPEG tanpa perlu perubahan kode di aplikasi!\n\n" +
-                    "2. Kompresi Kualitas Perseptual `q_auto`:\n" +
-                    "Alih-alih menggunakan angka statis (misal kompresi 80% yang sering merusak gradien halus atau over-compress teks), algoritma AI `q_auto` menganalisis frekuensi spasial gambar menggunakan metrik SSIM (Structural Similarity Index Measure):\n" +
-                    "- Mengompres area datar/latar belakang secara agresif.\n" +
-                    "- Menjaga ketajaman tepi teks dan kontur wajah manusia.\n" +
-                    "- Menghasilkan penghematan bobot file rata-rata 60–85% tanpa perbedaan yang dapat dideteksi oleh mata manusia.",
+                "Parameter `f_auto` membaca header HTTP peramban `Accept: image/avif,image/webp,*/*`. Jika peramban mendukung format AVIF (Next-Gen), Cloudinary secara dinamis mengirimkan AVIF. Jika peramban versi lama (misal Safari lama), Cloudinary otomatis jatuh kembali ke WebP atau JPEG tanpa perlu perubahan kode di aplikasi!\n\n" +
+                "2. Kompresi Kualitas Perseptual `q_auto`:\n" +
+                "Alih-alih menggunakan angka statis (misal kompresi 80% yang sering merusak gradien halus atau over-compress teks), algoritma AI `q_auto` menganalisis frekuensi spasial gambar menggunakan metrik SSIM (Structural Similarity Index Measure):\n" +
+                "- Mengompres area datar/latar belakang secara agresif.\n" +
+                "- Menjaga ketajaman tepi teks dan kontur wajah manusia.\n" +
+                "- Menghasilkan penghematan bobot file rata-rata 60–85% tanpa perbedaan yang dapat dideteksi oleh mata manusia.",
               code: `// Contoh URL Transformasi Cloudinary: Otomatisasi Format & Kualitas
 // Sintaks: https://res.cloudinary.com/<cloud_name>/image/upload/<transformasi>/<public_id>
 
@@ -8462,17 +8462,17 @@ https://res.cloudinary.com/kampus/image/upload/f_auto,q_auto/sample.jpg`,
           title: "2. Pipeline Unggah Aset: Client-Side Direct Upload vs Signed Server Actions",
           badge: "Pilar 2: Pipeline Unggah & Otorisasi",
           content: "Tantangan terbesar dalam arsitektur media serverless adalah bagaimana mengunggah file berukuran besar secara aman tanpa mengekspos kredensial rahasia (*secret credentials*) ke peramban publik.\n\n" +
-                   "Cloudinary menyediakan dua model arsitektur unggah: **Unsigned Upload Presets** dan **Signed Upload Presets**. Memahami trade-off keamanan antara keduanya sangat krusial bagi mahasiswa untuk membangun aplikasi yang aman dari serangan eksploitasi kuota (*denial-of-wallet / storage exhaustion*).\n\n" +
-                   "Di pilar ini, kita mempelajari bagaimana memadukan pustaka resmi `next-cloudinary` dengan pola komposisi Next.js 16 Server Components dan Server Actions penandatangan signature kriptografis berbasis HMAC SHA-1.",
+            "Cloudinary menyediakan dua model arsitektur unggah: **Unsigned Upload Presets** dan **Signed Upload Presets**. Memahami trade-off keamanan antara keduanya sangat krusial bagi mahasiswa untuk membangun aplikasi yang aman dari serangan eksploitasi kuota (*denial-of-wallet / storage exhaustion*).\n\n" +
+            "Di pilar ini, kita mempelajari bagaimana memadukan pustaka resmi `next-cloudinary` dengan pola komposisi Next.js 16 Server Components dan Server Actions penandatangan signature kriptografis berbasis HMAC SHA-1.",
           subpoints: [
             {
               label: "Direct Client Upload via <CldUploadWidget>: Zero-Compute Serverless",
               text: "1. Mekanisme Zero-Compute:\n" +
-                    "Dalam pola Direct Upload, peramban membuka koneksi HTTP multipart/form-data langsung ke endpoint API Cloudinary (`https://api.cloudinary.com/v1_1/<cloud_name>/image/upload`). Paket data biner mengalir langsung dari kartu jaringan klien ke penyimpanan cloud tanpa melewati server Vercel.\n\n" +
-                    "2. Komponen `<CldUploadWidget>`:\n" +
-                    "`next-cloudinary` membungkus widget interaktif resmi Cloudinary ke dalam komponen React deklaratif. Komponen ini menangani drag-and-drop file lokal, cropping visual sebelum upload, validasi format berkas (.jpg, .png, .webp), dan indikator progres unggah secara otomatis.\n\n" +
-                    "3. Siklus Callback `onSuccess`:\n" +
-                    "Setelah unggahan berhasil, Cloudinary mengembalikan objek JSON berisi metadata aset (`public_id`, `secure_url`, `width`, `height`, `format`). Callback `onSuccess` menerima payload ini di sisi klien untuk kemudian dikirimkan ke database Supabase.",
+                "Dalam pola Direct Upload, peramban membuka koneksi HTTP multipart/form-data langsung ke endpoint API Cloudinary (`https://api.cloudinary.com/v1_1/<cloud_name>/image/upload`). Paket data biner mengalir langsung dari kartu jaringan klien ke penyimpanan cloud tanpa melewati server Vercel.\n\n" +
+                "2. Komponen `<CldUploadWidget>`:\n" +
+                "`next-cloudinary` membungkus widget interaktif resmi Cloudinary ke dalam komponen React deklaratif. Komponen ini menangani drag-and-drop file lokal, cropping visual sebelum upload, validasi format berkas (.jpg, .png, .webp), dan indikator progres unggah secara otomatis.\n\n" +
+                "3. Siklus Callback `onSuccess`:\n" +
+                "Setelah unggahan berhasil, Cloudinary mengembalikan objek JSON berisi metadata aset (`public_id`, `secure_url`, `width`, `height`, `format`). Callback `onSuccess` menerima payload ini di sisi klien untuk kemudian dikirimkan ke database Supabase.",
               code: `// src/components/media/media-upload-widget.tsx
 'use client';
 
@@ -8525,15 +8525,15 @@ export function MediaUploadWidget({ onUploadSuccess }: MediaUploadWidgetProps) {
             {
               label: "Unsigned Upload Presets vs Signed Upload Presets (HMAC SHA-1 Signature)",
               text: "1. Unsigned Upload Presets:\n" +
-                    "- Tidak memerlukan tanda tangan server.\n" +
-                    "- Cukup menyertakan string preset publik (misal: `tasks_preset`).\n" +
-                    "- Kelebihan: implementasi sangat cepat dan mudah.\n" +
-                    "- Kekurangan: siapa pun yang menginspeksi network tab dapat menyalin preset dan mengunggah gambar ke akun Cloudinary Anda hingga kuota habis.\n\n" +
-                    "2. Signed Upload Presets (Standar Enterprise):\n" +
-                    "- Klien wajib meminta tanda tangan digital (*cryptographic signature*) ke server sebelum mengunggah.\n" +
-                    "- Server Action mengecek sesi autentikasi pengguna (`await createClient()`).\n" +
-                    "- Server menghitung hash HMAC SHA-1 dari gabungan parameter unggah (timestamp, folder, tags) menggunakan `CLOUDINARY_API_SECRET` yang dirahasiakan di server.\n" +
-                    "- Cloudinary memverifikasi signature ini; jika timestamp kedaluwarsa atau hash tidak cocok, unggahan langsung ditolak dengan `401 Unauthorized`.",
+                "- Tidak memerlukan tanda tangan server.\n" +
+                "- Cukup menyertakan string preset publik (misal: `tasks_preset`).\n" +
+                "- Kelebihan: implementasi sangat cepat dan mudah.\n" +
+                "- Kekurangan: siapa pun yang menginspeksi network tab dapat menyalin preset dan mengunggah gambar ke akun Cloudinary Anda hingga kuota habis.\n\n" +
+                "2. Signed Upload Presets (Standar Enterprise):\n" +
+                "- Klien wajib meminta tanda tangan digital (*cryptographic signature*) ke server sebelum mengunggah.\n" +
+                "- Server Action mengecek sesi autentikasi pengguna (`await createClient()`).\n" +
+                "- Server menghitung hash HMAC SHA-1 dari gabungan parameter unggah (timestamp, folder, tags) menggunakan `CLOUDINARY_API_SECRET` yang dirahasiakan di server.\n" +
+                "- Cloudinary memverifikasi signature ini; jika timestamp kedaluwarsa atau hash tidak cocok, unggahan langsung ditolak dengan `401 Unauthorized`.",
               code: `// src/actions/cloudinary.ts
 'use server';
 
@@ -8576,11 +8576,11 @@ export async function generateUploadSignature(folder: string = 'tasks') {
             {
               label: "Arsitektur Schema Supabase: Menyimpan public_id vs Hardcoded URL",
               text: "1. Anti-Pattern: Menyimpan URL Penuh di Database:\n" +
-                    "Banyak developer pemula menyimpan string lengkap `https://res.cloudinary.com/kampus/image/upload/v171720/tasks/foto.jpg` ke kolom database. Ini adalah anti-pattern fatal:\n" +
-                    "- Jika Anda mengubah Cloud Name atau mengaktifkan Custom Domain (misal `cdn.kampus.ac.id`), seluruh ribuan baris database menjadi *broken link* dan wajib dimigrasi dengan skrip SQL berbahaya.\n" +
-                    "- Parameter transformasi terkunci permanen di database dan tidak dapat diubah secara dinamis di level komponen frontend.\n\n" +
-                    "2. Best Practice: Simpan Hanya `public_id`:\n" +
-                    "Cukup simpan string identifier relatif: `'tasks/foto_v1'`. Di sisi frontend, komponen `<CldImage src={task.image_public_id} />` secara otomatis mengkombinasikan cloud name dari environment variable dan parameter transformasi sesuai kebutuhan antarmuka layar peramban saat itu.",
+                "Banyak developer pemula menyimpan string lengkap `https://res.cloudinary.com/kampus/image/upload/v171720/tasks/foto.jpg` ke kolom database. Ini adalah anti-pattern fatal:\n" +
+                "- Jika Anda mengubah Cloud Name atau mengaktifkan Custom Domain (misal `cdn.kampus.ac.id`), seluruh ribuan baris database menjadi *broken link* dan wajib dimigrasi dengan skrip SQL berbahaya.\n" +
+                "- Parameter transformasi terkunci permanen di database dan tidak dapat diubah secara dinamis di level komponen frontend.\n\n" +
+                "2. Best Practice: Simpan Hanya `public_id`:\n" +
+                "Cukup simpan string identifier relatif: `'tasks/foto_v1'`. Di sisi frontend, komponen `<CldImage src={task.image_public_id} />` secara otomatis mengkombinasikan cloud name dari environment variable dan parameter transformasi sesuai kebutuhan antarmuka layar peramban saat itu.",
               code: `-- supabase/migrations/05_tasks_media_schema.sql
 -- Tambahkan kolom penyimpanan media terstruktur pada tabel tasks
 ALTER TABLE public.tasks
@@ -8615,17 +8615,17 @@ WHERE image_public_id IS NOT NULL;`,
           title: "3. Transformasi Gambar Dinamis Berbasis AI & Smart Cropping (<CldImage>)",
           badge: "Pilar 3: AI Transformations & Web Vitals",
           content: "Keunggulan utama Cloudinary dibanding penyimpanan objek mentah biasa (seperti AWS S3 atau Supabase Storage polos) terletak pada kemampuan **Programmable Media Engine** berbasis kecerdasan buatan (*AI-driven image processing*).\n\n" +
-                   "Setiap manipulasi gambar—mulai dari deteksi wajah, penghapusan latar belakang, restorasi resolusi super, hingga pengubahan rasio aspek—dapat dieksekusi secara deklaratif melalui parameter URL tanpa perlu menulis script kompresi manual dengan pustaka seperti `Sharp` atau `ImageMagick` di backend.\n\n" +
-                   "Pada ekosistem Next.js 16, komponen `<CldImage>` dari pustaka `next-cloudinary` bertindak sebagai pembungkus cerdas di atas komponen inti `next/image`, memberikan skor performa **Google Core Web Vitals** sempurna dengan Cumulative Layout Shift (CLS = 0.00).",
+            "Setiap manipulasi gambar—mulai dari deteksi wajah, penghapusan latar belakang, restorasi resolusi super, hingga pengubahan rasio aspek—dapat dieksekusi secara deklaratif melalui parameter URL tanpa perlu menulis script kompresi manual dengan pustaka seperti `Sharp` atau `ImageMagick` di backend.\n\n" +
+            "Pada ekosistem Next.js 16, komponen `<CldImage>` dari pustaka `next-cloudinary` bertindak sebagai pembungkus cerdas di atas komponen inti `next/image`, memberikan skor performa **Google Core Web Vitals** sempurna dengan Cumulative Layout Shift (CLS = 0.00).",
           subpoints: [
             {
               label: "Gravitasi Wajah Otomatis (c_fill, g_face / g_auto) & Rekayasa Aspek Rasio",
               text: "1. Masalah Klasik Headless Avatar:\n" +
-                    "Saat foto vertikal (3:4) dipotong menjadi kotak (1:1) dengan cropping tengah biasa (`g_center`), kepala orang sering terpotong di tepi atas, hanya menyisakan bagian leher dan dada. Ini adalah cacat visual yang sering merusak profesionalitas aplikasi profil pengguna.\n\n" +
-                    "2. Solusi AI Face Detection (`g_face`):\n" +
-                    "Cloudinary menjalankan model Computer Vision pada tier Origin untuk mendeteksi koordinat mata dan wajah manusia di dalam foto. Parameter `c_fill, g_face` memerintahkan algoritma untuk memusatkan bingkai cropping tepat di sekitar wajah dengan margin padding yang seimbang.\n\n" +
-                    "3. Gravitasi Salience (`g_auto`):\n" +
-                    "Jika gambar tidak memuat wajah manusia (misal: foto produk sepatu, lanskap arsitektur, atau mobil), parameter `g_auto` secara cerdas mendeteksi objek dengan kontras dan detail tertinggi sebagai titik fokus pemotongan.",
+                "Saat foto vertikal (3:4) dipotong menjadi kotak (1:1) dengan cropping tengah biasa (`g_center`), kepala orang sering terpotong di tepi atas, hanya menyisakan bagian leher dan dada. Ini adalah cacat visual yang sering merusak profesionalitas aplikasi profil pengguna.\n\n" +
+                "2. Solusi AI Face Detection (`g_face`):\n" +
+                "Cloudinary menjalankan model Computer Vision pada tier Origin untuk mendeteksi koordinat mata dan wajah manusia di dalam foto. Parameter `c_fill, g_face` memerintahkan algoritma untuk memusatkan bingkai cropping tepat di sekitar wajah dengan margin padding yang seimbang.\n\n" +
+                "3. Gravitasi Salience (`g_auto`):\n" +
+                "Jika gambar tidak memuat wajah manusia (misal: foto produk sepatu, lanskap arsitektur, atau mobil), parameter `g_auto` secara cerdas mendeteksi objek dengan kontras dan detail tertinggi sebagai titik fokus pemotongan.",
               code: `// src/components/users/user-avatar.tsx
 'use client';
 
@@ -8658,11 +8658,11 @@ export function UserAvatar({ publicId, name }: { publicId?: string; name: string
             {
               label: "Generative AI Features: Generative Fill, Background Removal & Colorize",
               text: "1. Generative Fill (`b_gen_fill`):\n" +
-                    "Terkadang pengguna mengunggah foto vertikal, namun desain aplikasi membutuhkan banner lanskap horizontal (16:9). Alih-alih menambahkan bar hitam jelek di kiri dan kanan (*pillarbox*), model difusi AI Cloudinary dapat melakukan *outpainting*—mengisi ruang kosong di samping foto dengan pemandangan latar belakang sintetis yang menyatu secara alami!\n\n" +
-                    "2. AI Background Removal (`e_background_removal`):\n" +
-                    "Menghilangkan latar belakang ruangan yang berantakan dari foto produk atau avatar secara instan, menghasilkan file PNG/WebP transparan murni dalam satu parameter URL.\n\n" +
-                    "3. Generative Replace (`e_gen_replace`):\n" +
-                    "Mengganti objek spesifik di dalam foto menggunakan instruksi prompt teks (misal: mengganti warna baju atau latar belakang cuaca).",
+                "Terkadang pengguna mengunggah foto vertikal, namun desain aplikasi membutuhkan banner lanskap horizontal (16:9). Alih-alih menambahkan bar hitam jelek di kiri dan kanan (*pillarbox*), model difusi AI Cloudinary dapat melakukan *outpainting*—mengisi ruang kosong di samping foto dengan pemandangan latar belakang sintetis yang menyatu secara alami!\n\n" +
+                "2. AI Background Removal (`e_background_removal`):\n" +
+                "Menghilangkan latar belakang ruangan yang berantakan dari foto produk atau avatar secara instan, menghasilkan file PNG/WebP transparan murni dalam satu parameter URL.\n\n" +
+                "3. Generative Replace (`e_gen_replace`):\n" +
+                "Mengganti objek spesifik di dalam foto menggunakan instruksi prompt teks (misal: mengganti warna baju atau latar belakang cuaca).",
               code: `// Contoh Sintaks URL Cloudinary Generative AI
 // 1. Generative Fill: Mengubah foto produk 1:1 menjadi banner 16:9 tanpa black bars
 https://res.cloudinary.com/kampus/image/upload/c_pad,b_gen_fill,ar_16:9,w_1200/products/shoes.jpg
@@ -8675,11 +8675,11 @@ https://res.cloudinary.com/kampus/image/upload/e_background_removal/products/hea
             {
               label: "Optimasi Next.js 16 <CldImage>: Remote Patterns, Responsive Srcset & Placeholder Blur",
               text: "1. Konfigurasi `next.config.ts` (remotePatterns):\n" +
-                    "Next.js 16 mewajibkan deklarasi domain eksternal di file konfigurasi root untuk mencegah serangan SSRF (Server-Side Request Forgery). Kita wajib mendaftarkan host `res.cloudinary.com`.\n\n" +
-                    "2. Otomatisasi Atribut `srcset` Responsif:\n" +
-                    "Komponen `<CldImage>` membaca viewport layar peramban dan secara otomatis menghasilkan puluhan variasi lebar gambar (`w_390`, `w_768`, `w_1200`). Smartphone hanya mengunduh gambar 48 KB, sedangkan monitor 4K mengunduh gambar resolusi tinggi, menghemat bandwidth seluler pengguna secara masif.\n\n" +
-                    "3. Low Quality Image Placeholder (LQIP) Blur-up (Zero CLS):\n" +
-                    "Dengan menyertakan prop `placeholder=\"blur\"`, `<CldImage>` secara otomatis meminta siluet gambar berukuran sangat mini (~800 byte) dengan efek blur ekstrem. Kontainer gambar langsung mengunci dimensinya di DOM sejak frame pertama (CLS = 0.00), lalu bertransisi mulus (*fade-in*) saat gambar utama selesai diunduh.",
+                "Next.js 16 mewajibkan deklarasi domain eksternal di file konfigurasi root untuk mencegah serangan SSRF (Server-Side Request Forgery). Kita wajib mendaftarkan host `res.cloudinary.com`.\n\n" +
+                "2. Otomatisasi Atribut `srcset` Responsif:\n" +
+                "Komponen `<CldImage>` membaca viewport layar peramban dan secara otomatis menghasilkan puluhan variasi lebar gambar (`w_390`, `w_768`, `w_1200`). Smartphone hanya mengunduh gambar 48 KB, sedangkan monitor 4K mengunduh gambar resolusi tinggi, menghemat bandwidth seluler pengguna secara masif.\n\n" +
+                "3. Low Quality Image Placeholder (LQIP) Blur-up (Zero CLS):\n" +
+                "Dengan menyertakan prop `placeholder=\"blur\"`, `<CldImage>` secara otomatis meminta siluet gambar berukuran sangat mini (~800 byte) dengan efek blur ekstrem. Kontainer gambar langsung mengunci dimensinya di DOM sejak frame pertama (CLS = 0.00), lalu bertransisi mulus (*fade-in*) saat gambar utama selesai diunduh.",
               code: `// next.config.ts
 import type { NextConfig } from 'next';
 
@@ -8719,17 +8719,17 @@ export default nextConfig;`,
           title: "4. Keamanan Aset Media, Manajemen Siklus Hidup, & Webhook Notification",
           badge: "Pilar 4: Keamanan & Siklus Hidup Aset",
           content: "Mengunggah aset media ke cloud hanyalah separuh dari siklus hidup rekayasa perangkat lunak. Separuh lainnya yang sering dilupakan pengembang adalah **tata kelola akses data pribadi (*data privacy*)** dan **pembersihan aset sampah (*lifecycle garbage collection*)**.\n\n" +
-                   "Tidak semua gambar boleh diakses bebas oleh publik melalui internet terbuka. Dokumen pribadi seperti bukti pembayaran perbankan, kartu identitas, dan lampiran tugas rahasia wajib diproteksi menggunakan tautan bertanda tangan bertenggat waktu (*expiring signed URLs*).\n\n" +
-                   "Selain itu, ketika seorang pengguna menghapus tugas atau akun di aplikasi, aset fisik di Cloudinary harus dihapus secara sinkron untuk mencegah akumulasi *Zombie Files* yang terus membebani kuota dan biaya penyimpanan bulanan.",
+            "Tidak semua gambar boleh diakses bebas oleh publik melalui internet terbuka. Dokumen pribadi seperti bukti pembayaran perbankan, kartu identitas, dan lampiran tugas rahasia wajib diproteksi menggunakan tautan bertanda tangan bertenggat waktu (*expiring signed URLs*).\n\n" +
+            "Selain itu, ketika seorang pengguna menghapus tugas atau akun di aplikasi, aset fisik di Cloudinary harus dihapus secara sinkron untuk mencegah akumulasi *Zombie Files* yang terus membebani kuota dan biaya penyimpanan bulanan.",
           subpoints: [
             {
               label: "Access Control: Public vs Authenticated vs Restricted Assets",
               text: "1. Tiga Mode Delivery Cloudinary:\n" +
-                    "- **`upload` (Public)**: Aset dapat diakses oleh siapa saja yang memiliki URL publik. Cocok untuk logo aplikasi, avatar profil publik, dan cover postingan blog.\n" +
-                    "- **`authenticated` (Expiring Signed URL)**: Aset disimpan di bucket privat. URL pengiriman wajib menyertakan token hash kriptografis dan parameter kedaluwarsa waktu UNIX (`t_1717204800`). Link hanya valid selama durasi tertentu (misal 10 menit).\n" +
-                    "- **`private` (Restricted)**: Aset diblokir dari seluruh akses URL langsung; hanya dapat diunduh melalui API Admin atau IP Whitelist.\n\n" +
-                    "2. Menghasilkan Tautan Privat Sementara di Server Component:\n" +
-                    "Saat pengguna membuka detail dokumen rahasia, Server Component Next.js memverifikasi otorisasi RLS, lalu menggunakan SDK `cloudinary.url()` dengan opsi `sign_url: true` dan `expires_at` untuk menerbitkan link temporer.",
+                "- **`upload` (Public)**: Aset dapat diakses oleh siapa saja yang memiliki URL publik. Cocok untuk logo aplikasi, avatar profil publik, dan cover postingan blog.\n" +
+                "- **`authenticated` (Expiring Signed URL)**: Aset disimpan di bucket privat. URL pengiriman wajib menyertakan token hash kriptografis dan parameter kedaluwarsa waktu UNIX (`t_1717204800`). Link hanya valid selama durasi tertentu (misal 10 menit).\n" +
+                "- **`private` (Restricted)**: Aset diblokir dari seluruh akses URL langsung; hanya dapat diunduh melalui API Admin atau IP Whitelist.\n\n" +
+                "2. Menghasilkan Tautan Privat Sementara di Server Component:\n" +
+                "Saat pengguna membuka detail dokumen rahasia, Server Component Next.js memverifikasi otorisasi RLS, lalu menggunakan SDK `cloudinary.url()` dengan opsi `sign_url: true` dan `expires_at` untuk menerbitkan link temporer.",
               code: `// src/actions/media-access.ts
 'use server';
 
@@ -8759,9 +8759,9 @@ export async function getPrivateDocumentUrl(publicId: string): Promise<string> {
             {
               label: "Lifecycle & Cleanup: Otomasi Penghapusan Aset Cloudinary saat Row Supabase Dihapus",
               text: "1. Masalah File Zombie (*Orphan Assets*):\n" +
-                    "Jika kita hanya mengeksekusi `DELETE FROM tasks WHERE id = taskId` di database Supabase, baris database memang terhapus, tetapi file gambar seukuran 4 MB tetap tersimpan abadi di Cloudinary CDN. Setelah berbulan-bulan, ribuan file sampah tak bertuan (*zombie assets*) ini akan menghabiskan kuota kredit akun Anda.\n\n" +
-                    "2. Strategi Two-Phase Cleanup di Server Action:\n" +
-                    "Sebelum baris data dihapus dari Supabase, Server Action wajib mengambil `image_public_id` dari baris terkait, memanggil API penghapusan `cloudinary.uploader.destroy(public_id)`, lalu setelah Cloudinary mengonfirmasi `{ result: 'ok' }`, baris data di Supabase baru dihapus secara bersih.",
+                "Jika kita hanya mengeksekusi `DELETE FROM tasks WHERE id = taskId` di database Supabase, baris database memang terhapus, tetapi file gambar seukuran 4 MB tetap tersimpan abadi di Cloudinary CDN. Setelah berbulan-bulan, ribuan file sampah tak bertuan (*zombie assets*) ini akan menghabiskan kuota kredit akun Anda.\n\n" +
+                "2. Strategi Two-Phase Cleanup di Server Action:\n" +
+                "Sebelum baris data dihapus dari Supabase, Server Action wajib mengambil `image_public_id` dari baris terkait, memanggil API penghapusan `cloudinary.uploader.destroy(public_id)`, lalu setelah Cloudinary mengonfirmasi `{ result: 'ok' }`, baris data di Supabase baru dihapus secara bersih.",
               code: `// src/actions/tasks-with-media.ts
 'use server';
 
@@ -8806,14 +8806,14 @@ export async function deleteTaskWithMediaAction(taskId: string) {
             {
               label: "Audit Penggunaan Kuota, Rate Limiting & Webhook Asinkron Cloudinary",
               text: "1. Model Kuota Kredit Cloudinary:\n" +
-                    "Akun gratis Cloudinary menyediakan 25 Kredit per bulan. 1 Kredit setara dengan salah satu dari:\n" +
-                    "- 1.000 transformasi gambar biasa.\n" +
-                    "- 1 GB penyimpanan data (storage).\n" +
-                    "- 1 GB bandwidth pengiriman CDN (egress).\n\n" +
-                    "2. Webhook Transformasi Asinkron:\n" +
-                    "Untuk operasi berat seperti AI Generative Fill atau transkoding video panjang, Cloudinary tidak memprosesnya secara sinkron. Cloudinary menerima request dan mengembalikan status pending, lalu mengirimkan HTTP POST Webhook ke Route Handler aplikasi Anda (`/api/webhooks/cloudinary`) saat hasil render selesai.\n\n" +
-                    "3. Verifikasi Keaslian Webhook Signature:\n" +
-                    "Aplikasi wajib memverifikasi header `X-Cld-Signature` menggunakan SHA-1/SHA-256 untuk memastikan notifikasi benar-benar berasal dari server Cloudinary, bukan injeksi data palsu dari peretas.",
+                "Akun gratis Cloudinary menyediakan 25 Kredit per bulan. 1 Kredit setara dengan salah satu dari:\n" +
+                "- 1.000 transformasi gambar biasa.\n" +
+                "- 1 GB penyimpanan data (storage).\n" +
+                "- 1 GB bandwidth pengiriman CDN (egress).\n\n" +
+                "2. Webhook Transformasi Asinkron:\n" +
+                "Untuk operasi berat seperti AI Generative Fill atau transkoding video panjang, Cloudinary tidak memprosesnya secara sinkron. Cloudinary menerima request dan mengembalikan status pending, lalu mengirimkan HTTP POST Webhook ke Route Handler aplikasi Anda (`/api/webhooks/cloudinary`) saat hasil render selesai.\n\n" +
+                "3. Verifikasi Keaslian Webhook Signature:\n" +
+                "Aplikasi wajib memverifikasi header `X-Cld-Signature` menggunakan SHA-1/SHA-256 untuk memastikan notifikasi benar-benar berasal dari server Cloudinary, bukan injeksi data palsu dari peretas.",
               code: `// src/app/api/webhooks/cloudinary/route.ts
 import { NextRequest, NextResponse } from 'next/server';
 import { v2 as cloudinary } from 'cloudinary';
@@ -9769,18 +9769,18 @@ Deteksi berkas aktif dan selesaikan seluruh integrasi end-to-end di atas secara 
           title: "1. Arsitektur Komunikasi Real-Time & Change Data Capture (CDC)",
           badge: "Pilar 1: CDC & WebSockets",
           content: "Dalam rekayasa sistem terdistribusi modern, menghadirkan pengalaman kolaborasi langsung menuntut protokol komunikasi yang efisien. Memaksa arsitektur REST request-response tradisional untuk bertindak secara real-time melalui polling berulang memicu lonjakan penggunaan CPU, pemborosan bandwidth, dan kejenuhan koneksi database.\n\n" +
-                   "Supabase Realtime memecahkan tantangan ini dengan mengintegrasikan engine Elixir Phoenix Channels langsung di atas mekanisme replikasi internal PostgreSQL. Data mutasi ditransmisikan secara instan ke jutaan soket klien tanpa mengeksekusi query SELECT berulang.",
+            "Supabase Realtime memecahkan tantangan ini dengan mengintegrasikan engine Elixir Phoenix Channels langsung di atas mekanisme replikasi internal PostgreSQL. Data mutasi ditransmisikan secara instan ke jutaan soket klien tanpa mengeksekusi query SELECT berulang.",
           subpoints: [
             {
               label: "Spektrum Komunikasi Real-Time: Polling vs SSE vs WebSockets",
               text: "1. Short Polling (Interval Berkala):\n" +
-                    "Klien mengirim HTTP request berulang (misal tiap 2 detik). Sebanyak 95% request mengembalikan data kosong atau 304 Not Modified, namun tetap membebani server dengan ribuan TCP handshake dan header HTTP overhead (~800–1.200 bytes per request).\n\n" +
-                    "2. Long Polling:\n" +
-                    "Klien membuka koneksi HTTP dan server menahan koneksi terbuka (hung connection) hingga ada data baru. Begitu data terkirim, koneksi ditutup dan klien wajib membuka koneksi baru.\n\n" +
-                    "3. Server-Sent Events (SSE):\n" +
-                    "Aliran data searah (unidirectional) dari server ke klien melalui protokol HTTP standar. Ideal untuk live ticker saham atau streaming LLM AI, namun tidak mendukung transmisi data dua arah dari klien ke server di saluran yang sama.\n\n" +
-                    "4. WebSockets (Full-Duplex Persisten):\n" +
-                    "Protokol berbasis TCP yang diawali dengan HTTP Upgrade handshake (101 Switching Protocols), lalu membuka saluran dua arah permanen. Setelah tersambung, frame data hanya membutuhkan overhead sekecil 2–6 bytes, menghasilkan latensi sub-50ms dan pemakaian bandwidth minimal.",
+                "Klien mengirim HTTP request berulang (misal tiap 2 detik). Sebanyak 95% request mengembalikan data kosong atau 304 Not Modified, namun tetap membebani server dengan ribuan TCP handshake dan header HTTP overhead (~800–1.200 bytes per request).\n\n" +
+                "2. Long Polling:\n" +
+                "Klien membuka koneksi HTTP dan server menahan koneksi terbuka (hung connection) hingga ada data baru. Begitu data terkirim, koneksi ditutup dan klien wajib membuka koneksi baru.\n\n" +
+                "3. Server-Sent Events (SSE):\n" +
+                "Aliran data searah (unidirectional) dari server ke klien melalui protokol HTTP standar. Ideal untuk live ticker saham atau streaming LLM AI, namun tidak mendukung transmisi data dua arah dari klien ke server di saluran yang sama.\n\n" +
+                "4. WebSockets (Full-Duplex Persisten):\n" +
+                "Protokol berbasis TCP yang diawali dengan HTTP Upgrade handshake (101 Switching Protocols), lalu membuka saluran dua arah permanen. Setelah tersambung, frame data hanya membutuhkan overhead sekecil 2–6 bytes, menghasilkan latensi sub-50ms dan pemakaian bandwidth minimal.",
               code: `// PERBANDINGAN FRAME OVERHEAD DI TINGKAT JARINGAN
 // 1. Polling HTTP Request:
 // GET /api/tasks HTTP/1.1
@@ -9796,12 +9796,12 @@ Deteksi berkas aktif dan selesaikan seluruh integrasi end-to-end di atas secara 
             {
               label: "Anatomi Realtime Engine Supabase: Dari PostgreSQL WAL ke Phoenix Channels",
               text: "Supabase tidak memerlukan polling berulang ke database berkat arsitektur Change Data Capture (CDC) yang terintegrasi di kernel PostgreSQL:\n\n" +
-                    "1. Write-Ahead Logging (WAL):\n" +
-                    "Setiap transaksi mutasi (INSERT, UPDATE, DELETE) di PostgreSQL dicatat terlebih dahulu ke dalam log biner WAL di disk sebelum di-commit secara permanen demi integritas data (ACID compliance).\n\n" +
-                    "2. Logical Decoding (pgoutput / wal2json):\n" +
-                    "Fitur replikasi logikal membaca stream WAL secara berurutan dan menerjemahkan byte biner mentah menjadi stream event JSON terstruktur.\n\n" +
-                    "3. Realtime Server (Elixir Phoenix Channels):\n" +
-                    "Supabase Realtime Engine dibangun di atas bahasa Elixir dan Erlang BEAM VM yang terkenal mampu menangani jutaan koneksi konkuren dengan konsumsi memori sangat rendah. Engine ini menerima event dari logical decoder, memverifikasi token JWT klien, mengevaluasi kebijakan RLS, lalu mem-broadcast event ke semua socket klien yang berhak.",
+                "1. Write-Ahead Logging (WAL):\n" +
+                "Setiap transaksi mutasi (INSERT, UPDATE, DELETE) di PostgreSQL dicatat terlebih dahulu ke dalam log biner WAL di disk sebelum di-commit secara permanen demi integritas data (ACID compliance).\n\n" +
+                "2. Logical Decoding (pgoutput / wal2json):\n" +
+                "Fitur replikasi logikal membaca stream WAL secara berurutan dan menerjemahkan byte biner mentah menjadi stream event JSON terstruktur.\n\n" +
+                "3. Realtime Server (Elixir Phoenix Channels):\n" +
+                "Supabase Realtime Engine dibangun di atas bahasa Elixir dan Erlang BEAM VM yang terkenal mampu menangani jutaan koneksi konkuren dengan konsumsi memori sangat rendah. Engine ini menerima event dari logical decoder, memverifikasi token JWT klien, mengevaluasi kebijakan RLS, lalu mem-broadcast event ke semua socket klien yang berhak.",
               code: `// ALUR DATA CHANGE DATA CAPTURE (CDC) SUPABASE:
 // [1. SQL Mutation] ➔ [2. Postgres WAL Disk] 
 // ➔ [3. Logical Replication pgoutput] 
@@ -9813,9 +9813,9 @@ Deteksi berkas aktif dan selesaikan seluruh integrasi end-to-end di atas secara 
             {
               label: "Aktivasi Publikasi Replikasi: ALTER PUBLICATION supabase_realtime",
               text: "Demi alasan performa dan keamanan, PostgreSQL tidak menyiarkan seluruh tabel secara default. Agar mutasi pada tabel tertentu dapat didengar oleh klien real-time, tabel tersebut wajib didaftarkan ke dalam publikasi logikal bernama supabase_realtime:\n\n" +
-                    "1. Sintaks DDL SQL: Menambahkan tabel ke publikasi dieksekusi dengan perintah 'ALTER PUBLICATION supabase_realtime ADD TABLE public.tasks;'.\n\n" +
-                    "2. Inspeksi Status Publikasi: Mahasiswa dapat memverifikasi daftar tabel yang aktif melalui query 'SELECT * FROM pg_publication_tables WHERE pubname = 'supabase_realtime';'.\n\n" +
-                    "3. Dampak Jika Lupa Diaktifkan: Klien WebSocket dapat tersambung dengan status SUBSCRIBED tanpa error, namun tidak akan pernah menerima event mutasi data apa pun. Ini adalah jebakan nomor satu bagi pengembang pemula.",
+                "1. Sintaks DDL SQL: Menambahkan tabel ke publikasi dieksekusi dengan perintah 'ALTER PUBLICATION supabase_realtime ADD TABLE public.tasks;'.\n\n" +
+                "2. Inspeksi Status Publikasi: Mahasiswa dapat memverifikasi daftar tabel yang aktif melalui query 'SELECT * FROM pg_publication_tables WHERE pubname = 'supabase_realtime';'.\n\n" +
+                "3. Dampak Jika Lupa Diaktifkan: Klien WebSocket dapat tersambung dengan status SUBSCRIBED tanpa error, namun tidak akan pernah menerima event mutasi data apa pun. Ini adalah jebakan nomor satu bagi pengembang pemula.",
               code: `-- AKTIVASI REPLIKASI TABEL DI SUPABASE SQL EDITOR:
 ALTER PUBLICATION supabase_realtime ADD TABLE public.tasks;
 
@@ -9836,9 +9836,9 @@ WHERE pubname = 'supabase_realtime';`,
             {
               label: "Granularitas Event Listener: INSERT, UPDATE, DELETE",
               text: "Supabase Realtime menyediakan listener granular postgres_changes yang memungkinkan komponen React mendengarkan jenis mutasi tertentu atau semua mutasi secara sekaligus:\n\n" +
-                    "1. Event INSERT: Dipicu saat ada baris baru. Payload menyediakan payload.new yang berisi seluruh kolom dari baris yang baru disisipkan. Komponen React dapat langsung menambahkan objek ini ke array state lokal.\n\n" +
-                    "2. Event UPDATE: Dipicu saat baris diubah. Payload menyediakan payload.new (data terbaru) dan payload.old (identitas baris lama). Komponen React memperbarui elemen yang cocok.\n\n" +
-                    "3. Event DELETE: Dipicu saat baris dihapus. Payload hanya menyediakan payload.old yang secara default hanya memuat kolom Primary Key (id). Komponen React memfilter keluar baris tersebut.",
+                "1. Event INSERT: Dipicu saat ada baris baru. Payload menyediakan payload.new yang berisi seluruh kolom dari baris yang baru disisipkan. Komponen React dapat langsung menambahkan objek ini ke array state lokal.\n\n" +
+                "2. Event UPDATE: Dipicu saat baris diubah. Payload menyediakan payload.new (data terbaru) dan payload.old (identitas baris lama). Komponen React memperbarui elemen yang cocok.\n\n" +
+                "3. Event DELETE: Dipicu saat baris dihapus. Payload hanya menyediakan payload.old yang secara default hanya memuat kolom Primary Key (id). Komponen React memfilter keluar baris tersebut.",
               code: `// CONTOH SUBSCRIPTION LENGKAP PADA NEXT.JS 16 CLIENT COMPONENT
 const channel = supabase
   .channel('kanban-sync')
@@ -9862,9 +9862,9 @@ const channel = supabase
             {
               label: "Optimasi Bandwidth dengan Server-Side Filtering",
               text: "Jika aplikasi memiliki ribuan pengguna aktif, mendengarkan seluruh event tabel tasks tanpa filter akan membanjiri browser pengguna dengan data tugas milik pengguna lain yang tidak relevan. Supabase Realtime mendukung Server-Side Filtering menggunakan parameter filter:\n\n" +
-                    "1. Filter Berbasis Kolom: Sintaks filter: 'column=eq.value' memerintahkan Realtime Server di cloud untuk hanya mem-forward event jika nilai kolom cocok persis.\n\n" +
-                    "2. Contoh Isolasi Tenant: Menyaring tugas berdasarkan user_id menjamin browser hanya menerima notifikasi saat ada tugas baru milik dirinya sendiri.\n\n" +
-                    "3. Efisiensi Jaringan: Mengurangi beban CPU browser klien dan menghemat kuota transmisi data hingga lebih dari 90% pada sistem multi-pengguna.",
+                "1. Filter Berbasis Kolom: Sintaks filter: 'column=eq.value' memerintahkan Realtime Server di cloud untuk hanya mem-forward event jika nilai kolom cocok persis.\n\n" +
+                "2. Contoh Isolasi Tenant: Menyaring tugas berdasarkan user_id menjamin browser hanya menerima notifikasi saat ada tugas baru milik dirinya sendiri.\n\n" +
+                "3. Efisiensi Jaringan: Mengurangi beban CPU browser klien dan menghemat kuota transmisi data hingga lebih dari 90% pada sistem multi-pengguna.",
               code: `// FILTER SERVER-SIDE: HANYA MENERIMA UPDATE STATUS DARI PROYEK TERTENTU
 const channel = supabase
   .channel('project-123-changes')
@@ -9887,9 +9887,9 @@ const channel = supabase
             {
               label: "Keamanan Aliran WebSocket: Penegakan Row Level Security (RLS)",
               text: "Salah satu kekhawatiran terbesar dalam arsitektur real-time adalah kebocoran data rahasia ke klien yang tidak berhak. Supabase Realtime secara native mengintegrasikan Row Level Security (RLS) ke dalam jalur replikasi:\n\n" +
-                    "1. Evaluasi Token JWT Klien: Saat browser membuka koneksi WebSocket, klien menyertakan token JWT Supabase Auth. Server Realtime memverifikasi klaim auth.uid() pada token tersebut.\n\n" +
-                    "2. Evaluasi Policy PostgreSQL: Sebelum payload event disiarkan ke socket pengguna, Realtime Server mengevaluasi apakah token pengguna tersebut memenuhi syarat SELECT pada baris data tersebut berdasarkan policy RLS yang berlaku di PostgreSQL.\n\n" +
-                    "3. Penyensoran Otomatis (Silent Drop): Jika pengguna B tidak memiliki izin SELECT terhadap tugas rahasia milik pengguna A, Realtime Server secara otomatis menahan paket tersebut sehingga pengguna B tidak pernah tahu adanya perubahan data.",
+                "1. Evaluasi Token JWT Klien: Saat browser membuka koneksi WebSocket, klien menyertakan token JWT Supabase Auth. Server Realtime memverifikasi klaim auth.uid() pada token tersebut.\n\n" +
+                "2. Evaluasi Policy PostgreSQL: Sebelum payload event disiarkan ke socket pengguna, Realtime Server mengevaluasi apakah token pengguna tersebut memenuhi syarat SELECT pada baris data tersebut berdasarkan policy RLS yang berlaku di PostgreSQL.\n\n" +
+                "3. Penyensoran Otomatis (Silent Drop): Jika pengguna B tidak memiliki izin SELECT terhadap tugas rahasia milik pengguna A, Realtime Server secara otomatis menahan paket tersebut sehingga pengguna B tidak pernah tahu adanya perubahan data.",
               code: `-- KEBIJAKAN RLS POSTGRESQL UNTUK REALTIME SUBSCRIPTIONS
 ALTER TABLE public.tasks ENABLE ROW LEVEL SECURITY;
 
@@ -9916,10 +9916,10 @@ USING (
             {
               label: "Pelacakan Pengguna Aktif (Presence): Model Data CRDT",
               text: "Fitur kolaboratif modern membutuhkan informasi siapa saja rekan tim yang sedang membuka halaman yang sama. Menyimpan status online ke database dengan menulis timestamp last_seen setiap beberapa detik adalah anti-pattern yang akan melumpuhkan database.\n\n" +
-                    "Supabase memecahkan masalah ini dengan Supabase Presence:\n" +
-                    "1. Conflict-Free Replicated Data Types (CRDT): Presence dikelola sepenuhnya di dalam memori kluster Elixir BEAM menggunakan struktur data CRDT yang menjamin konsistensi state terdistribusi tanpa kunci (lock-free).\n\n" +
-                    "2. Siklus Hidup Presence: Klien memanggil channel.track({ user_id, online_at }). Server secara otomatis menyiarkan event sync, join, dan leave.\n\n" +
-                    "3. Deteksi Disconnect Otomatis: Jika pengguna menutup tab browser atau kehilangan koneksi internet, server Elixir mendeteksi matinya socket TCP dan otomatis memicu event leave ke seluruh pengguna lain tanpa memerlukan cron job pembersih.",
+                "Supabase memecahkan masalah ini dengan Supabase Presence:\n" +
+                "1. Conflict-Free Replicated Data Types (CRDT): Presence dikelola sepenuhnya di dalam memori kluster Elixir BEAM menggunakan struktur data CRDT yang menjamin konsistensi state terdistribusi tanpa kunci (lock-free).\n\n" +
+                "2. Siklus Hidup Presence: Klien memanggil channel.track({ user_id, online_at }). Server secara otomatis menyiarkan event sync, join, dan leave.\n\n" +
+                "3. Deteksi Disconnect Otomatis: Jika pengguna menutup tab browser atau kehilangan koneksi internet, server Elixir mendeteksi matinya socket TCP dan otomatis memicu event leave ke seluruh pengguna lain tanpa memerlukan cron job pembersih.",
               code: `// IMPLEMENTASI PRESENCE DI NEXT.JS 16
 const channel = supabase.channel('online-collaborators', {
   config: { presence: { key: user.id } }
@@ -9947,9 +9947,9 @@ channel
             {
               label: "Siaran Langsung Instan (Broadcast): Zero-DB I/O",
               text: "Tidak semua pesan antar-pengguna perlu disimpan permanen. Fitur seperti Indikator Mengetik (Typing Indicator), Live Mouse Cursor, atau Pemberitahuan UI Sementara bersifat ephemeral (sementara) dan berfrekuensi tinggi (bisa 10–60 event per detik per pengguna).\n\n" +
-                    "1. Mekanisme Broadcast: Klien mengirim payload langsung ke channel dengan channel.send({ type: 'broadcast', event: 'typing', payload: { userId } }).\n\n" +
-                    "2. In-Memory Routing: Server Realtime langsung memantulkan payload tersebut ke semua klien lain yang tersambung ke channel yang sama tanpa menyentuh disk database PostgreSQL sama sekali (Zero Disk I/O).\n\n" +
-                    "3. Latensi Sangat Rendah: Transmisi pesan selesai dalam waktu 10–25 milidetik, ideal untuk pengalaman kolaboratif interaktif layaknya Google Docs atau Figma.",
+                "1. Mekanisme Broadcast: Klien mengirim payload langsung ke channel dengan channel.send({ type: 'broadcast', event: 'typing', payload: { userId } }).\n\n" +
+                "2. In-Memory Routing: Server Realtime langsung memantulkan payload tersebut ke semua klien lain yang tersambung ke channel yang sama tanpa menyentuh disk database PostgreSQL sama sekali (Zero Disk I/O).\n\n" +
+                "3. Latensi Sangat Rendah: Transmisi pesan selesai dalam waktu 10–25 milidetik, ideal untuk pengalaman kolaboratif interaktif layaknya Google Docs atau Figma.",
               code: `// MENGIRIM & MENERIMA SINYAL BROADCAST INDIKATOR MENGETIK
 // Klien A: Mengirim sinyal mengetik saat pengguna mengetik di input
 const notifyTyping = () => {
@@ -9970,9 +9970,9 @@ channel.on('broadcast', { event: 'typing' }, ({ payload }) => {
             {
               label: "Matriks Keputusan: Kapan Postgres Changes vs Broadcast vs Presence",
               text: "Sebagai arsitek serverless, memilih fitur Realtime yang tepat mencegah pembengkakan biaya dan kelebihan beban database:\n\n" +
-                    "1. Gunakan Postgres Changes: Jika data bersifat persisten, penting untuk audit, dan wajib bertahan saat browser di-refresh (contoh: pemindahan status kartu Kanban, perubahan judul tugas, penambahan komentar).\n\n" +
-                    "2. Gunakan Broadcast: Jika data bersifat sementara (ephemeral), berfrekuensi tinggi, dan tidak masalah jika hilang saat pengguna baru masuk (contoh: indikator mengetik, live cursor, notifikasi kartu bergetar).\n\n" +
-                    "3. Gunakan Presence: Khusus untuk mengetahui siapa yang sedang online / aktif di halaman dan membagikan state identitas pengguna tanpa polling tabel database.",
+                "1. Gunakan Postgres Changes: Jika data bersifat persisten, penting untuk audit, dan wajib bertahan saat browser di-refresh (contoh: pemindahan status kartu Kanban, perubahan judul tugas, penambahan komentar).\n\n" +
+                "2. Gunakan Broadcast: Jika data bersifat sementara (ephemeral), berfrekuensi tinggi, dan tidak masalah jika hilang saat pengguna baru masuk (contoh: indikator mengetik, live cursor, notifikasi kartu bergetar).\n\n" +
+                "3. Gunakan Presence: Khusus untuk mengetahui siapa yang sedang online / aktif di halaman dan membagikan state identitas pengguna tanpa polling tabel database.",
               code: `// ATURAN PENGAMBILAN KEPUTUSAN ARSITEKTURAL:
 // 1. Apakah data harus tetap ada besok pagi? ➔ Postgres Changes
 // 2. Apakah data berupa koordinat kursor mouse atau sedang ngetik? ➔ Broadcast
@@ -9990,12 +9990,12 @@ channel.on('broadcast', { event: 'typing' }, ({ payload }) => {
             {
               label: "Siklus Hidup React: channel.unsubscribe() & Pencegahan Memory Leak",
               text: "Di lingkungan React dan Next.js App Router, komponen sering kali mengalami mount dan unmount saat pengguna berpindah halaman atau saat terjadi re-render:\n\n" +
-                    "1. Bahaya Subscription Tanpa Pembersihan:\n" +
-                    "Jika subscription channel dibuat di dalam useEffect tanpa fungsi cleanup, setiap kali komponen di-mount akan tercipta koneksi baru ke WebSocket. Klien akan memiliki 2, 5, bahkan 10 listener aktif yang sama!\n\n" +
-                    "2. Dampak Duplicate Execution:\n" +
-                    "Saat satu event INSERT tiba dari server, fungsi callback akan dipanggil sebanyak jumlah koneksi yang bocor, menyebabkan state React berkedip dan memori browser membengkak (memory leak).\n\n" +
-                    "3. Standar Cleanup yang Benar:\n" +
-                    "Wajib mengembalikan fungsi cleanup di useEffect: return () => { supabase.removeChannel(channel); } untuk memutus listener dan membebaskan resource memori.",
+                "1. Bahaya Subscription Tanpa Pembersihan:\n" +
+                "Jika subscription channel dibuat di dalam useEffect tanpa fungsi cleanup, setiap kali komponen di-mount akan tercipta koneksi baru ke WebSocket. Klien akan memiliki 2, 5, bahkan 10 listener aktif yang sama!\n\n" +
+                "2. Dampak Duplicate Execution:\n" +
+                "Saat satu event INSERT tiba dari server, fungsi callback akan dipanggil sebanyak jumlah koneksi yang bocor, menyebabkan state React berkedip dan memori browser membengkak (memory leak).\n\n" +
+                "3. Standar Cleanup yang Benar:\n" +
+                "Wajib mengembalikan fungsi cleanup di useEffect: return () => { supabase.removeChannel(channel); } untuk memutus listener dan membebaskan resource memori.",
               code: `// STANDAR CLEANUP SUBSCRIPTION WAJIB DI REACT USEEFFECT
 useEffect(() => {
   const channel = supabase
@@ -10016,9 +10016,9 @@ useEffect(() => {
             {
               label: "Harmonisasi Optimistic UI & Real-Time Sync: Anti Double-Render",
               text: "Ketika aplikasi menggabungkan Optimistic UI (pembaruan antarmuka instan 0ms sebelum Server Action selesai) dengan Real-time Listener, muncul risiko Double-Rendering:\n\n" +
-                    "1. Skenario Masalah: Pengguna A membuat tugas baru. Komponen lokal langsung menambahkan tugas ke antarmuka dengan ID sementara (temp-123). 200ms kemudian, Server Action berhasil dan PostgreSQL menyiarkan event INSERT via WebSocket. Jika listener naif langsung melakukan append, pengguna A akan melihat dua kartu kembar dengan judul yang sama!\n\n" +
-                    "2. Solusi Deduplikasi ID: Listener real-time wajib memeriksa apakah item dengan ID tersebut sudah ada, atau menggunakan struktur Map berbasis key unik.\n\n" +
-                    "3. Pola ID Reconciliation: Gantikan ID sementara dengan ID resmi dari database secara transparan tanpa menambahkan elemen baru ke dalam array state.",
+                "1. Skenario Masalah: Pengguna A membuat tugas baru. Komponen lokal langsung menambahkan tugas ke antarmuka dengan ID sementara (temp-123). 200ms kemudian, Server Action berhasil dan PostgreSQL menyiarkan event INSERT via WebSocket. Jika listener naif langsung melakukan append, pengguna A akan melihat dua kartu kembar dengan judul yang sama!\n\n" +
+                "2. Solusi Deduplikasi ID: Listener real-time wajib memeriksa apakah item dengan ID tersebut sudah ada, atau menggunakan struktur Map berbasis key unik.\n\n" +
+                "3. Pola ID Reconciliation: Gantikan ID sementara dengan ID resmi dari database secara transparan tanpa menambahkan elemen baru ke dalam array state.",
               code: `// STRATEGI DEDUPLIKASI PADA LISTENER REAL-TIME
 const handleInsert = (newTask: Task) => {
   setTasks((prev) => {
@@ -10038,9 +10038,9 @@ const handleInsert = (newTask: Task) => {
             {
               label: "Ketahanan Jaringan: Heartbeat Ping/Pong & Reconnection Catch-Up",
               text: "Koneksi jaringan mobile atau Wi-Fi pengguna sering mengalami gangguan sementara (packet loss, laptop sleep, atau perpindahan jaringan):\n\n" +
-                    "1. Heartbeat Protocol (Ping/Pong): Supabase Realtime secara otomatis mengirimkan frame ping/pong berkala tiap 30 detik untuk mendeteksi apakah soket TCP masih responsif.\n\n" +
-                    "2. Auto-Reconnect dengan Exponential Backoff: Jika koneksi terputus, SDK secara otomatis mencoba menyambung kembali dengan jeda waktu eksponensial (1s, 2s, 4s, 8s).\n\n" +
-                    "3. Kelemahan Buffer WebSocket: Selama masa offline, event mutasi yang terjadi di PostgreSQL tidak di-buffer tanpa batas oleh server. Begitu koneksi pulih (status === 'SUBSCRIBED'), klien wajib menjalankan Catch-up Re-fetch (memanggil query database terbaru atau router.refresh()) untuk mengambil data yang terlewat saat offline.",
+                "1. Heartbeat Protocol (Ping/Pong): Supabase Realtime secara otomatis mengirimkan frame ping/pong berkala tiap 30 detik untuk mendeteksi apakah soket TCP masih responsif.\n\n" +
+                "2. Auto-Reconnect dengan Exponential Backoff: Jika koneksi terputus, SDK secara otomatis mencoba menyambung kembali dengan jeda waktu eksponensial (1s, 2s, 4s, 8s).\n\n" +
+                "3. Kelemahan Buffer WebSocket: Selama masa offline, event mutasi yang terjadi di PostgreSQL tidak di-buffer tanpa batas oleh server. Begitu koneksi pulih (status === 'SUBSCRIBED'), klien wajib menjalankan Catch-up Re-fetch (memanggil query database terbaru atau router.refresh()) untuk mengambil data yang terlewat saat offline.",
               code: `// PENANGANAN STATUS KONEKSI DAN CATCH-UP RE-FETCH
 const channel = supabase.channel('tasks-resilient');
 
@@ -10863,7 +10863,7 @@ Eksekusi pembaruan kedua berkas di atas sekarang secara mandiri tanpa meminta ko
         code: "CPMK 12.4",
         badge: "Performa B-Tree & Defense-in-Depth",
         title: "Mengoptimalkan Performa Indeks B-Tree & Arsitektur Pertahanan Berlapis",
-        desc: "Mampu menganalisis `EXPLAIN ANALYZE` kueri RLS untuk mengeliminasi Sequential Scan $O(N)$ melalui indeks B-Tree pada foreign key `user_id`, serta merancang pertahanan 2-layer harmonis antara validasi Next.js 16 Server Actions / Zod (Layer 1) dan PostgreSQL RLS Kernel (Layer 2).",
+        desc: "Mampu menganalisis `EXPLAIN ANALYZE` kueri RLS untuk mengeliminasi Sequential Scan `O(N)` menjadi Index Scan `O(log N)` melalui indeks B-Tree pada foreign key `user_id`, serta merancang pertahanan 2-layer harmonis antara validasi Next.js 16 Server Actions / Zod (Layer 1) dan PostgreSQL RLS Kernel (Layer 2).",
         keywords: ["#BTreeIndex", "#ExplainAnalyze", "#SeqScanElimination", "#DefenseInDepth", "#LayeredSecurity"]
       }
     ],
@@ -10884,12 +10884,12 @@ Eksekusi pembaruan kedua berkas di atas sekarang secara mandiri tanpa meminta ko
           subpoints: [
             {
               label: "Anatomi RLS: Dari Table-Level Permissions ke Row-Level Filters",
-              text: "1. Table-Level Grants Tradisional:\n" +
-                    "Dalam sistem database klasik, izin diberikan pada tingkat tabel utuh melalui perintah 'GRANT SELECT, INSERT ON tasks TO web_role;'. Pendekatan biner ini bersifat 'all-or-nothing': pengguna yang memiliki izin SELECT dapat melihat seluruh baris di dalam tabel tanpa kecuali.\n\n" +
-                    "2. Paradigma Row-Level Security:\n" +
-                    "RLS menambahkan dimensi filter individual di setiap baris. Meskipun peran 'authenticated' memiliki izin SELECT pada tabel 'tasks', PostgreSQL mengevaluasi ekspresi boolean pada setiap baris data. Baris yang menghasilkan FALSE otomatis dipangkas dari hasil kueri.\n\n" +
-                    "3. Aktivasi Wajib ALTER TABLE:\n" +
-                    "Secara default, PostgreSQL mematikan RLS pada tabel baru demi kompatibilitas lama. Perintah 'ALTER TABLE tasks ENABLE ROW LEVEL SECURITY;' wajib dieksekusi sebelum kebijakan (policies) dapat ditegakkan.",
+              text: "1. **Table-Level Grants Tradisional:**\n" +
+                "Dalam sistem database klasik, izin diberikan pada tingkat tabel utuh melalui perintah `GRANT SELECT, INSERT ON tasks TO web_role;`. Pendekatan biner ini bersifat *all-or-nothing*: pengguna yang memiliki izin `SELECT` dapat melihat seluruh baris di dalam tabel tanpa kecuali.\n\n" +
+                "2. **Paradigma Row-Level Security:**\n" +
+                "RLS menambahkan dimensi filter individual di setiap baris. Meskipun peran `authenticated` memiliki izin `SELECT` pada tabel `tasks`, PostgreSQL mengevaluasi ekspresi boolean pada setiap baris data. Baris yang menghasilkan `FALSE` otomatis dipangkas dari hasil kueri.\n\n" +
+                "3. **Aktivasi Wajib ALTER TABLE:**\n" +
+                "Secara default, PostgreSQL mematikan RLS pada tabel baru demi kompatibilitas lama. Perintah `ALTER TABLE tasks ENABLE ROW LEVEL SECURITY;` wajib dieksekusi sebelum kebijakan (*policies*) dapat ditegakkan.",
               code: `-- 1. AKTIVASI RLS PADA TABEL TASKS
 ALTER TABLE public.tasks ENABLE ROW LEVEL SECURITY;
 
@@ -10902,12 +10902,12 @@ WHERE relname = 'tasks'; -- relrowsecurity = true`,
             },
             {
               label: "Ancaman Keamanan Serverless: Publishable Key Publik vs Bahaya Full Table Dump",
-              text: "1. Hakikat NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY (`sb_publishable_...`):\n" +
-                    "Sesuai dokumentasi terbaru Supabase, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (format `sb_publishable_...`) resmi menggantikan legacy `anon` key. Karena membawa prefix `NEXT_PUBLIC_`, Publishable Key disematkan langsung ke dalam bundle JavaScript peramban dan dapat diinspeksi siapa pun lewat DevTools (F12 ➔ Network/Console). Kunci ini berfungsi sebagai identitas gerbang API publik (dipetakan ke peran Postgres `anon` saat belum login, atau `authenticated` saat membawa JWT), BUKAN rahasia keamanan.\n\n" +
-                    "2. Eksploitasi Tanpa RLS:\n" +
-                    "Publishable Key TIDAK mem-bypass RLS. Jika tabel `tasks` lupa diaktifkan RLS-nya, peretas cukup menyalin `sb_publishable_...` dari bundle browser lalu mengeksekusi `fetch('https://xyz.supabase.co/rest/v1/tasks', { headers: { apikey: publishableKey } })`. PostgREST akan mengembalikan seluruh baris milik semua user (Data Breach total).\n\n" +
-                    "3. Postur Zero-Trust Client:\n" +
-                    "Prinsip 'Never Trust the Client': Anggap seluruh kode frontend dapat dimanipulasi peretas. Keamanan data harus ditegakkan di kernel database melalui RLS, bukan hanya melalui filter `where user_id = ...` di sisi klien.",
+              text: "1. **Hakikat Publishable Key** (`NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` / `sb_publishable_...`):\n" +
+                "Sesuai dokumentasi terbaru Supabase, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (format `sb_publishable_...`) resmi menggantikan legacy `anon` key. Karena membawa prefix `NEXT_PUBLIC_`, Publishable Key disematkan langsung ke dalam bundle JavaScript peramban dan dapat diinspeksi siapa pun lewat DevTools (`F12` ➔ Network/Console). Kunci ini berfungsi sebagai identitas gerbang API publik (dipetakan ke peran Postgres `anon` saat belum login, atau `authenticated` saat membawa JWT), **BUKAN** rahasia keamanan.\n\n" +
+                "2. **Eksploitasi Tanpa RLS:**\n" +
+                "Publishable Key **TIDAK** mem-bypass RLS. Jika tabel `tasks` lupa diaktifkan RLS-nya, peretas cukup menyalin `sb_publishable_...` dari bundle browser lalu mengeksekusi `fetch('https://xyz.supabase.co/rest/v1/tasks', { headers: { apikey: publishableKey } })`. PostgREST akan mengembalikan seluruh baris milik semua user (*Data Breach* total).\n\n" +
+                "3. **Postur Zero-Trust Client:**\n" +
+                "Prinsip *Never Trust the Client*: Anggap seluruh kode frontend dapat dimanipulasi peretas. Keamanan data harus ditegakkan di kernel database melalui RLS, bukan hanya melalui filter `where user_id = ...` di sisi klien.",
               code: `// SIMULASI SERANGAN DEVTOOLS CONSOLE (HACKER DUMP):
 const publishableKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
 const res = await fetch("https://xyz.supabase.co/rest/v1/tasks?select=*", {
@@ -10921,12 +10921,12 @@ const leak = await res.json();
             },
             {
               label: "Mekanisme Kernel PostgreSQL: Injeksi Predikat WHERE Otomatis oleh Query Planner",
-              text: "1. Abstract Syntax Tree (AST) Rewrite:\n" +
-                    "Ketika kueri 'SELECT * FROM tasks;' diterima oleh parser PostgreSQL, engine Query Rewriter memeriksa tabel 'pg_policy'. Jika tabel memiliki RLS aktif, engine menyuntikkan ekspresi policy ke dalam klausa WHERE dari AST kueri.\n\n" +
-                    "2. Transparansi Penuh Sisi Klien:\n" +
-                    "Kueri asli yang dikirim oleh pengembang tetap bersih tanpa modifikasi manual, namun rencana fisik eksekusi (physical execution plan) berubah menjadi 'SELECT * FROM tasks WHERE (auth.uid() = user_id);'.\n\n" +
-                    "3. Pemangkasan di Tingkat Engine:\n" +
-                    "Baris milik pengguna lain dipangkas secara langsung di engine penyimpanan disk sebelum sempat dimasukkan ke buffer memori atau dikirim melalui soket jaringan, menjamin efisiensi latensi dan pencegahan kebocoran memori.",
+              text: "1. **Abstract Syntax Tree (AST) Rewrite:**\n" +
+                "Ketika kueri `SELECT * FROM tasks;` diterima oleh parser PostgreSQL, engine **Query Rewriter** memeriksa katalog sistem `pg_policy`. Jika tabel memiliki RLS aktif, engine menyuntikkan ekspresi policy ke dalam klausa `WHERE` dari AST kueri.\n\n" +
+                "2. **Transparansi Penuh Sisi Klien:**\n" +
+                "Kueri asli yang dikirim oleh pengembang tetap bersih tanpa modifikasi manual, namun rencana fisik eksekusi (*physical execution plan*) berubah menjadi `SELECT * FROM tasks WHERE (auth.uid() = user_id);`.\n\n" +
+                "3. **Pemangkasan di Tingkat Engine:**\n" +
+                "Baris milik pengguna lain dipangkas secara langsung di engine penyimpanan disk sebelum sempat dimasukkan ke buffer memori atau dikirim melalui soket jaringan, menjamin efisiensi latensi dan pencegahan kebocoran memori.",
               code: `// PERUBAHAN QUERY PLAN OLEH POSTGRESQL QUERY REWRITER:
 // Kueri yang dikirim aplikasi:
 SELECT id, title, status FROM tasks;
@@ -10937,7 +10937,21 @@ WHERE (auth.uid() = user_id); -- [INJECTED BY RLS ENGINE]`,
               language: "sql",
               caption: "Transformasi kueri otomatis oleh Query Rewriter kernel PostgreSQL"
             }
-          ]
+          ],
+          comparisonTable: {
+            headers: ["Aspek Keamanan", "Tanpa RLS (Table-Level Grants)", "Dengan RLS + Publishable Key"],
+            rows: [
+              ["Cakupan Izin", "All-or-Nothing (1 tabel utuh terbuka)", "Granular per baris via predikat boolean"],
+              ["Risiko Publishable Key", "Hacker dapat dump semua data via /rest/v1/", "Terkunci: hanya mengembalikan baris milik auth.uid()"],
+              ["Ketergantungan Kode Klien", "Rentan lupa filter .eq('user_id', ...) di app", "Otomatis disuntikkan ke AST oleh kernel PostgreSQL"],
+              ["Status Default Tabel Baru", "Terbuka bagi role yang diberi GRANT", "Deny-All otomatis setelah ENABLE ROW LEVEL SECURITY"]
+            ]
+          },
+          callout: {
+            type: "warning",
+            title: "Aturan Emas Kunci Supabase Modern: Publishable vs Secret Key",
+            text: "Kunci `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (`sb_publishable_...`) memang dirancang untuk tampil di bundle browser dan selalu tunduk pada RLS. Sebaliknya, `SUPABASE_SECRET_KEY` (`sb_secret_...`) mem-bypass 100% RLS (`BYPASSRLS`) sehingga DILARANG KERAS diberi prefix `NEXT_PUBLIC_` atau dipakai di kode klien."
+          }
         },
         {
           title: "2. Sintaksis & Granularitas Kebijakan RLS (SELECT, INSERT, UPDATE, DELETE)",
@@ -10946,12 +10960,12 @@ WHERE (auth.uid() = user_id); -- [INJECTED BY RLS ENGINE]`,
           subpoints: [
             {
               label: "Klausa USING vs WITH CHECK: Membedakan Data Eksisting vs Data Masuk",
-              text: "1. Klausa USING (Evaluasi Data Eksisting):\n" +
-                    "Digunakan pada operasi SELECT, UPDATE, dan DELETE. Klausa ini mengevaluasi baris yang SUDAH ADA di disk database. Jika ekspresi USING bernilai FALSE, baris tersebut tidak akan dibaca, diubah, maupun dihapus.\n\n" +
-                    "2. Klausa WITH CHECK (Evaluasi Data Masuk):\n" +
-                    "Digunakan pada operasi INSERT dan UPDATE. Klausa ini mengevaluasi baris BARU yang akan disisipkan atau hasil baru pasca-update. Jika ekspresi WITH CHECK bernilai FALSE, PostgreSQL membatalkan transaksi dan melempar error 42501.\n\n" +
-                    "3. Sinergi Keduanya pada UPDATE:\n" +
-                    "Operasi UPDATE dapat memanfaatkan KEDUA klausa sekaligus: USING memastikan pengguna hanya boleh mengubah baris miliknya, sedangkan WITH CHECK memastikan pengguna tidak dapat mengubah kepemilikan baris tersebut ke pengguna lain.",
+              text: "1. **Klausa USING (Evaluasi Data Eksisting):**\n" +
+                "Digunakan pada operasi `SELECT`, `UPDATE`, dan `DELETE`. Klausa ini mengevaluasi baris yang SUDAH ADA di disk database. Jika ekspresi `USING` bernilai `FALSE`, baris tersebut tidak akan dibaca, diubah, maupun dihapus.\n\n" +
+                "2. **Klausa WITH CHECK (Evaluasi Data Masuk):**\n" +
+                "Digunakan pada operasi `INSERT` dan `UPDATE`. Klausa ini mengevaluasi baris BARU yang akan disisipkan atau hasil baru pasca-update. Jika ekspresi `WITH CHECK` bernilai `FALSE`, PostgreSQL membatalkan transaksi dan melempar error `42501`.\n\n" +
+                "3. **Sinergi Keduanya pada UPDATE:**\n" +
+                "Operasi `UPDATE` dapat memanfaatkan KEDUA klausa sekaligus: `USING` memastikan pengguna hanya boleh mengubah baris miliknya, sedangkan `WITH CHECK` memastikan pengguna tidak dapat memindahkan kepemilikan baris tersebut ke pengguna lain.",
               code: `-- KEBIJAKAN UPDATE LENGKAP DENGAN DUA GERBANG EVALUASI:
 CREATE POLICY "Users can update own tasks"
 ON public.tasks
@@ -10964,12 +10978,12 @@ WITH CHECK (auth.uid() = user_id);  -- Gerbang 2: Tidak boleh mengubah user_id k
             },
             {
               label: "Mengamankan Pembacaan dan Pembuatan Data: auth.uid() = user_id pada SELECT & INSERT",
-              text: "1. Fungsi Bawaan auth.uid():\n" +
-                    "Supabase menyediakan fungsi SQL helper 'auth.uid()' yang secara otomatis mengekstrak klaim sub (subject UUID) dari token JWT yang dikirimkan klien pada header Authorization Bearer.\n\n" +
-                    "2. Kebijakan SELECT Bersih:\n" +
-                    "Dengan 'USING (auth.uid() = user_id)', query 'supabase.from(\'tasks\').select(\'*\')' otomatis hanya menghasilkan daftar tugas milik akun aktif.\n\n" +
-                    "3. Pencegahan Identity Spoofing saat INSERT:\n" +
-                    "Peretas dapat mencoba mengirimkan payload '{ title: \'Tugas Palsu\', user_id: \'id_korban\' }'. Dengan 'WITH CHECK (auth.uid() = user_id)', PostgreSQL memverifikasi bahwa payload user_id mutlak sama dengan identitas login JWT. Jika berbeda, transaksi langsung digagalkan.",
+              text: "1. **Fungsi Bawaan auth.uid():**\n" +
+                "Supabase menyediakan fungsi SQL helper `auth.uid()` yang secara otomatis mengekstrak klaim `sub` (subject UUID) dari token JWT yang dikirimkan klien pada header `Authorization: Bearer <jwt>`.\n\n" +
+                "2. **Kebijakan SELECT Bersih:**\n" +
+                "Dengan `USING (auth.uid() = user_id)`, query `supabase.from('tasks').select('*')` otomatis hanya menghasilkan daftar tugas milik akun aktif.\n\n" +
+                "3. **Pencegahan Identity Spoofing & Relational IDOR saat INSERT:**\n" +
+                "Peretas dapat mencoba mengirimkan payload `{ title: 'Tugas Palsu', user_id: 'id_korban' }`. Dengan `WITH CHECK (auth.uid() = user_id)`, PostgreSQL memverifikasi bahwa payload `user_id` mutlak sama dengan identitas login JWT. Jika kolom `project_id` berelasi ke `public.projects`, tambahkan pula pemeriksaan kepemilikan `project_id` di `WITH CHECK` agar tugas tidak bisa disisipkan ke proyek milik pengguna lain.",
               code: `-- KEBIJAKAN ISOLASI BACA (SELECT) & TULIS (INSERT)
 CREATE POLICY "Users can view own tasks"
 ON public.tasks FOR SELECT
@@ -10985,12 +10999,12 @@ WITH CHECK (auth.uid() = user_id);`,
             },
             {
               label: "Menjaga Integritas Modifikasi dan Penghapusan: Mencegah Row Takeover pada UPDATE & DELETE",
-              text: "1. Risiko ID Enumeration Attacks:\n" +
-                    "Jika sistem melempar error '403 Forbidden: You do not own this task', peretas mengetahui bahwa task dengan ID tersebut eksis di database (Information Disclosure).\n\n" +
-                    "2. Pertahanan Senyap (Silent Defense 0 Rows):\n" +
-                    "Dengan RLS USING (auth.uid() = user_id), saat User A mencoba mengeksekusi 'DELETE FROM tasks WHERE id = \'milik_budi\'', PostgreSQL tidak melempar error, melainkan mengembalikan 'DELETE 0' (0 baris terpengaruh). Peretas tidak mendapat petunjuk apa pun.\n\n" +
-                    "3. Proteksi Imutabilitas ID Kepemilikan:\n" +
-                    "Mencegah serangan pembajakan data (Row Takeover) di mana peretas mengubah kolom foreign key relasional penting seperti user_id, project_id, atau team_id.",
+              text: "1. **Risiko ID Enumeration Attacks:**\n" +
+                "Jika sistem melempar error `403 Forbidden: You do not own this task`, peretas mengetahui bahwa task dengan ID tersebut eksis di database (*Information Disclosure*).\n\n" +
+                "2. **Pertahanan Senyap (Silent Defense 0 Rows):**\n" +
+                "Dengan RLS `USING (auth.uid() = user_id)`, saat User A mencoba mengeksekusi `DELETE FROM tasks WHERE id = 'milik_budi'`, PostgreSQL tidak melempar error, melainkan mengembalikan `DELETE 0` (0 baris terpengaruh). Peretas tidak mendapat petunjuk apa pun.\n\n" +
+                "3. **Proteksi Imutabilitas ID Kepemilikan:**\n" +
+                "Mencegah serangan pembajakan data (*Row Takeover*) di mana peretas mengubah kolom foreign key relasional penting seperti `user_id` atau `project_id`.",
               code: `-- KEBIJAKAN PENGHAPUSAN AMAN (ANTI-ENUMERATION)
 CREATE POLICY "Users can delete own tasks"
 ON public.tasks FOR DELETE
@@ -11002,7 +11016,21 @@ USING (auth.uid() = user_id);
               language: "sql",
               caption: "Pertahanan senyap penghapusan data dengan isolasi 0 baris terdampak"
             }
-          ]
+          ],
+          comparisonTable: {
+            headers: ["Operasi SQL", "Klausa USING (Baris di Disk)", "Klausa WITH CHECK (Payload Masuk)", "Perilaku Jika Evaluasi FALSE"],
+            rows: [
+              ["SELECT", "Wajib (Memfilter baris hasil baca)", "Tidak berlaku", "Baris disembunyikan dari hasil (kembali [])"],
+              ["INSERT", "Tidak berlaku (Baris belum ada)", "Wajib (Validasi user_id & relasi FK)", "Transaksi ditolak: Error 42501 RLS violation"],
+              ["UPDATE", "Wajib (Baris target yang boleh diubah)", "Wajib (Mencegah alih kepemilikan user_id)", "0 rows jika gagal USING; Error 42501 jika gagal WITH CHECK"],
+              ["DELETE", "Wajib (Baris target yang boleh dihapus)", "Tidak berlaku", "Silent Defense: mengembalikan DELETE 0 tanpa bocor info"]
+            ]
+          },
+          callout: {
+            type: "tip",
+            title: "Mengapa Silent Defense (0 Rows Affected) Lebih Aman daripada 403 Forbidden?",
+            text: "Jika endpoint mengembalikan pesan eksplisit 'Anda bukan pemilik task UUID-X', penyerang bisa melakukan brute-force UUID untuk mengetahui ID mana saja yang eksis di sistem (ID Enumeration). Dengan mengembalikan 0 baris terdampak, penyerang tidak bisa membedakan antara ID yang memang tidak ada dengan ID milik pengguna lain."
+          }
         },
         {
           title: "3. Pragmatic Role-Based Access Control (RBAC): Admin vs Member",
@@ -11011,34 +11039,43 @@ USING (auth.uid() = user_id);
           subpoints: [
             {
               label: "Arsitektur Pragmatic RBAC: Kolom role pada public.profiles & Unified Single-Door Login",
-              text: "1. Prinsip Anti-Overengineering:\n" +
-                    "Hindari skema 5 tabel perusahaan (roles, permissions, role_permissions, user_roles). Cukup tambahkan satu kolom 'role TEXT NOT NULL DEFAULT \'member\' CHECK (role IN (\'admin\', \'member\'))' pada tabel 'public.profiles'.\n\n" +
-                    "2. Arsitektur Unified Single-Door Login:\n" +
-                    "Admin dan Member masuk melalui formulir login tunggal yang sama di '/login'. Hak akses ditentukan secara dinamis setelah token JWT diverifikasi.\n\n" +
-                    "3. Anti-Privilege Escalation:\n" +
-                    "Kolom 'role' DILARANG diekspos pada form edit profil publik. Mutasi role hanya boleh dilakukan melalui SQL langsung Dosen/DBA atau migrasi database.",
+              text: "1. **Prinsip Anti-Overengineering:**\n" +
+                "Hindari skema 5 tabel perusahaan (`roles`, `permissions`, `role_permissions`, `user_roles`). Cukup tambahkan satu kolom `role TEXT NOT NULL DEFAULT 'member' CHECK (role IN ('admin', 'member'))` pada tabel `public.profiles`.\n\n" +
+                "2. **Arsitektur Unified Single-Door Login:**\n" +
+                "Admin dan Member masuk melalui formulir login tunggal yang sama di `/login`. Hak akses ditentukan secara dinamis setelah token JWT diverifikasi.\n\n" +
+                "3. **Anti-Privilege Escalation (Trigger guard_profile_role):**\n" +
+                "Kolom `role` **DILARANG** diekspos pada form edit profil publik. Agar pengguna tidak bisa memalsukan payload `role = 'admin'` lewat DevTools dan tetap bebas dari risiko rekursi policy tabel `profiles`, gunakan trigger `BEFORE UPDATE` (`guard_profile_role`) yang menolak perubahan kolom `role` bila dipanggil dari sesi klien (`auth.uid() IS NOT NULL`). Mutasi `role` hanya sah via SQL Editor / DBA atau Secret Key.",
               code: `-- 1. TAMBAH KOLOM ROLE PADA TABEL PROFILES
 ALTER TABLE public.profiles 
 ADD COLUMN IF NOT EXISTS role TEXT NOT NULL DEFAULT 'member'
 CHECK (role IN ('admin', 'member'));
 
--- 2. KUNCI RLS PADA PROFILES AGAR USER TIDAK BISA EDIT ROLE-NYA SENDIRI
-CREATE POLICY "Users cannot elevate own role"
-ON public.profiles FOR UPDATE
-TO authenticated
-USING (auth.uid() = id)
-WITH CHECK (role = (SELECT role FROM public.profiles WHERE id = auth.uid()));`,
+-- 2. TRIGGER ANTI-ESKALASI ROLE (BEBAS REKURSI 42P17!)
+CREATE OR REPLACE FUNCTION public.guard_profile_role()
+RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
+BEGIN
+  IF NEW.role IS DISTINCT FROM OLD.role AND auth.uid() IS NOT NULL THEN
+    RAISE EXCEPTION 'Forbidden: role pengguna tidak dapat diubah melalui klien';
+  END IF;
+  RETURN NEW;
+END;
+$$;
+
+DROP TRIGGER IF EXISTS on_guard_profile_role ON public.profiles;
+CREATE TRIGGER on_guard_profile_role
+BEFORE UPDATE ON public.profiles
+FOR EACH ROW EXECUTE FUNCTION public.guard_profile_role();`,
               language: "sql",
-              caption: "Skema Pragmatic RBAC dengan proteksi anti-eskalasi hak akses"
+              caption: "Skema Pragmatic RBAC dengan trigger guard_profile_role() anti-eskalasi dan bebas rekursi"
             },
             {
               label: "Subquery Policy & Cross-Table RBAC: EXISTS (SELECT 1 FROM profiles ...)",
-              text: "1. Logika Wewenang Global Admin:\n" +
-                    "Seorang Admin berhak melihat dan memoderasi seluruh tugas di dalam sistem (Team-wide / Global Scope), terlepas dari siapa pemilik awalnya.\n\n" +
-                    "2. Konstruksi Subquery EXISTS:\n" +
-                    "Klausul disyaratkan dengan logika OR: 'auth.uid() = user_id OR EXISTS (SELECT 1 FROM public.profiles WHERE id = auth.uid() AND role = \'admin\')'.\n\n" +
-                    "3. Evaluasi Sirkuit Pendek (Short-Circuit):\n" +
-                    "Jika baris tersebut adalah milik pengguna sendiri (kondisi pertama TRUE), PostgreSQL tidak perlu mengeksekusi subquery ke tabel profiles, menghemat siklus CPU.",
+              text: "1. **Logika Wewenang Global Admin:**\n" +
+                "Seorang Admin berhak melihat dan memoderasi seluruh tugas di dalam sistem (*Team-wide / Global Scope*), terlepas dari siapa pemilik awalnya.\n\n" +
+                "2. **Konstruksi Subquery EXISTS:**\n" +
+                "Klausul disyaratkan dengan logika `OR`: `auth.uid() = user_id OR EXISTS (SELECT 1 FROM public.profiles WHERE id = auth.uid() AND role = 'admin')`.\n\n" +
+                "3. **Evaluasi Sirkuit Pendek (Short-Circuit):**\n" +
+                "Jika baris tersebut adalah milik pengguna sendiri (kondisi pertama `TRUE`), PostgreSQL tidak perlu mengeksekusi subquery ke tabel `profiles`, menghemat siklus CPU.",
               code: `-- KEBIJAKAN BACA DENGAN DUKUNGAN ADMIN RBAC:
 CREATE POLICY "Users can view own tasks or admin can view all"
 ON public.tasks FOR SELECT
@@ -11055,12 +11092,12 @@ USING (
             },
             {
               label: "Menghindari Infinite Recursion (Loop 42P17) dan Penggunaan Fungsi SECURITY DEFINER",
-              text: "1. Jebakan Infinite Recursion 42P17:\n" +
-                    "Jika policy pada tabel 'profiles' mengeksekusi 'SELECT ... FROM profiles', kueri subquery tersebut akan kembali memicu evaluasi policy profiles yang sama secara tak hingga hingga stack overflow meledak.\n\n" +
-                    "2. Solusi SECURITY DEFINER:\n" +
-                    "Fungsi SQL dengan deklarasi 'SECURITY DEFINER' dieksekusi dengan hak akses pemilik fungsi (database superuser), sehingga otomatis mem-bypass evaluasi RLS pada kueri internal fungsi.\n\n" +
-                    "3. Pengamanan search_path:\n" +
-                    "Wajib menyertakan 'SET search_path = public' pada deklarasi fungsi untuk mencegah serangan pembajakan skema (Schema Hijacking).",
+              text: "1. **Jebakan Infinite Recursion 42P17:**\n" +
+                "Jika policy pada tabel `profiles` mengeksekusi `SELECT ... FROM profiles`, kueri subquery tersebut akan kembali memicu evaluasi policy `profiles` yang sama secara tak hingga hingga stack overflow meledak.\n\n" +
+                "2. **Solusi SECURITY DEFINER:**\n" +
+                "Fungsi SQL dengan deklarasi `SECURITY DEFINER` dieksekusi dengan hak akses pemilik fungsi (*database owner/superuser*), sehingga otomatis mem-bypass evaluasi RLS pada kueri internal fungsi.\n\n" +
+                "3. **Pengamanan search_path:**\n" +
+                "Wajib menyertakan `SET search_path = public` pada deklarasi fungsi untuk mencegah serangan pembajakan skema (*Schema Hijacking*).",
               code: `-- FUNGSI HELPER AMAN ANTI-REKURSI DENGAN SECURITY DEFINER:
 CREATE OR REPLACE FUNCTION public.is_admin()
 RETURNS boolean
@@ -11083,7 +11120,21 @@ USING (auth.uid() = user_id OR public.is_admin());`,
               language: "sql",
               caption: "Implementasi fungsi helper SECURITY DEFINER untuk mencegah loop rekursif 42P17"
             }
-          ]
+          ],
+          comparisonTable: {
+            headers: ["Dimensi Arsitektur", "Member Biasa (role: 'member')", "Admin Global (role: 'admin')"],
+            rows: [
+              ["Gerbang Login", "Unified Single-Door (/login)", "Unified Single-Door (/login) — form login sama"],
+              ["Cakupan Baca & Mutasi", "Terisolasi: auth.uid() = user_id (Row-Ownership)", "Global Scope: auth.uid() = user_id OR public.is_admin()"],
+              ["Akses Rute /tasks/admin", "Ditolak (redirect ke /tasks / 403 Forbidden)", "Diizinkan penuh memoderasi seluruh tugas tim"],
+              ["Ubah Kolom profiles.role", "Diblokir trigger guard_profile_role()", "Hanya lewat SQL Editor / migrasi / Secret Key"]
+            ]
+          },
+          callout: {
+            type: "warning",
+            title: "Waspadai Jebakan Error 42P17 (Infinite Recursion) & Schema Hijacking",
+            text: "Jangan pernah menulis subquery `SELECT ... FROM profiles` langsung di dalam policy milik tabel `profiles` tanpa `SECURITY DEFINER`, karena akan memicu evaluasi policy rekursif tak berujung (`ERROR 42P17`). Selalu bungkus ke dalam fungsi `SECURITY DEFINER` disertai `SET search_path = public` untuk mencegah eksploitasi pembajakan skema."
+          }
         },
         {
           title: "4. Optimasi Performa RLS, Indeksasi & Audit Keamanan Berlapis",
@@ -11092,12 +11143,12 @@ USING (auth.uid() = user_id OR public.is_admin());`,
           subpoints: [
             {
               label: "Performa RLS & Indexing: Mengapa Kolom user_id Wajib Diindeks B-Tree",
-              text: "1. Bahaya Sequential Scan O(N):\n" +
-                    "Karena RLS menyuntikkan predikat 'WHERE user_id = auth.uid()' ke setiap query, ketiadaan indeks akan memaksa PostgreSQL membaca seluruh blok data di disk fisik satu per satu (Seq Scan) setiap kali query dipanggil.\n\n" +
-                    "2. Akselerasi B-Tree O(log N):\n" +
-                    "Dengan membuat indeks B-Tree 'CREATE INDEX idx_tasks_user_id ON tasks(user_id);', pointer baris langsung ditemukan dalam hitungan fraksi milidetik (< 2ms) bahkan pada tabel berisi ratusan ribu baris.\n\n" +
-                    "3. Verifikasi EXPLAIN ANALYZE:\n" +
-                    "Gunakan perintah 'EXPLAIN ANALYZE SELECT * FROM tasks;' di Supabase SQL Editor untuk memverifikasi bahwa query plan menggunakan 'Bitmap Index Scan' atau 'Index Scan', bukan 'Seq Scan'.",
+              text: "1. **Bahaya Sequential Scan O(N):**\n" +
+                "Karena RLS menyuntikkan predikat `WHERE user_id = auth.uid()` ke setiap query, ketiadaan indeks akan memaksa PostgreSQL membaca seluruh blok data di disk fisik satu per satu (*Seq Scan*) setiap kali query dipanggil.\n\n" +
+                "2. **Akselerasi B-Tree O(log N):**\n" +
+                "Dengan membuat indeks B-Tree `CREATE INDEX idx_tasks_user_id ON tasks(user_id);`, pointer baris langsung ditemukan dalam hitungan fraksi milidetik (< 2ms) bahkan pada tabel berisi ratusan ribu baris.\n\n" +
+                "3. **Verifikasi EXPLAIN ANALYZE:**\n" +
+                "Gunakan perintah `EXPLAIN ANALYZE SELECT * FROM tasks;` di Supabase SQL Editor untuk memverifikasi bahwa query plan menggunakan `Bitmap Index Scan` atau `Index Scan`, bukan `Seq Scan`.",
               code: `-- 1. BUAT INDEKS B-TREE PADA FOREIGN KEY USER_ID
 CREATE INDEX IF NOT EXISTS idx_tasks_user_id 
 ON public.tasks(user_id);
@@ -11111,38 +11162,45 @@ SELECT * FROM public.tasks;
             },
             {
               label: "Defense-in-Depth: Harmonisasi Validasi Zod + Server Actions & RLS Kernel",
-              text: "1. Pertahanan Berlapis (Defense-in-Depth):\n" +
-                    "Tidak boleh ada single point of failure. Validasi data dan otorisasi ditegakkan secara harmonis di dua gerbang kritis.\n\n" +
-                    "2. Layer 1 (Application Boundary - Next.js 16):\n" +
-                    "Server Actions dan Route Handlers memvalidasi skema data via Zod, memverifikasi sesi login via createServerClient(), dan menolak input berbahaya sebelum menyentuh koneksi database.\n\n" +
-                    "3. Layer 2 (Database Kernel - PostgreSQL RLS):\n" +
-                    "Bertindak sebagai jaring pengaman pamungkas. Bahkan jika ada endpoint API publik yang lupa diproteksi di Next.js, kernel PostgreSQL tetap menolak mutasi data yang tidak sah.",
+              text: "1. **Pertahanan Berlapis (Defense-in-Depth):**\n" +
+                "Tidak boleh ada *single point of failure*. Validasi data dan otorisasi ditegakkan secara harmonis di dua gerbang kritis.\n\n" +
+                "2. **Layer 1 (Application Boundary - Next.js 16):**\n" +
+                "Server Actions dan Route Handlers memvalidasi skema data via Zod, memverifikasi sesi login via `createClient()` (`@/utils/supabase/server`), dan menolak input berbahaya sebelum menyentuh koneksi database.\n\n" +
+                "3. **Layer 2 (Database Kernel - PostgreSQL RLS):**\n" +
+                "Bertindak sebagai jaring pengaman pamungkas. Bahkan jika ada endpoint API publik yang lupa diproteksi di Next.js, kernel PostgreSQL tetap menolak mutasi data yang tidak sah.",
               code: `// LAYER 1: VALIDASI SERVER ACTION (APPLICATION LOGIC)
+import { createClient } from "@/utils/supabase/server";
+import { revalidatePath } from "next/cache";
+
 export async function deleteTaskAction(taskId: string) {
-  const supabase = await createServerClient();
+  const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
-  if (!user) throw new Error("Unauthorized");
+  if (!user) return { success: false, error: "Unauthorized" };
 
   // LAYER 2: DIKIRIM KE SUPABASE POSTGRESQL (RLS SECURED)
-  const { error } = await supabase
+  const { data, error } = await supabase
     .from("tasks")
     .delete()
-    .eq("id", taskId); // RLS otomatis memverifikasi kepemilikan!
+    .eq("id", taskId)
+    .select("id")
+    .maybeSingle(); // Mendeteksi penolakan 0-baris dari RLS!
     
-  if (error) throw new Error(error.message);
+  if (error) return { success: false, error: error.message };
+  if (!data) return { success: false, error: "Tugas tidak ditemukan atau akses ditolak." };
   revalidatePath("/tasks");
+  return { success: true };
 }`,
               language: "typescript",
               caption: "Arsitektur pertahanan berlapis antara Server Actions dan RLS Kernel"
             },
             {
               label: "Pengujian Keamanan & Impersonasi Sesi: Simulasi Audit Akses Antar-Akun",
-              text: "1. Audit Impersonasi Multi-Akun:\n" +
-                    "Pengembang wajib menguji kebijakan RLS menggunakan minimal dua akun berbeda (Andi dan Budi) untuk memverifikasi bahwa User A tidak dapat membaca atau memanipulasi data User B.\n\n" +
-                    "2. Pengujian via SQL Editor SET LOCAL:\n" +
-                    "Gunakan 'SET LOCAL ROLE authenticated;' dan 'SET LOCAL request.jwt.claim.sub = \'user-uuid-here\';' di SQL Editor untuk menyimulasikan sesi pengguna tertentu tanpa perlu bolak-balik login di browser.\n\n" +
-                    "3. Isolasi Secret Key (`SUPABASE_SECRET_KEY` / `sb_secret_...`):\n" +
-                    "Sesuai dokumentasi terbaru Supabase, Secret Key (`sb_secret_...`, pengganti legacy `service_role` key) mem-bypass seluruh kebijakan RLS (`BYPASSRLS`). Kunci ini HANYA boleh disimpan tanpa prefix `NEXT_PUBLIC_` dan dieksekusi di backend tepercaya (misal: Vercel Cron Jobs atau Webhook Worker). Bahkan Supabase secara otomatis menolak dengan HTTP 401 jika `sb_secret_...` terdeteksi dipakai langsung dari browser.",
+              text: "1. **Audit Impersonasi Multi-Akun:**\n" +
+                "Pengembang wajib menguji kebijakan RLS menggunakan minimal dua akun berbeda (Andi dan Budi) untuk memverifikasi bahwa User A tidak dapat membaca atau memanipulasi data User B.\n\n" +
+                "2. **Pengujian via SQL Editor SET LOCAL:**\n" +
+                "Gunakan `SET LOCAL ROLE authenticated;` dan `SET LOCAL request.jwt.claim.sub = 'user-uuid-here';` di SQL Editor untuk menyimulasikan sesi pengguna tertentu tanpa perlu bolak-balik login di browser.\n\n" +
+                "3. **Isolasi Secret Key** (`SUPABASE_SECRET_KEY` / `sb_secret_...`):\n" +
+                "Sesuai dokumentasi terbaru Supabase, Secret Key (`sb_secret_...`, pengganti legacy `service_role` key) mem-bypass seluruh kebijakan RLS (`BYPASSRLS`). Kunci ini **HANYA** boleh disimpan tanpa prefix `NEXT_PUBLIC_` dan dieksekusi di backend tepercaya (misal: Vercel Cron Jobs atau Webhook Worker). Bahkan Supabase secara otomatis menolak dengan HTTP `401` jika `sb_secret_...` terdeteksi dipakai langsung dari browser.",
               code: `-- SIMULASI IMPERSONASI PENGGUNA DI SQL EDITOR:
 BEGIN;
   -- Set sesi sebagai User A (Andi)
@@ -11155,7 +11213,21 @@ ROLLBACK;`,
               language: "sql",
               caption: "Audit impersonasi token JWT langsung di SQL Editor Supabase"
             }
-          ]
+          ],
+          comparisonTable: {
+            headers: ["Komponen / Lapisan", "Tanpa Optimasi / 1 Layer", "Optimal & Pertahanan Berlapis"],
+            rows: [
+              ["Pencarian RLS user_id", "Sequential Scan O(N) — baca seluruh disk (~245ms)", "B-Tree Index Scan O(log N) via idx_tasks_user_id (< 2ms)"],
+              ["Gerbang Aplikasi (Layer 1)", "Hanya mengandalkan client-side check", "src/proxy.ts + Server Actions auth.getUser() + Zod"],
+              ["Gerbang Database (Layer 2)", "Tidak ada RLS / bypass via Secret Key", "PostgreSQL RLS Kernel + SECURITY DEFINER is_admin()"],
+              ["Lookup Profil Admin Panel", "Join .select('*, profiles(...)') rawan PGRST200", "Query terpisah + Map<id, profile> di Server Component"]
+            ]
+          },
+          callout: {
+            type: "info",
+            title: "Tips Audit Lintas-Akun & Menghindari Error PGRST200",
+            text: "Gunakan blok transaksi `BEGIN; SET LOCAL ROLE authenticated; SET LOCAL request.jwt.claim.sub = '<UUID>'; ... ROLLBACK;` di SQL Editor untuk menguji isolasi akun tanpa merusak data. Di Next.js Admin Panel (`/tasks/admin`), gabungkan hasil `tasks` dan `profiles` menggunakan `Map` di server apabila foreign key `tasks.user_id` merujuk ke `auth.users(id)` agar terhindar dari error schema cache `PGRST200`."
+          }
         }
       ]
     },
@@ -11166,10 +11238,15 @@ ROLLBACK;`,
     ],
     lab: {
       prerequisites: [
-        "Proyek Supabase aktif dengan tabel public.tasks dan public.profiles",
-        "Minimal 2 akun pengguna terdaftar di Supabase Auth (Andi dan Budi)",
-        "Kunci NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY (sb_publishable_...) terkonfigurasi di file .env.local"
+        "Proyek Supabase aktif dengan tabel public.tasks, public.profiles, dan public.projects (Modul 4–11)",
+        "Minimal 2 akun pengguna terdaftar di Supabase Auth (misal Andi sebagai member dan akun utama sebagai admin)",
+        "Kunci NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY (sb_publishable_...) terkonfigurasi di file .env.local",
+        "Rute aplikasi /tasks dan /tasks/kanban dari Modul 6–11 berjalan normal sebelum pengetatan RLS"
       ],
+      warningZone: {
+        title: "Peringatan Kritis: Urutan Migrasi, Legacy NULL Rows, & Celah RPC SECURITY DEFINER",
+        desc: "1) Selalu tempatkan skrip Modul 12 di nomor urut paling akhir (<NN>_rls_and_rbac.sql setelah migrasi Realtime) dan bersihkan policy sementara Modul 11 ('Realtime tasks authenticated access') dengan DROP POLICY IF EXISTS. 2) Setelah RLS aktif, rute /tasks wajib diproteksi src/proxy.ts (jika belum login akan mengembalikan []), dan baris lama user_id IS NULL otomatis disembunyikan dari member biasa. 3) Audit pula fungsi RPC seperti reorder_kanban_tasks (Modul 9) yang memakai SECURITY DEFINER agar tidak menjadi jalur bypass RLS!"
+      },
       steps: [
         {
           stepNumber: 1,
@@ -11180,27 +11257,31 @@ ROLLBACK;`,
 ALTER TABLE public.tasks 
 ADD COLUMN IF NOT EXISTS user_id UUID REFERENCES auth.users(id) ON DELETE CASCADE;
 
--- 2. Aktifkan Row Level Security pada tabel tasks dan profiles
+-- 2. Aktifkan Row Level Security pada tabel tasks, profiles, dan projects
 ALTER TABLE public.tasks ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.profiles ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.projects ENABLE ROW LEVEL SECURITY;
 
 -- 3. Bersihkan policy sementara/longgar dari migrasi sebelumnya (misal realtime_publications)
 DROP POLICY IF EXISTS "Realtime tasks authenticated access" ON public.tasks;`,
           language: "sql",
           explanation: "Migrasi Modul 12 wajib diberi nomor urut berikutnya setelah migrasi terakhir di supabase/migrations/ (misal 07_rls_and_rbac.sql atau 09_rls_and_rbac.sql) agar selalu dieksekusi SETELAH migrasi Realtime. Pembersihan policy sementara memastikan aturan longgar (seperti user_id IS NULL) tidak tertinggal.",
           badge: "Langkah 1: Kunci RLS",
-          actionType: "manual"
+          actionType: "manual",
+          targetPromptStep: 1
         },
         {
           stepNumber: 2,
-          instruction: "Menerapkan Kebijakan Granular CRUD Dasar (SELECT, INSERT + Validasi Relasi, UPDATE, DELETE)",
+          instruction: "Menerapkan Kebijakan Granular CRUD Dasar (Idempoten + Validasi Relasi project_id)",
           code: `-- Policy 1: Pengguna hanya boleh membaca tugas miliknya sendiri
+DROP POLICY IF EXISTS "tasks_select_own" ON public.tasks;
 CREATE POLICY "tasks_select_own"
 ON public.tasks FOR SELECT
 TO authenticated
 USING (auth.uid() = user_id);
 
 -- Policy 2: Pengguna hanya boleh membuat tugas miliknya & pada proyek miliknya
+DROP POLICY IF EXISTS "tasks_insert_own" ON public.tasks;
 CREATE POLICY "tasks_insert_own"
 ON public.tasks FOR INSERT
 TO authenticated
@@ -11210,12 +11291,14 @@ WITH CHECK (
     project_id IS NULL
     OR EXISTS (
       SELECT 1 FROM public.projects p
-      WHERE p.id = project_id AND p.user_id = auth.uid()
+      WHERE p.id = project_id
+        AND COALESCE(to_jsonb(p)->>'user_id', to_jsonb(p)->>'profile_id') = auth.uid()::text
     )
   )
 );
 
 -- Policy 3: Pengguna hanya boleh mengubah tugas miliknya (tanpa alih kepemilikan)
+DROP POLICY IF EXISTS "tasks_update_own" ON public.tasks;
 CREATE POLICY "tasks_update_own"
 ON public.tasks FOR UPDATE
 TO authenticated
@@ -11223,47 +11306,65 @@ USING (auth.uid() = user_id)
 WITH CHECK (auth.uid() = user_id);
 
 -- Policy 4: Pengguna hanya boleh menghapus tugas miliknya
+DROP POLICY IF EXISTS "tasks_delete_own" ON public.tasks;
 CREATE POLICY "tasks_delete_own"
 ON public.tasks FOR DELETE
 TO authenticated
 USING (auth.uid() = user_id);`,
           language: "sql",
-          explanation: "Empat kebijakan CRUD terpisah menjamin isolasi penuh data tenant. Klausa WITH CHECK pada INSERT juga memverifikasi kepemilikan project_id agar user tidak bisa menyelipkan tugas ke proyek milik pengguna lain.",
+          explanation: "DROP POLICY IF EXISTS sebelum CREATE POLICY membuat skrip 100% idempoten (aman dijalankan ulang tanpa error 42710). Penggunaan COALESCE(to_jsonb(p)...) di INSERT aman baik untuk skema projects.user_id maupun projects.profile_id.",
           badge: "Langkah 2: CRUD Policy",
-          actionType: "manual"
+          actionType: "manual",
+          targetPromptStep: 1
         },
         {
           stepNumber: 3,
-          instruction: "Menambahkan Kolom role & Proteksi Anti-Privilege Escalation pada public.profiles",
+          instruction: "Menambahkan Kolom role & Trigger guard_profile_role() Anti-Privilege Escalation",
           code: `-- 1. Tambah kolom role dengan default 'member'
 ALTER TABLE public.profiles 
 ADD COLUMN IF NOT EXISTS role TEXT NOT NULL DEFAULT 'member'
 CHECK (role IN ('admin', 'member'));
 
--- 2. Policy profiles: hanya pemilik yang bisa mengedit profil tanpa mengubah role
-DROP POLICY IF EXISTS "Users can update own profile" ON public.profiles;
-CREATE POLICY "profiles_update_own_safe"
-ON public.profiles FOR UPDATE
-TO authenticated
-USING (auth.uid() = id)
-WITH CHECK (
-  auth.uid() = id
-  AND role = (SELECT p.role FROM public.profiles p WHERE p.id = auth.uid())
-);
+-- 2. Trigger anti-eskalasi role (bebas risiko loop rekursi 42P17!)
+CREATE OR REPLACE FUNCTION public.guard_profile_role()
+RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
+BEGIN
+  IF NEW.role IS DISTINCT FROM OLD.role AND auth.uid() IS NOT NULL THEN
+    RAISE EXCEPTION 'Forbidden: role pengguna tidak dapat diubah melalui klien';
+  END IF;
+  RETURN NEW;
+END;
+$$;
 
--- 3. Tetapkan akun pengembang utama sebagai admin
+DROP TRIGGER IF EXISTS on_guard_profile_role ON public.profiles;
+CREATE TRIGGER on_guard_profile_role
+BEFORE UPDATE ON public.profiles
+FOR EACH ROW EXECUTE FUNCTION public.guard_profile_role();
+
+-- 3. Policy profiles (baca terautentikasi, edit hanya pemilik)
+DROP POLICY IF EXISTS "profiles_select_authenticated" ON public.profiles;
+CREATE POLICY "profiles_select_authenticated"
+ON public.profiles FOR SELECT TO authenticated USING (true);
+
+DROP POLICY IF EXISTS "profiles_update_own" ON public.profiles;
+CREATE POLICY "profiles_update_own"
+ON public.profiles FOR UPDATE TO authenticated
+USING (auth.uid() = id) WITH CHECK (auth.uid() = id);
+
+-- 4. Tetapkan akun pengembang utama sebagai admin (hanya jalan via SQL Editor/DBA)
 UPDATE public.profiles 
 SET role = 'admin' 
 WHERE id = (SELECT id FROM auth.users ORDER BY created_at ASC LIMIT 1);`,
           language: "sql",
-          explanation: "Pola Pragmatic RBAC menambahkan 1 kolom role ber-constraint ketat pada tabel profil. Klausa WITH CHECK (ditambah trigger guard_profile_role() bila sudah ada dari migrasi sebelumnya) mencegah member menaikkan role-nya sendiri menjadi admin.",
+          explanation: "Pola trigger guard_profile_role() memblokir segala upaya user mengubah role-nya sendiri dari browser (saat auth.uid() IS NOT NULL) sekaligus mengizinkan promosi lewat SQL Editor/DBA (saat auth.uid() IS NULL) tanpa risiko loop rekursi 42P17.",
           badge: "Langkah 3: Skema RBAC",
-          actionType: "manual"
+          actionType: "manual",
+          targetPromptStep: 2
         },
         {
           stepNumber: 4,
-          instruction: "Membangun Fungsi Helper is_admin() dengan Atribut SECURITY DEFINER",
-          code: `-- Fungsi helper untuk mengecek status admin tanpa memicu loop rekursi 42P17
+          instruction: "Membangun Fungsi is_admin() SECURITY DEFINER & Memperketat RPC reorder_kanban_tasks",
+          code: `-- 1. Fungsi helper cek admin anti-rekursi (SECURITY DEFINER + search_path aman)
 CREATE OR REPLACE FUNCTION public.is_admin()
 RETURNS boolean
 LANGUAGE sql
@@ -11277,14 +11378,16 @@ AS $$
   );
 $$;
 
--- Perbarui kebijakan SELECT, UPDATE, DELETE pada tasks agar mendukung Admin Global Scope
+-- 2. Perbarui kebijakan SELECT, UPDATE, DELETE pada tasks agar mendukung Admin Global Scope
 DROP POLICY IF EXISTS "tasks_select_own" ON public.tasks;
+DROP POLICY IF EXISTS "tasks_select_policy" ON public.tasks;
 CREATE POLICY "tasks_select_policy"
 ON public.tasks FOR SELECT
 TO authenticated
 USING (auth.uid() = user_id OR public.is_admin());
 
 DROP POLICY IF EXISTS "tasks_update_own" ON public.tasks;
+DROP POLICY IF EXISTS "tasks_update_policy" ON public.tasks;
 CREATE POLICY "tasks_update_policy"
 ON public.tasks FOR UPDATE
 TO authenticated
@@ -11292,29 +11395,35 @@ USING (auth.uid() = user_id OR public.is_admin())
 WITH CHECK (auth.uid() = user_id OR public.is_admin());
 
 DROP POLICY IF EXISTS "tasks_delete_own" ON public.tasks;
+DROP POLICY IF EXISTS "tasks_delete_policy" ON public.tasks;
 CREATE POLICY "tasks_delete_policy"
 ON public.tasks FOR DELETE
 TO authenticated
 USING (auth.uid() = user_id OR public.is_admin());`,
           language: "sql",
-          explanation: "Fungsi SECURITY DEFINER mengeksekusi subquery dengan hak akses superuser, mengeliminasi error infinite recursion 42P17 yang sering melumpuhkan database.",
+          explanation: "Fungsi SECURITY DEFINER mengeksekusi subquery dengan hak akses pembuat fungsi, mengeliminasi error infinite recursion 42P17. Jika proyek memiliki fungsi RPC reorder_kanban_tasks (Modul 9), perketat pula klausa WHERE-nya menjadi (t.user_id = auth.uid() OR public.is_admin()).",
           badge: "Langkah 4: Anti-Recursion",
-          actionType: "manual"
+          actionType: "manual",
+          targetPromptStep: 2
         },
         {
           stepNumber: 5,
-          instruction: "Membuat Indeks B-Tree pada Foreign Key user_id untuk Mencegah Sequential Scan",
-          code: `-- Buat indeks B-Tree teroptimasi pada kolom user_id
-CREATE INDEX IF NOT EXISTS idx_tasks_user_id 
-ON public.tasks(user_id);
+          instruction: "Membuat Indeks B-Tree pada Foreign Key user_id & Uji Impersonasi SQL Editor",
+          code: `-- 1. Buat indeks B-Tree teroptimasi pada kolom user_id & role
+CREATE INDEX IF NOT EXISTS idx_tasks_user_id ON public.tasks(user_id);
+CREATE INDEX IF NOT EXISTS idx_profiles_role ON public.profiles(role);
 
--- Buat indeks pada kolom role di profiles untuk akselerasi subquery admin
-CREATE INDEX IF NOT EXISTS idx_profiles_role 
-ON public.profiles(role);`,
+-- 2. Verifikasi Index Scan & Impersonasi (rollback otomatis, aman untuk data produksi)
+BEGIN;
+  SET LOCAL ROLE authenticated;
+  SET LOCAL request.jwt.claim.sub = '00000000-0000-0000-0000-000000000001';
+  EXPLAIN ANALYZE SELECT * FROM public.tasks;
+ROLLBACK;`,
           language: "sql",
-          explanation: "Indeks B-Tree memangkas kompleksitas pencarian dari O(N) Sequential Scan menjadi O(log N) Index Scan, menjaga latensi kueri tetap di bawah 2ms.",
-          badge: "Langkah 5: B-Tree Index",
-          actionType: "manual"
+          explanation: "Indeks B-Tree memangkas kompleksitas pencarian dari O(N) Sequential Scan menjadi O(log N) Index Scan (< 2ms). Blok BEGIN...ROLLBACK memungkinkan audit impersonasi token JWT tanpa mengubah data.",
+          badge: "Langkah 5: B-Tree & Audit",
+          actionType: "manual",
+          targetPromptStep: 2
         },
         {
           stepNumber: 6,
@@ -11355,7 +11464,8 @@ export async function deleteTaskSecurelyAction(taskId: string) {
           language: "typescript",
           explanation: "Server Actions bekerja harmonis dengan RLS. Menggunakan .select('id').maybeSingle() memungkinkan Layer 1 mendeteksi penolakan senyap 0-baris dari RLS tanpa membocorkan eksistensi ID milik pengguna lain.",
           badge: "Langkah 6: Defense-in-Depth",
-          actionType: "manual"
+          actionType: "manual",
+          targetPromptStep: 3
         }
       ],
       aiPromptTemplate: {
@@ -11364,25 +11474,31 @@ export async function deleteTaskSecurelyAction(taskId: string) {
 Tugas Anda adalah mengaudit dan mengamankan seluruh akses database pada proyek Next.js 16 'The Serverless Odyssey' (melanjutkan seluruh migrasi sebelumnya di repo):
 
 1. INSPEKSI PRE-KONDISI REPOSITORY (WAJIB!):
-   - Periksa seluruh berkas di 'supabase/migrations/', catat nomor awalan terbesar yang sudah ada (misal 06_realtime_publications.sql atau 08_realtime_publications.sql), periksa nama policy sementara/longgar yang pernah dibuat, trigger yang sudah ada (misal guard_profile_role()), serta struktur kolom tabel 'public.tasks', 'public.profiles', dan 'public.projects'.
+   - Periksa seluruh berkas di 'supabase/migrations/', catat nomor awalan terbesar yang sudah ada (misal 06_realtime_publications.sql atau 08_realtime_publications.sql), periksa nama policy sementara/longgar yang pernah dibuat, trigger yang sudah ada (misal guard_profile_role()), fungsi RPC eksisting (misal reorder_kanban_tasks dari Modul 9), serta struktur kolom tabel 'public.tasks', 'public.profiles', dan 'public.projects'.
    - JANGAN me-rename file migrasi lama yang sudah ada (karena berisiko memutus riwayat 'supabase db push' pada DB yang sudah ter-migrasi); cukup buat file migrasi baru dengan nomor urut berikutnya!
-   - Periksa rute aktif '/tasks' ('src/app/(dashboard)/tasks' atau 'src/app/tasks') dan 'src/proxy.ts'.
+   - Periksa rute aktif '/tasks' ('src/app/(dashboard)/tasks' atau 'src/app/tasks'), semua Server Actions tugas ('tasks.ts', 'tasks-media.ts', 'kanban.ts'), serta 'src/proxy.ts'.
 
-2. SPESIFIKASI KEBIJAKAN SQL (BUAT BERKAS BARU: 'supabase/migrations/<NN>_rls_and_rbac.sql'):
+2. SPESIFIKASI KEBIJAKAN SQL (BUAT BERKAS BARU YANG 100% IDEMPOTEN: 'supabase/migrations/<NN>_rls_and_rbac.sql'):
    - Ganti '<NN>' dengan nomor urut berikutnya setelah migrasi terbesar di 'supabase/migrations/' (misal '07_rls_and_rbac.sql' jika terakhir '06_*', atau '09_rls_and_rbac.sql' jika terakhir '08_*') agar selalu dieksekusi PALING AKHIR setelah migrasi Realtime!
+   - Gunakan 'DROP POLICY IF EXISTS' sebelum setiap 'CREATE POLICY' agar file 100% aman dijalankan ulang di SQL Editor tanpa error 42710.
    - Aktifkan RLS pada tabel 'tasks' dan 'profiles' (serta 'projects' bila ada) via 'ALTER TABLE ... ENABLE ROW LEVEL SECURITY;'.
    - Hapus ('DROP POLICY IF EXISTS') seluruh policy sementara/longgar sebelumnya termasuk '"Realtime tasks authenticated access"' (dari migrasi Realtime) dan policy longgar dari migrasi legacy/claim bila ada (yang masih meloloskan user_id IS NULL).
-   - Tambahkan kolom 'role TEXT NOT NULL DEFAULT '\''member'\'' CHECK (role IN ('\''admin'\'', '\''member'\''))' pada 'public.profiles' jika belum ada, dan PERTAHANKAN trigger anti-eskalasi yang sudah ada (seperti guard_profile_role()) ditambah policy UPDATE 'profiles' yang mencegah member mengubah kolom role-nya sendiri.
+   - Tambahkan kolom 'role TEXT NOT NULL DEFAULT '\''member'\'' CHECK (role IN ('\''admin'\'', '\''member'\''))' pada 'public.profiles' jika belum ada. PERTAHANKAN trigger anti-eskalasi yang sudah ada (seperti guard_profile_role()), atau buat secara idempoten bila belum ada (BEFORE UPDATE trigger yang menolak perubahan kolom 'role' saat 'auth.uid() IS NOT NULL'), sehingga bebas dari risiko rekursi 42P17.
    - Buat fungsi helper 'public.is_admin()' dengan atribut 'SECURITY DEFINER' dan 'SET search_path = public' STABLE untuk mencegah error infinite recursion 42P17.
    - Buat kebijakan granular SELECT, INSERT, UPDATE, DELETE pada 'tasks':
      * SELECT: 'USING (auth.uid() = user_id OR public.is_admin())'
-     * INSERT: 'WITH CHECK (auth.uid() = user_id)' dan validasi kepemilikan 'project_id' (sesuai kolom pemilik pada 'public.projects' di repo, atau 'project_id IS NULL')
+     * INSERT: 'WITH CHECK (auth.uid() = user_id OR public.is_admin())' — dan bila kolom 'tasks.project_id' + tabel 'public.projects' ada di skema repo, sertakan validasi kepemilikan proyek ('project_id IS NULL OR EXISTS (SELECT 1 FROM public.projects p WHERE p.id = project_id AND COALESCE(to_jsonb(p)->>'\''user_id'\'', to_jsonb(p)->>'\''profile_id'\'') = auth.uid()::text) OR public.is_admin()').
      * UPDATE: 'USING (auth.uid() = user_id OR public.is_admin()) WITH CHECK (auth.uid() = user_id OR public.is_admin())'
      * DELETE: 'USING (auth.uid() = user_id OR public.is_admin())'
+   - Jika tabel 'public.projects' ada, pastikan policy CRUD pemilik proyek (plus 'OR public.is_admin()') juga tersedia agar helper auto-provisioning proyek tidak terblokir.
+   - Audit RPC Modul 9: jika fungsi 'public.reorder_kanban_tasks(JSONB)' ada di repo dan masih memakai 'OR t.user_id IS NULL' di dalam SECURITY DEFINER, perbarui definisinya di '<NN>_rls_and_rbac.sql' agar mewajibkan '(t.user_id = auth.uid() OR public.is_admin())'.
    - Buat indeks B-Tree pada 'tasks(user_id)' dan 'profiles(role)'.
 
 3. PEMBARUAN BERKAS SERVER ACTIONS, PROXY & UI RBAC:
-   - Perkuat semua Server Actions tugas eksisting ('src/actions/tasks.ts', dan bila ada 'tasks-media.ts' / 'kanban.ts') dengan pertahanan berlapis (Layer 1 validasi sesi 'auth.getUser()', hapus fallback proyek milik user lain & hapus izin 'user_id IS NULL' bagi member biasa, plus deteksi 0-baris RLS dengan '.select("id").maybeSingle()').
+   - Perkuat semua Server Actions tugas eksisting ('src/actions/tasks.ts', dan bila ada 'tasks-media.ts' / 'kanban.ts') dengan pertahanan berlapis:
+     * Layer 1 validasi sesi 'auth.getUser()'.
+     * Hapus fallback proyek milik user lain di 'resolveTargetProjectId' & hapus izin 'user_id IS NULL' bagi member biasa.
+     * Pada kueri UPDATE/DELETE, JANGAN mengunci '.eq("user_id", user.id)' bila user ber-role 'admin' (hanya batasi ke 'user.id' bila 'role !== "admin"', agar Admin bisa memoderasi tugas tim lewat RLS 'is_admin()'), serta deteksi 0-baris RLS memakai '.select("id").maybeSingle()'.
    - Pastikan 'src/proxy.ts' melindungi '/tasks', '/tasks/kanban', dan '/tasks/admin' agar pengunjung tanpa login diarahkan ke '/login'.
    - Buat komponen 'src/components/auth/user-role-badge.tsx' ('use client') dan pasang langsung di header dashboard/tasks aktif.
    - Buat halaman Admin Panel '...(tasks)/admin/page.tsx' (RSC) yang mengambil tugas & profil secara aman (Map lookup tanpa bergantung relasi FK PostgREST) serta hanya bisa dibuka oleh role 'admin'.
@@ -11426,33 +11542,39 @@ Rakit migrasi SQL berurutan <NN>_rls_and_rbac.sql dan perbarui seluruh berkas ap
               required: true,
               title: "Eksekusi <NN>_rls_and_rbac.sql di Supabase SQL Editor",
               location: "Supabase Dashboard ➔ SQL Editor",
-              description: "Setelah AI Agent membuat berkas migrasi 'supabase/migrations/<NN>_rls_and_rbac.sql' (dengan nomor urut setelah migrasi terakhir Anda, misal 07_ atau 09_), salin isinya dan jalankan di Supabase Dashboard ➔ SQL Editor (atau jalankan 'supabase db push' bila memakai CLI).",
+              description: "Setelah AI Agent membuat berkas migrasi 'supabase/migrations/<NN>_rls_and_rbac.sql' (dengan nomor urut setelah migrasi terakhir Anda, misal 07_ atau 09_), salin isinya dan jalankan di Supabase Dashboard ➔ SQL Editor (atau jalankan 'supabase db push' bila memakai CLI). Setelah itu jalankan kueri verifikasi berikut:",
+              codeSnippet: {
+                code: `-- Verifikasi RLS aktif & tidak ada policy longgar tersisa:
+SELECT relname, relrowsecurity FROM pg_class WHERE relname IN ('tasks', 'profiles', 'projects');
+SELECT tablename, policyname, cmd, qual, with_check FROM pg_policies WHERE schemaname = 'public';`,
+                language: "sql"
+              },
               note: "⚠️ Catatan penting: Karena di Modul 12 akses SELECT mewajibkan sesi 'authenticated', rute /tasks tanpa login tidak lagi menampilkan data dan baris legacy 'user_id IS NULL' otomatis tersembunyi dari member (perilaku keamanan normal). Tahap 2 akan menambahkan akses Admin."
             },
             prompt: `Bertindaklah sebagai Database Security Architect.
-Tugas Anda adalah merancang migrasi database untuk mengaktifkan Row Level Security secara aman tanpa menabrak nomor migrasi yang sudah ada di repo:
+Tugas Anda adalah merancang migrasi database yang 100% idempoten untuk mengaktifkan Row Level Security secara aman tanpa menabrak nomor migrasi yang sudah ada di repo:
 
 1. INSPEKSI TERLEBIH DAHULU (WAJIB!):
-   - Periksa seluruh berkas di 'supabase/migrations/', tentukan nomor urut terbesar yang sudah ada (misal '06_*' atau '08_*'), ketahui nama-nama policy lama, trigger keamanan yang sudah ada (misal guard_profile_role()), dan kolom pemilik pada tabel 'public.projects' (apakah 'user_id' atau 'profile_id').
+   - Periksa seluruh berkas di 'supabase/migrations/', tentukan nomor urut terbesar yang sudah ada (misal '06_*' atau '08_*'), ketahui nama-nama policy lama, trigger keamanan yang sudah ada (misal guard_profile_role()), dan kolom struktur 'public.tasks' (apakah punya 'project_id') serta pemilik 'public.projects' (apakah 'user_id' atau 'profile_id').
    - JANGAN me-rename file migrasi lama yang sudah ada agar riwayat CLI/database tetap aman.
 
-2. BUAT BERKAS BARU: 'supabase/migrations/<NN>_rls_and_rbac.sql'
+2. BUAT BERKAS BARU YANG IDEMPOTEN: 'supabase/migrations/<NN>_rls_and_rbac.sql'
    (Ganti '<NN>' dengan nomor urut berikutnya setelah migrasi terbesar di repo, misal '07_rls_and_rbac.sql' atau '09_rls_and_rbac.sql', agar selalu dijalankan PALING AKHIR!)
    - Aktifkan RLS:
      ALTER TABLE public.tasks ENABLE ROW LEVEL SECURITY;
      ALTER TABLE public.profiles ENABLE ROW LEVEL SECURITY;
-     (Jika tabel 'public.projects' ada, aktifkan RLS dan pastikan pemiliknya punya policy SELECT/INSERT/UPDATE/DELETE).
+     (Jika tabel 'public.projects' ada, aktifkan RLS dan pastikan pemiliknya punya policy SELECT/INSERT/UPDATE/DELETE agar auto-provisioning proyek tidak terblokir).
    - Bersihkan seluruh policy sementara/longgar dari migrasi sebelumnya agar tidak menimpa aturan ketat:
      DROP POLICY IF EXISTS "Realtime tasks authenticated access" ON public.tasks;
-     (Serta DROP POLICY IF EXISTS pada policy tasks/profiles lama lain yang ditemukan di repo—termasuk policy legacy/claim bila ada—sebelum membuat policy baru).
+     (Serta DROP POLICY IF EXISTS pada policy tasks/profiles lama lain yang ditemukan di repo—termasuk policy legacy/claim bila ada—dan sertakan DROP POLICY IF EXISTS sebelum setiap CREATE POLICY baru agar aman dijalankan ulang!).
    - Buat 4 kebijakan CRUD terpisah pada 'public.tasks' untuk 'TO authenticated':
      * tasks_select_own: FOR SELECT USING (auth.uid() = user_id);
-     * tasks_insert_own: FOR INSERT WITH CHECK (auth.uid() = user_id AND (project_id IS NULL OR EXISTS (SELECT 1 FROM public.projects p WHERE p.id = project_id AND p.<kolom_pemilik_projects> = auth.uid())));
+     * tasks_insert_own: FOR INSERT WITH CHECK (auth.uid() = user_id) — bila kolom 'tasks.project_id' & tabel 'public.projects' ada di skema, tambahkan validasi 'AND (project_id IS NULL OR EXISTS (SELECT 1 FROM public.projects p WHERE p.id = project_id AND COALESCE(to_jsonb(p)->>'\''user_id'\'', to_jsonb(p)->>'\''profile_id'\'') = auth.uid()::text))'.
      * tasks_update_own: FOR UPDATE USING (auth.uid() = user_id) WITH CHECK (auth.uid() = user_id);
      * tasks_delete_own: FOR DELETE USING (auth.uid() = user_id);
-   - Kebijakan pada 'public.profiles':
+   - Kebijakan & anti-eskalasi pada 'public.profiles':
      * SELECT untuk 'TO authenticated' (agar nama/avatar dan status role terbaca aplikasi).
-     * UPDATE hanya oleh pemilik ('auth.uid() = id') disertai perlindungan agar member TIDAK BISA mengubah kolom 'role'-nya sendiri (pertahankan trigger guard_profile_role() jika sudah ada di repo).
+     * UPDATE hanya oleh pemilik ('auth.uid() = id'). PERTAHANKAN trigger guard_profile_role() jika sudah ada di repo, atau buat trigger BEFORE UPDATE idempoten 'guard_profile_role()' yang melempar exception jika 'NEW.role IS DISTINCT FROM OLD.role AND auth.uid() IS NOT NULL' (bebas rekursi 42P17!).
 
 ATURAN EKSEKUSI TANPA KONFIRMASI:
 Tulis berkas migrasi 'supabase/migrations/<NN>_rls_and_rbac.sql' secara lengkap, idempoten, dan bebas konflik!`,
@@ -11481,7 +11603,15 @@ Tulis berkas migrasi 'supabase/migrations/<NN>_rls_and_rbac.sql' secara lengkap,
               required: true,
               title: "Jalankan Pembaruan <NN>_rls_and_rbac.sql di Supabase SQL Editor",
               location: "Supabase Dashboard ➔ SQL Editor",
-              description: "Jalankan ulang skrip 'supabase/migrations/<NN>_rls_and_rbac.sql' yang sudah diperbarui oleh AI Agent di Supabase SQL Editor, lalu pastikan minimal 1 akun uji di 'public.profiles' diset ke role = 'admin' untuk pengujian."
+              description: "Jalankan ulang skrip 'supabase/migrations/<NN>_rls_and_rbac.sql' yang sudah diperbarui oleh AI Agent di Supabase SQL Editor, lalu pastikan minimal 1 akun uji di 'public.profiles' diset ke role = 'admin' untuk pengujian:",
+              codeSnippet: {
+                code: `-- 1. Promosikan 1 akun uji menjadi Admin (jalankan di SQL Editor):
+UPDATE public.profiles SET role = 'admin' WHERE id = '<UUID_AKUN_ADMIN>';
+
+-- 2. Verifikasi indeks B-Tree & fungsi is_admin():
+SELECT indexname, tablename FROM pg_indexes WHERE tablename IN ('tasks', 'profiles');`,
+                language: "sql"
+              }
             },
             prompt: `Bertindaklah sebagai PostgreSQL Specialist.
 Tugas Anda adalah mengintegrasikan sistem Pragmatic RBAC ke dalam berkas migrasi Modul 12 yang dibuat di Tahap 1:
@@ -11494,16 +11624,18 @@ BUKA & PERBARUI berkas '*_rls_and_rbac.sql' di 'supabase/migrations/' (dari Taha
    RETURNS boolean LANGUAGE sql SECURITY DEFINER SET search_path = public STABLE AS $$
      SELECT EXISTS (SELECT 1 FROM public.profiles WHERE id = auth.uid() AND role = 'admin');
    $$;
-3. Perbarui kebijakan SELECT, INSERT, UPDATE, dan DELETE pada 'public.tasks' (gunakan DROP POLICY IF EXISTS terlebih dahulu agar idempoten):
+3. Perbarui kebijakan SELECT, INSERT, UPDATE, dan DELETE pada 'public.tasks' (dan 'public.projects' bila ada) menggunakan DROP POLICY IF EXISTS sebelum setiap CREATE POLICY agar 100% idempoten:
    - SELECT, UPDATE, DELETE: sertakan 'OR public.is_admin()' pada klausa USING (dan WITH CHECK pada UPDATE).
-   - INSERT: pertahankan validasi 'auth.uid() = user_id' + validasi kepemilikan 'project_id' (atau 'public.is_admin()').
-4. Tambahkan indeks B-Tree untuk performa kueri RLS O(log N):
+   - INSERT: pertahankan validasi 'auth.uid() = user_id' + validasi kepemilikan 'project_id' bila ada (atau 'public.is_admin()').
+4. Audit fungsi RPC Modul 9 (jika ada):
+   - Periksa apakah 'public.reorder_kanban_tasks(JSONB)' ada di migrasi sebelumnya. Jika masih memakai SECURITY DEFINER dengan kondisi lama 'OR t.user_id IS NULL', perbarui definisinya secara idempoten agar memakai '(t.user_id = auth.uid() OR public.is_admin())' sehingga drag-and-drop Kanban ikut tunduk pada keamanan Modul 12.
+5. Tambahkan indeks B-Tree untuk performa kueri RLS O(log N):
    CREATE INDEX IF NOT EXISTS idx_tasks_user_id ON public.tasks(user_id);
    CREATE INDEX IF NOT EXISTS idx_profiles_role ON public.profiles(role);
-5. Tambahkan komentar SQL contoh cara mempromosikan 1 akun menjadi 'admin' serta cara opsional mengklaim baris legacy 'user_id IS NULL' jika masih ada data uji lama.
+6. Tambahkan komentar SQL contoh cara mempromosikan 1 akun menjadi 'admin' di SQL Editor serta cara opsional mengklaim baris legacy 'user_id IS NULL' jika masih ada data uji lama.
 
 ATURAN EKSEKUSI TANPA KONFIRMASI:
-Sempurnakan berkas migrasi '*_rls_and_rbac.sql' tersebut sekarang agar tetap idempoten!`,
+Sempurnakan berkas migrasi '*_rls_and_rbac.sql' tersebut sekarang agar 100% idempoten!`,
             checkpoint: "Fungsi is_admin() dan indeks B-Tree terpasang di Supabase tanpa error 42P17, dan akun ber-role 'admin' dapat melihat/mengelola seluruh tugas sementara akun 'member' terisolasi.",
             tip: "Atribut SECURITY DEFINER mengeksekusi subquery dengan hak pembuat fungsi sehingga tidak memicu evaluasi policy profiles berulang (error 42P17).",
             outcome: {
@@ -11538,7 +11670,7 @@ Tugas Anda adalah menegakkan pertahanan berlapis (Defense-in-Depth) pada aplikas
    - Pada setiap fungsi mutasi (create, update, delete):
      * Layer 1: Wajib cek sesi dengan 'const { data: { user } } = await supabase.auth.getUser();'. Jika null, tolak seketika dengan pesan 'Unauthorized'.
      * Pada helper 'resolveTargetProjectId' (bila ada): JANGAN pernah melakukan fallback ke proyek milik user lain (.select('id').limit(1) tanpa filter pemilik); hanya cari/buatkan proyek milik 'user.id' sendiri!
-     * Pada mutasi UPDATE & DELETE: hapus pengecualian lama 'user_id IS NULL' bagi member biasa (hanya boleh pemilik 'user_id === user.id' atau 'role === "admin"'), lalu gunakan '.select("id").maybeSingle()' (atau hitung rows affected) agar penolakan senyap 0-baris oleh RLS terdeteksi dan mengembalikan pesan aman: 'Tugas tidak ditemukan atau Anda tidak memiliki akses.'.
+     * Pada mutasi UPDATE & DELETE: hapus pengecualian lama 'user_id IS NULL' bagi member biasa (hanya boleh pemilik 'user_id === user.id' atau 'role === "admin"'), JANGAN mengunci '.eq("user_id", user.id)' saat user ber-role 'admin' (agar admin tetap bisa memoderasi tugas tim lewat RLS is_admin()), lalu gunakan '.select("id").maybeSingle()' (atau hitung rows affected) agar penolakan senyap 0-baris oleh RLS terdeteksi dan mengembalikan pesan aman: 'Tugas tidak ditemukan atau Anda tidak memiliki akses.'.
      * Bila menghapus media di Cloudinary ('tasks-media.ts'), pastikan baris DB benar-benar berhak & sukses dihapus sebelum/sesudah menghapus aset agar member tidak bisa menghapus aset milik user lain.
    - Panggil 'revalidatePath("/tasks")' dan 'revalidatePath("/tasks/kanban")' setelah mutasi berhasil.
 
@@ -11630,7 +11762,7 @@ Tugas Anda adalah merancang halaman Admin Panel moderasi tugas:
    - Jika ADMIN:
      * Ambil seluruh tugas via 'supabase.from("tasks").select("*").order("created_at", { ascending: false })'.
      * Ambil daftar profil via 'supabase.from("profiles").select("id, full_name, role")' lalu gabungkan di server menggunakan 'Map' (PENTING: hindari join '.select("*, profiles(...)")' langsung bila FK 'tasks.user_id' merujuk ke 'auth.users(id)', agar bebas dari error PGRST200!).
-     * Tampilkan tabel moderasi lintas-tenant (kolom: Judul Tugas, Status, Pemilik/Role termasuk tanda bila baris legacy 'user_id IS NULL', dan tombol aksi Hapus yang memanggil Server Action terproteksi RLS) lengkap dengan tombol kembali ke '/tasks'.
+     * Tampilkan tabel moderasi lintas-tenant (kolom: Judul Tugas, Status, Pemilik/Role termasuk tanda bila baris legacy 'user_id IS NULL', dan tombol aksi Hapus yang terhubung ke Server Action terproteksi RLS via komponen leaf 'use client' atau form action dengan revalidatePath('/tasks/admin')) lengkap dengan tombol kembali ke '/tasks'. Pertahankan 'admin/page.tsx' sebagai Server Component murni!
 
 ATURAN EKSEKUSI TANPA KONFIRMASI:
 Selesaikan perakitan halaman /tasks/admin ini sekarang secara modular dan bebas tipe 'any'!`,
@@ -11768,7 +11900,7 @@ Perbarui berkas landing page dan verifikasi tipe TypeScript proyek sekarang!`,
         {
           id: 5,
           question: "Uraikan arsitektur 'Pragmatic RBAC' (Admin vs Member) yang disepakati pada platform ini. Mengapa model ini mengadopsi 'Unified Single-Door Login' dan dilarang mengekspos kolom 'role' pada formulir publik pengguna?",
-          rubric: "Mahasiswa wajib menjelaskan: 1) Pragmatic RBAC: menggunakan satu kolom 'role' pada tabel 'public.profiles' dengan constraint ('admin', 'member') alih-alih skema multi-tabel korporat yang rumit. 2) Unified Single-Door Login: seluruh pengguna masuk lewat satu pintu login (/login); hak akses ditentukan dinamis pasca-autentikasi berdasarkan kolom role di profiles. 3) Wewenang: Member terisolasi pada baris kepemilikan pribadi (user_id = auth.uid()), Admin memiliki super-access global untuk memoderasi seluruh data tim. 4) Anti-Privilege Escalation: kolom role dilarang diekspos di formulir edit profil publik agar pengguna biasa tidak dapat mempromosikan dirinya sendiri menjadi admin secara sepihak.",
+          rubric: "Mahasiswa wajib menjelaskan: 1) Pragmatic RBAC: menggunakan satu kolom 'role' pada tabel 'public.profiles' dengan constraint ('admin', 'member') alih-alih skema multi-tabel korporat yang rumit. 2) Unified Single-Door Login: seluruh pengguna masuk lewat satu pintu login (/login); hak akses ditentukan dinamis pasca-autentikasi berdasarkan kolom role di profiles. 3) Wewenang: Member terisolasi pada baris kepemilikan pribadi (user_id = auth.uid()), Admin memiliki super-access global untuk memoderasi seluruh data tim. 4) Anti-Privilege Escalation: kolom role dilarang diekspos di formulir edit profil publik dan dikunci di level database (via trigger BEFORE UPDATE seperti guard_profile_role() atau SECURITY DEFINER) agar pengguna biasa tidak dapat mempromosikan dirinya menjadi admin lewat DevTools/API.",
           keyConcepts: [
             "Pragmatic RBAC (Single Column Role)",
             "Unified Single-Door Login Architecture",
@@ -11816,143 +11948,707 @@ Perbarui berkas landing page dan verifikasi tipe TypeScript proyek sekarang!`,
     worldTitle: "Dunia 2: Rich UI, Media & Real-time",
     weekNumber: 13,
     title: "Deployment ke Vercel, CI/CD Pipeline & Observability",
-    subtitle: "Otomatisasi build produksi dari GitHub ke Vercel, konfigurasi Preview Deployments, dan penanganan crash dengan Error Boundaries.",
-    cpmk: "Mahasiswa mampu mengonfigurasi pipeline CI/CD otomatis dari GitHub ke platform Vercel, mengisolasi fitur via Preview Branches, serta menangani runtime error dengan Error Boundaries.",
+    subtitle: "Otomatisasi build produksi GitHub ke Vercel, isolasi Preview Branches, strategi caching & revalidasi Next.js 16, Error Boundaries (error.tsx, retry(), global-error.tsx), serta bedah Vercel Runtime Logs dengan Reverse Prompting.",
+    cpmk: "Mahasiswa mampu mengorkestrasi pipeline CI/CD otomatis dari GitHub ke platform Vercel, memisahkan konfigurasi Environment Variables (Production vs Preview vs Development), mengendalikan strategi rendering & revalidasi Next.js 16, serta membangun pertahanan Error Boundaries dan membaca Vercel Runtime Logs secara profesional.",
+    cpmkPoints: [
+      {
+        code: "CPMK 13.1",
+        badge: "Git-Driven CI/CD",
+        title: "Mengorkestrasi Pipeline CI/CD GitHub ke Vercel & Preview Deployments",
+        desc: "Menghubungkan repositori GitHub ke Vercel agar setiap push ke `main` memicu **Atomic Production Deployment** dan setiap Pull Request branch fitur menghasilkan URL pratinjau `*.vercel.app` terisolasi serta mendukung **Instant Rollback**.",
+        keywords: ["Vercel CI/CD", "Atomic Swap", "Preview URL", "Instant Rollback"]
+      },
+      {
+        code: "CPMK 13.2",
+        badge: "Env Scopes & Hygiene",
+        title: "Mengelola Environment Scopes & Build-Time Inlining NEXT_PUBLIC_*",
+        desc: "Memetakan scope `Production`, `Preview`, dan `Development` serta membedakan pembekuan variabel browser (`NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME`) vs rahasia server runtime (`SUPABASE_SECRET_KEY`, `CLOUDINARY_API_SECRET`).",
+        keywords: ["Env Scopes", "NEXT_PUBLIC_", "Publishable Key", "Secret Hygiene"]
+      },
+      {
+        code: "CPMK 13.3",
+        badge: "Next.js 16 Runtime",
+        title: "Mengendalikan Caching, Revalidasi & Region Co-location Serverless",
+        desc: "Membedakan rute Static (`○`) vs Dynamic (`ƒ` via `await cookies()` atau `await connection()`), menerapkan `revalidateTag(tag, 'max')`, `updateTag()`, dan `revalidatePath()`, serta menekan Cold Start dengan region `sin1` Singapore.",
+        keywords: ["revalidateTag", "updateTag", "connection()", "Region sin1"]
+      },
+      {
+        code: "CPMK 13.4",
+        badge: "Resilience & Logs",
+        title: "Membangun Error Boundaries Tangguh & Observability Runtime Logs",
+        desc: "Mengimplementasikan `error.tsx` (props `error.digest` & `retry()`), `global-error.tsx`, dan `not-found.tsx`, memisahkan expected error via `useActionState`, serta menganalisis Vercel Runtime Logs dengan **Reverse Prompting** aman.",
+        keywords: ["error.tsx", "retry()", "error.digest", "Runtime Logs"]
+      }
+    ],
     duration: "150 Menit Lab + 180 Menit Mandiri",
     xp: 450,
     concepts: {
-      summary: "Vercel menyediakan pipeline CI/CD otomatis untuk setiap push ke GitHub. Digabungkan dengan Error Boundaries (error.tsx, not-found.tsx) dan Vercel Runtime Logs, aplikasi memiliki ketahanan tinggi terhadap error tak terduga di lingkungan produksi.",
+      summary: "Minggu 13 adalah fase **Teori Arsitektur Cloud & Operasional Produksi**: aplikasi full-stack dari Modul 1–12 baru teruji ketika berjalan di internet publik, bukan hanya di laptop lokal (`localhost:3000`). Sebelum melangkah jauh, pahami empat definisi fondasinya: **CI/CD** (*Continuous Integration & Continuous Deployment*, otomatisasi uji dan rilis kode dari Git ke server), **Edge CDN** (*Content Delivery Network*, jaringan server proxy global terdekat dengan pengguna untuk menyajikan aset statis super cepat), **Serverless Function** (kode backend on-demand tanpa mengelola server VPS manual), dan **Observability** (kemampuan mendiagnosis kondisi aplikasi live melalui log dan metrik).",
       points: [
-        { title: "Production Build & Environment Sync", desc: "Next.js melakukan optimasi kompilasi dan type-check saat build, disinkronkan dengan Environment Variables aman di Vercel." },
-        { title: "Branching & Preview Deployments", desc: "Setiap push ke branch fitur menghasilkan URL pratinjau terisolasi untuk peninjauan sebelum digabungkan ke branch main." },
-        { title: "Error Boundaries (error.tsx & not-found.tsx)", desc: "Menangkap runtime crash secara elegan pada tingkat layout tanpa menyebabkan layar putih kosong (blank screen) bagi pengguna." },
-        { title: "Vercel Runtime Logs & Reverse-Prompting", desc: "Membaca stack trace error serverless di cloud secara real-time dan mendiagnosis solusinya dengan bantuan AI Prompt." }
-      ]
-    },
-    references: [
-      { title: "Vercel Next.js Deployment Docs", url: "https://vercel.com/docs/frameworks/nextjs", source: "Vercel" },
-      { title: "Next.js Error Handling Guide", url: "https://nextjs.org/docs/app/building-your-application/routing/error-handling", source: "Next.js" },
-      { title: "Vercel Runtime Logs Docs", url: "https://vercel.com/docs/observability/runtime-logs", source: "Vercel" }
-    ],
-    lab: {
-      prerequisites: ["Akun Vercel terhubung ke GitHub", "Proyek lokal bebas error lint dan build"],
-      steps: [
+        { title: "CI/CD, Webhook & Atomic Swap", desc: "Definisi: Otomatisasi build dari Git push lewat Build Container terisolasi; domain produksi baru berpindah jika kompilasi lolos 100% (Zero-Downtime)." },
+        { title: "Preview Branch & Environment Scopes", desc: "Definisi: URL cloud sementara per Pull Request serta pemisahan kunci publik (`NEXT_PUBLIC_*` frozen saat build) vs rahasia server (`SUPABASE_SECRET_KEY`)." },
+        { title: "Rendering, Caching SWR & Co-location", desc: "Definisi: Kompilasi rute Static (`○`) vs Dynamic (`ƒ` + `connection()`), strategi Stale-While-Revalidate (`revalidateTag` / `updateTag`), dan region `sin1`." },
+        { title: "Error Boundaries & Observability Logs", desc: "Definisi: Komponen penangkap crash React (`error.tsx` + `retry()` + `error.digest`), pelacakan Vercel Runtime Logs, dan teknik Reverse Prompting aman." }
+      ],
+      diagramNote: "Setiap pilar di bawah ini diawali definisi istilah, dilengkapi Diagram/Grafik Proses Arsitektur yang langsung tampil terbuka, serta 12 Simulator Interaktif.",
+      deepDiveSections: [
         {
-          stepNumber: 1,
-          instruction: "Uji coba build lokal terlebih dahulu untuk menangkap error sebelum deploy",
-          code: "npm run build",
-          language: "bash",
-          explanation: "Jika perintah ini sukses menghasilkan folder .next tanpa error typecheck, aplikasi Anda siap di-deploy ke Vercel."
+          title: "1. Arsitektur CI/CD GitHub ke Vercel & Manajemen Environment Scopes",
+          badge: "Pilar 1 • Definisi & Teori CI/CD",
+          content: "**Definisi Konteks Bahasan:**\n- **CI/CD (*Continuous Integration & Continuous Deployment*)**: Metodologi perangkat lunak di mana setiap perubahan kode di repositori Git (*push* / *merge*) otomatis memicu proses build, pemeriksaan tipe (*Continuous Integration*), lalu perilisan otomatis ke server internet tanpa unggah manual (*Continuous Deployment*).\n- **Webhook**: Mekanisme pesan HTTP otomatis dari GitHub ke Vercel tepat ketika Anda melakukan `git push`.\n- **Immutable Deployment Snapshot**: Hasil kompilasi aplikasi yang dibekukan dengan ID unik (misal `dpl_8f4a21c`) sehingga tidak berubah-ubah dan dapat diputar balik (*rollback*) kapan saja.",
+          subpoints: [
+            {
+              label: "1.1 Pipeline Otomatis Git Push ke Build Container & Atomic Edge Swap",
+              text: "**Definisi**: **Build Container** adalah mesin virtual sementara tempat Vercel menginstal paket (`npm ci`) dan mengompilasi aplikasi; **Edge CDN (*Content Delivery Network*)** adalah jaringan server global yang menyimpan file statis sedekat mungkin dengan pengguna; **Atomic Alias Swap** adalah pemindahan alamat domain utama (`*.vercel.app`) secara seketika dan serentak.\n\nSaat `git push` diterima via Webhook, Vercel menjalankan build di container terpisah dari trafik live. Jika tipe TypeScript Next.js 16 atau Turbopack gagal, pipeline langsung dibatalkan (*abort*) dan domain produksi tetap melayani snapshot lama tanpa downtime (*0ms*). Hanya jika lolos 100%, aset diunggah ke Edge CDN, fungsi backend disebar ke Serverless region `sin1`, lalu pointer domain dialihkan secara atomik.",
+              code: `// Ringkasan Alur Deployment Container Vercel (Otomatis via GitHub)
+[1] Webhook GitHub  -> Commit 8f4a21c pada branch main terdeteksi
+[2] Install         -> npm ci (dependensi deterministik sesuai package-lock.json)
+[3] Build & Check   -> next build (Turbopack + Verifikasi Tipe TypeScript)
+                       ✗ Jika ERROR -> ABORT! Versi produksi lama tetap aktif (0ms downtime)
+[4] Distribusi      -> Upload Static Assets ke Global Edge CDN + Serverless sin1
+[5] Atomic Swap     -> Pointer *.vercel.app berpindah instan ke snapshot baru`,
+              language: "typescript",
+              caption: "Mekanisme Atomic Alias Swap menjamin error kompilasi tidak pernah menjatuhkan aplikasi produksi yang sedang diakses pengguna."
+            },
+            {
+              label: "1.2 Branching Strategy: Production (`main`) vs Preview Deployments (`feature/*`)",
+              text: "**Definisi**: **Production Branch** (`main`) adalah cabang kode utama yang dilihat publik di domain resmi; **Preview Deployment** adalah deployment cloud terisolasi ber-URL unik yang otomatis dibuat Vercel untuk setiap branch fitur atau Pull Request; **Instant Rollback** adalah pemulihan alias domain ke versi lama yang sudah pernah ter-build dalam <1 detik.\n\nSetiap kali Anda membuka Pull Request dari branch `feature/*`, `vercel[bot]` otomatis menulis komentar berisi tautan `https://app-git-feature-xxx.vercel.app`. Tim pengembang dan dosen dapat mengetes fitur secara langsung di cloud tanpa menyentuh pengguna di `main`. Jika rilis baru di `main` ternyata membawa bug logika, Anda cukup menekan *Instant Rollback* tanpa menunggu build ulang.",
+              code: `# Alur Kerja Menguji Fitur di Cloud Sebelum Merge ke Main
+git checkout -b feature/vercel-deployment-observability
+git push -u origin feature/vercel-deployment-observability
+
+# Vercel Bot otomatis memberi komentar di GitHub Pull Request:
+# Preview URL: https://taskflow-git-feature-vercel-odyssey.vercel.app
+# Status     : Ready (Terisolasi penuh dari https://taskflow.vercel.app)`,
+              language: "bash",
+              caption: "Setiap Pull Request mendapat Preview URL independen agar uji coba di cloud tidak mengganggu cabang produksi main."
+            },
+            {
+              label: "1.3 Environment Variables Multi-Scope & Jebakan Build-Time `NEXT_PUBLIC_*` Inlining",
+              text: "**Definisi**: **Environment Variables** adalah pasangan `Key = Value` untuk menyimpan alamat layanan eksternal dan kunci rahasia di luar kode program; **Environment Scope** membedakan nilai variabel berdasarkan konteks (`Production`, `Preview`, `Development`); **Build-Time Inlining** adalah proses Next.js mengganti tulisan `process.env.NEXT_PUBLIC_*` menjadi teks string tetap di dalam file JavaScript browser pada saat kompilasi.\n\nDi Next.js 16 dan Supabase terbaru, variabel berawalan `NEXT_PUBLIC_` (`NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` dengan format `sb_publishable_...`, dan `NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME`) dibekukan ke bundle JS saat `next build`—sehingga mengubah nilainya di dashboard Vercel **WAJIB diikuti Redeploy** (tanpa Build Cache)! Sebaliknya, rahasia server (`SUPABASE_SECRET_KEY` `sb_secret_...` dan `CLOUDINARY_API_SECRET`) hanya dibaca di server runtime dan dilarang keras memakai prefix `NEXT_PUBLIC_`.",
+              code: `// ❌ SALAH: Dynamic lookup membuat NEXT_PUBLIC_* gagal di-inline Next.js 16 saat build!
+const keyName = 'NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY';
+const badClientKey = process.env[keyName]; // Menjadi undefined di browser!
+
+// ✅ BENAR: Akses properti statis agar Turbopack meng-inline dengan aman ke client
+const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!;
+const publishableKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!;
+
+// ✅ SERVER-ONLY SECRET: Hanya dibaca di Server Action / Route Handler (Tanpa NEXT_PUBLIC_)
+const secretKey = process.env.SUPABASE_SECRET_KEY; // sb_secret_... tidak pernah dikirim ke browser`,
+              language: "typescript",
+              caption: "Selalu lakukan Redeploy setelah mengedit NEXT_PUBLIC_* serta daftarkan wildcard https://*.vercel.app/** di Supabase Redirect URLs."
+            }
+          ],
+          comparisonTable: {
+            headers: ["Kategori Variabel", "Contoh Kunci Resmi Kelas", "Scope & Akses Eksekusi", "Efek Setelah Edit di Vercel Dashboard"],
+            rows: [
+              ["Client Public (`NEXT_PUBLIC_*`)", "`NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (`sb_publishable_...`), `NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME`", "Dibekukan ke bundle JS browser + dapat dibaca server.", "WAJIB **Redeploy** (hilangkan Build Cache) agar nilai baru masuk ke JS."],
+              ["Server Secret (Non-Prefix)", "`SUPABASE_SECRET_KEY` (`sb_secret_...`), `CLOUDINARY_API_SECRET`", "Hanya tersedia di Node.js Server Actions & Route Handlers.", "Aktif pada runtime deployment baru (disarankan tetap Redeploy)."],
+              ["System Env Otomatis Vercel", "`VERCEL_URL`, `VERCEL_ENV`, `VERCEL_REGION`", "Disuntikkan otomatis oleh platform Vercel per container.", "Otomatis menyesuaikan URL Preview/Production & region aktif (`sin1`)."]
+            ]
+          },
+          callout: {
+            type: "warning",
+            title: "Perangkap Klasik Deploy Pertama: Auth Redirect URL & Secret Hygiene",
+            text: "Dua penyebab kegagalan tersering saat berpindah dari `localhost:3000` ke `*.vercel.app` adalah: (1) Lupa menambahkan `https://<app-anda>.vercel.app/**` dan `https://*.vercel.app/**` ke daftar **Redirect URLs** pada Supabase Authentication ➔ URL Configuration, dan (2) Kode auth masih meng-hardcode `http://localhost:3000/auth/callback` alih-alih membaca origin dinamis. Gunakan selalu standar kunci terbaru Supabase (`NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` & `SUPABASE_SECRET_KEY`)."
+          }
         },
         {
-          stepNumber: 2,
-          instruction: "Buat komponen Error Boundary di src/app/error.tsx",
-          code: `'use client'
+          title: "2. Next.js 16 Caching, On-Demand Revalidation & Performa Serverless",
+          badge: "Pilar 2 • Definisi & Teori Runtime",
+          content: "**Definisi Konteks Bahasan:**\n- **Rendering**: Proses mengubah komponen React dan data database menjadi HTML/RSC Payload siap tampil di browser.\n- **Caching**: Teknik menyimpan salinan hasil rendering atau kueri data agar kunjungan berikutnya dilayani seketika tanpa mengulang komputasi berat ke PostgreSQL.\n- **Serverless Runtime**: Eksekusi kode backend dalam container elastis yang menyala hanya saat ada request HTTP masuk lalu otomatis mati saat menganggur.",
+          subpoints: [
+            {
+              label: "2.1 Static Prerendering (`○`) vs Dynamic Rendering (`ƒ`) & API `connection()` Next.js 16",
+              text: "**Definisi**: **Static Prerendering** (`○`) merender halaman satu kali pada saat `npm run build` lalu menyebarnya ke Global Edge CDN; **Dynamic Rendering** (`ƒ`) merender halaman secara live di server setiap kali pengguna mengaksesnya; `connection()` adalah fungsi resmi Next.js 16 dari `'next/server'` untuk memberi sinyal bahwa blok kode wajib dievaluasi saat request berlangsung.\n\nSaat Turbopack mengompilasi aplikasi, halaman landing `/` tanpa API request-time dikompilasi menjadi `○` Static (~18ms), sementara `/tasks` yang memanggil `await cookies()` (Supabase SSR) otomatis ditandai `ƒ` Dynamic agar data antar-akun tidak pernah tercampur. Catatan Next.js 16: metrik `First Load JS` resmi dihapus dari log build karena kurang akurat untuk RSC—pengukuran kini berfokus pada Core Web Vitals.",
+              code: `import { connection } from 'next/server';
 
-import { useEffect } from 'react'
-import { AlertCircle, RefreshCw } from 'lucide-react'
+export async function GET() {
+  // Next.js 16: Memastikan env & waktu dibaca saat request datang, bukan dibekukan saat build
+  await connection();
 
-export default function Error({
+  return Response.json({
+    ok: true,
+    region: process.env.VERCEL_REGION ?? 'local',
+    timestamp: new Date().toISOString(),
+  });
+}`,
+              language: "typescript",
+              caption: "Pemanggilan await connection() mencegah Next.js 16 membekukan bacaan runtime menjadi output statis saat kompilasi."
+            },
+            {
+              label: "2.2 On-Demand Revalidation Next.js 16: `revalidatePath`, `revalidateTag(tag, 'max')` & `updateTag`",
+              text: "**Definisi**: **On-Demand Revalidation** adalah perintah untuk menggugurkan cache tepat ketika terjadi perubahan data di database; **Stale-While-Revalidate (SWR)** adalah pola caching yang tetap mengirim cache lama (*stale*) secara instan ke user saat ini sambil menyegarkan versi baru (*revalidate*) di latar belakang.\n\nDi Next.js 16 terdapat perbedaan tegas: `revalidateTag('tasks', 'max')` (wajib 2 argumen karena bentuk 1 argumen didepresiasi!) menerapkan **SWR** yang cocok untuk daftar publik/katalog; sebaliknya API baru `updateTag('tasks')` khusus di dalam **Server Actions** langsung menghanguskan cache detik itu juga (*read-your-own-writes*) agar user segera melihat data yang baru saja ia kirim. `revalidatePath('/tasks')` membersihkan cache berdasarkan alamat URL segmen.",
+              code: `'use server';
+
+import { revalidatePath, revalidateTag, updateTag } from 'next/cache';
+
+export async function createTaskWithFreshCache() {
+  // 1. Segera hanguskan tag agar pengirim langsung melihat datanya (Next.js 16)
+  updateTag('tasks-summary');
+
+  // 2. Atau tandai stale dengan pola SWR (wajib 2 argumen di Next.js 16, profil 'max')
+  revalidateTag('public-board', 'max');
+
+  // 3. Invalidasi rute dashboard /tasks secara spesifik
+  revalidatePath('/tasks');
+}`,
+              language: "typescript",
+              caption: "Pemilihan updateTag vs revalidateTag(tag, 'max') vs revalidatePath menentukan keseimbangan kecepatan CDN dan kesegaran data."
+            },
+            {
+              label: "2.3 Serverless Cold Start vs Warm Container & Region Co-location (`sin1` Singapore)",
+              text: "**Definisi**: **Cold Start** adalah jeda waktu inisialisasi container Node.js (~300–900ms) saat fungsi serverless bangun dari kondisi tidur; **Warm Container** adalah container yang masih aktif dari request sebelumnya (~20ms); **TTFB (*Time To First Byte*)** adalah waktu tunggu hingga byte respons pertama tiba di browser; **Region Co-location** adalah menyamakan lokasi geografis Server Function dan Database.\n\nSecara default Vercel menempatkan fungsi serverless di `iad1` (US East, Amerika Serikat). Jika aplikasi mahasiswa di Indonesia melakukan 3 kueri SQL ke Supabase di `ap-southeast-1` (Singapura), paket data bolak-balik lintas benua Amerika ⇄ Singapura dan menambah ~700ms penalti! Menambahkan `\"regions\": [\"sin1\"]` di `vercel.json` menyejajarkan fungsi langsung di Singapura.",
+              code: `// vercel.json (Letakkan di root repositori proyek Anda)
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "regions": ["sin1"]
+}`,
+              language: "json",
+              caption: "Region sin1 (Singapore) menghilangkan latensi lintas samudra antara Vercel Serverless Functions dan Supabase Asia Tenggara."
+            }
+          ],
+          comparisonTable: {
+            headers: ["Mekanisme Revalidasi", "Lokasi Pemanggilan", "Perilaku Saat Request Berikutnya", "Cocok Untuk Kasus"],
+            rows: [
+              ["`updateTag('tasks')`", "Hanya Server Actions", "Cache langsung hangus; request user berikutnya menunggu data fresh.", "Form submit *read-your-own-writes* (langsung tampilkan tugas baru)."],
+              ["`revalidateTag('tasks', 'max')`", "Server Actions & Route Handlers", "**SWR**: Sajikan cache stale seketika, regenerasi di background.", "Katalog tugas tim, feed aktivitas, dan dashboard statistik ringan."],
+              ["`revalidatePath('/tasks')`", "Server Actions & Route Handlers", "Membersihkan cache seluruh segmen URL rute `/tasks`.", "Penyegaran cepat pasca mutasi CRUD berbasis URL path."]
+            ]
+          },
+          callout: {
+            type: "tip",
+            title: "Default Fetch Next.js 16 & Cache Components",
+            text: "Sejak Next.js 15/16, pemanggilan `fetch()` secara default bersifat uncached (`no-store`) dan akses cookie (`await cookies()`) otomatis menjadikan rute berstatus Dynamic (`ƒ`). Bila kelak Anda memakai `'use cache'`, `cacheLife()`, dan `cacheTag()`, bungkus komponen dinamis dengan `<Suspense fallback={...}>`."
+          }
+        },
+        {
+          title: "3. Arsitektur Ketahanan Error Boundaries & Status HTTP Khusus (Next.js 16)",
+          badge: "Pilar 3 • Definisi & Teori Resilience",
+          content: "**Definisi Konteks Bahasan:**\n- **Error Resilience**: Kemampuan aplikasi untuk tetap bertahan dan pulih secara anggun ketika sebagian komponen atau layanan mengalami kegagalan.\n- **Blast-Radius Containment**: Strategi membatasi ledakan error di satu kotak segmen agar bagian halaman lain (seperti Navbar dan Sidebar) tetap hidup.\n- **React Error Boundary**: Pembungkus komponen di browser yang menangkap crash saat rendering React dan menggantinya dengan *Fallback UI* (tampilan cadangan).",
+          subpoints: [
+            {
+              label: "3.1 `error.tsx`, Pemulihan Next.js 16 `retry()` & Penyamaran `error.digest`",
+              text: "**Definisi**: `error.tsx` adalah file konvensi Next.js (`'use client'`) yang otomatis membungkus `page.tsx` dengan Error Boundary; `retry()` adalah fungsi baru yang stabil di Next.js 16.3+ untuk memuat ulang segmen Server Component + mereset boundary (menyempurnakan `reset()` lama yang hanya menghapus state error di client); `error.digest` adalah kode hash acak sebagai identifikasi aman error server di Production.\n\nDalam mode Production, Next.js menyamarkan pesan asli crash Server Component agar nama tabel maupun kueri SQL PostgreSQL tidak terbaca pengguna umum, dan menggantinya dengan `error.digest` yang dapat dicocokkan langsung dengan log di server Vercel.",
+              code: `'use client';
+
+import { useEffect } from 'react';
+import { AlertTriangle, RefreshCw } from 'lucide-react';
+
+export default function TasksError({
   error,
+  retry,
   reset,
 }: {
-  error: Error & { digest?: string }
-  reset: () => void
+  error: Error & { digest?: string };
+  retry?: () => void; // Stabil di Next.js 16.3+ (re-fetch Server Segment + reset)
+  reset?: () => void; // Fallback kompatibel untuk Next.js 16.0 - 16.2
 }) {
   useEffect(() => {
-    // Log error ke sistem analitik / monitoring
-    console.error('Runtime error caught by boundary:', error)
-  }, [error])
+    console.error('[TasksBoundary]', { message: error.message, digest: error.digest });
+  }, [error]);
+
+  const handleRecover = () => {
+    if (retry) retry();
+    else reset?.();
+  };
 
   return (
-    <div className="min-h-[50vh] flex flex-col items-center justify-center p-6 text-center space-y-4">
-      <div className="w-12 h-12 rounded-full bg-red-100 dark:bg-red-950/50 flex items-center justify-center text-red-600 dark:text-red-400">
-        <AlertCircle className="w-6 h-6" />
-      </div>
-      <h2 className="text-xl font-bold text-zinc-900 dark:text-zinc-100">Terjadi Kesalahan Sistem!</h2>
-      <p className="text-sm text-zinc-600 dark:text-zinc-400 max-w-md">
-        {error.message || 'Terjadi gangguan saat memproses data. Tim teknis telah menerima log insiden ini.'}
-      </p>
+    <div className="rounded-xl border border-red-200 dark:border-red-900 bg-card p-6 text-center space-y-3">
+      <AlertTriangle className="w-8 h-8 text-red-500 mx-auto" />
+      <h2 className="text-lg font-bold">Gagal Memuat Segmen Tugas</h2>
       {error.digest && (
-        <span className="text-xs font-mono px-2.5 py-1 rounded bg-zinc-100 dark:bg-zinc-800 text-zinc-500">
-          Digest: {error.digest}
-        </span>
+        <p className="text-xs font-mono text-muted-foreground">Digest ID: {error.digest}</p>
       )}
-      <button
-        onClick={() => reset()}
-        className="inline-flex items-center gap-2 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium rounded-lg transition-colors"
-      >
+      <button onClick={handleRecover} className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-primary text-primary-foreground text-sm font-medium">
         <RefreshCw className="w-4 h-4" />
         Coba Muat Ulang
       </button>
     </div>
-  )
+  );
 }`,
+              language: "typescript",
+              caption: "Menerima { error, retry, reset } mendukung API stabil retry() Next.js 16.3+ dan tetap aman untuk Next 16.0–16.2."
+            },
+            {
+              label: "3.2 Hierarki `not-found.tsx`, Fungsi `notFound()`, dan Jaring Pengaman Root `global-error.tsx`",
+              text: "**Definisi**: `not-found.tsx` (HTTP 404) adalah Server Component khusus saat URL tidak cocok atau kode memanggil `notFound()`; **Exception Bubbling** adalah mekanisme rambatan naik apabila suatu error tidak bisa ditangkap di lapis bawah; `global-error.tsx` adalah penyelamat lapis teratas di root `src/app/`.\n\nPerhatikan aturan posisi komponen App Router: `error.tsx` berada DI DALAM `layout.tsx` pada segmen yang sama. Artinya, `tasks/error.tsx` TIDAK bisa menangkap crash yang terjadi di `tasks/layout.tsx`—error akan memantul naik ke `src/app/error.tsx`. Jika crash terjadi di root `src/app/layout.tsx`, hanya `src/app/global-error.tsx` yang sanggup menangkapnya dan wajib menulis tag `<html>` serta `<body>` sendiri.",
+              code: `'use client'; // src/app/global-error.tsx — Wajib membungkus <html> dan <body>
+
+export default function GlobalError({
+  error,
+  retry,
+  reset,
+}: {
+  error: Error & { digest?: string };
+  retry?: () => void;
+  reset?: () => void;
+}) {
+  return (
+    <html lang="id">
+      <body className="min-h-screen flex items-center justify-center bg-zinc-950 text-zinc-100 p-6">
+        <main className="max-w-md w-full rounded-2xl border border-zinc-800 bg-zinc-900 p-6 text-center space-y-4">
+          <title>Gangguan Sistem Aplikasi</title>
+          <h1 className="text-xl font-bold">Terjadi Gangguan Sistem Global</h1>
+          {error.digest && <p className="text-xs font-mono text-zinc-400">Digest: {error.digest}</p>}
+          <button
+            onClick={() => (retry ? retry() : reset?.())}
+            className="px-4 py-2 rounded-lg bg-indigo-600 text-white text-sm font-semibold"
+          >
+            Pulihkan Aplikasi
+          </button>
+        </main>
+      </body>
+    </html>
+  );
+}`,
+              language: "typescript",
+              caption: "global-error.tsx menggantikan Root Layout sepenuhnya saat aktif sehingga wajib mendefinisikan <html> & <body> serta tidak boleh export metadata."
+            },
+            {
+              label: "3.3 Expected Errors (`useActionState`) vs Uncaught Exceptions (`throw Error`) & Jebakan `try/catch`",
+              text: "**Definisi**: **Expected Error** adalah kegagalan wajar dalam alur logika bisnis (misal input form kosong atau penolakan hak akses RBAC 403); **Uncaught Exception** adalah error fatal tak terduga (misal koneksi PostgreSQL terputus atau konfigurasi env hilang).\n\nSesuai panduan resmi Next.js 16, Expected Error harus dikembalikan sebagai nilai objek (`return { error: '...' }`) lewat `useActionState` agar ketikan form user tidak hilang ditelan layar `error.tsx`. **Waspada Jebakan** `try/catch`: Next.js menjalankan `redirect()` dan `notFound()` dengan melempar *internal control-flow exception*—JANGAN pernah menaruhnya di dalam `try { ... } catch` karena blok `catch` akan menelannya!",
+              code: `'use server';
+import { redirect } from 'next/navigation';
+
+// ✅ BENAR: Expected error dikembalikan sebagai objek, dan redirect() berada DI LUAR try/catch
+export async function saveTaskAction(title: string) {
+  if (!title.trim()) {
+    return { ok: false, error: 'Judul tugas wajib diisi!' }; // Expected Error
+  }
+
+  try {
+    await persistToSupabase(title);
+  } catch (err) {
+    console.error('Database write failed:', err);
+    return { ok: false, error: 'Gagal menyimpan data ke server.' };
+  }
+
+  // Wajib di luar try/catch agar NEXT_REDIRECT tidak tertangkap sebagai error!
+  redirect('/tasks');
+}`,
+              language: "typescript",
+              caption: "Memisahkan Expected Error dari Uncaught Exception menjaga form tetap ramah pengguna tanpa mematikan alur navigasi."
+            }
+          ],
+          comparisonTable: {
+            headers: ["Berkas / Mekanisme", "Server / Client", "Fungsi Penanganan", "Hal Kritis yang Wajib Diingat"],
+            rows: [
+              ["`not-found.tsx`", "Server Component", "UI 404 saat rute tak cocok atau `notFound()` dipanggil", "Tidak ditangkap `error.tsx`; jangan bungkus `notFound()` dalam `catch`."],
+              ["`src/app/**/error.tsx`", "Client (`'use client'`)", "Menangkap crash di `page.tsx` & child layout", "Gunakan Next 16 `retry()` (fallback `reset?.()`) + tampilkan `error.digest`."],
+              ["`src/app/global-error.tsx`", "Client (`'use client'`)", "Jaring pengaman crash di root `src/app/layout.tsx`", "Wajib punya `<html>` & `<body>`, tidak bisa export `metadata`."],
+              ["Return via `useActionState`", "Server Action ➔ Client", "Expected Error (validasi form, 403 RBAC)", "Form tidak hilang dan tidak menghancurkan tampilan halaman."]
+            ]
+          },
+          callout: {
+            type: "info",
+            title: "Perbedaan Development vs Production pada `error.message`",
+            text: "Saat menguji `error.tsx` di laptop (`npm run dev`), Next.js menampilkan `error.message` asli untuk mempermudah debugging. Setelah live di Vercel Production, Next.js mengganti teks error Server Component menjadi pesan generik + `error.digest` agar struktur SQL tidak bocor ke publik."
+          }
+        },
+        {
+          title: "4. Pre-Deploy Quality Gate, Vercel Runtime Logs & Reverse Prompting",
+          badge: "Pilar 4 • Definisi & Teori Observability",
+          content: "**Definisi Konteks Bahasan:**\n- **Observability**: Disiplin memahami kondisi kesehatan sistem produksi melalui jejak *logs*, *metrics*, dan *traces* tanpa menebak-nebak.\n- **Quality Gate**: Serangkaian pemeriksaan otomatis lokal (`tsc`, `eslint`, `build`) sebelum kode diizinkan masuk ke pipeline cloud.\n- **Telemetry Logs**: Catatan kronologis eksekusi server (waktu, rute, status HTTP, durasi, dan error) yang terekam secara real-time di cloud.",
+          subpoints: [
+            {
+              label: "4.1 Gerbang Verifikasi Lokal Pra-Deploy: `tsc --noEmit`, `npm run lint` & `npm run build`",
+              text: "**Definisi**: **Static Type Check** (`npx tsc --noEmit`) memeriksa kompatibilitas tipe data seluruh proyek tanpa menghasilkan output kompilasi; **Linter** (`npm run lint`) menginspeksi kepatuhan aturan kualitas & hooks React melalui ESLint CLI (catatan Next.js 16: perintah `next lint` resmi dihapus!); **Production Bundler** (`npm run build` dengan Turbopack) merakit bundel akhir.\n\nMode `npm run dev` hanya mengompilasi halaman saat dikunjungi (*lazy*). Akibatnya bug global seperti `params` belum di-`await` atau pemakaian `useSearchParams()` tanpa `<Suspense>` sering lolos saat coding namun meledak di Build Container Vercel. Lulus 3 gerbang ini di lokal menjamin proses deploy mulus.",
+              code: `# 1. Verifikasi seluruh tipe TypeScript (tanpa menghasilkan file build)
+npx tsc --noEmit
+
+# 2. Jalankan ESLint CLI (catatan Next.js 16: perintah "next lint" telah dihapus!)
+npm run lint
+
+# 3. Uji Turbopack production build & Static/Dynamic route manifest sebelum push
+npm run build`,
+              language: "bash",
+              caption: "Menjadikan 3 gerbang lokal sebagai kebiasaan mencegah kegagalan build berulang-ulang di antrean cloud Vercel."
+            },
+            {
+              label: "4.2 Bedah Vercel Build Logs vs Runtime Logs & Pelacakan `Digest ID`",
+              text: "**Definisi**: **Build Logs** mencatat proses instalasi dan kompilasi (`next build`) sebelum website live; **Runtime Logs** (`Project ➔ Logs`) merekam aktivitas langsung Serverless Functions saat diakses user nyata; **Stack Trace** adalah jejak tumpukan baris file & nomor kolom penyebab crash.\n\nSaat pengguna melaporkan layar error bertuliskan `Digest: 2948104721`, developer cukup membuka tab **Logs** di Vercel Dashboard dan mencari angka tersebut pada filter log HTTP `500` untuk melihat akar masalah server yang disembunyikan dari browser.",
+              code: `// Contoh Structured Logging di Server Action / Route Handler agar mudah dicari di Vercel Logs
+console.info(JSON.stringify({
+  event: 'tasks_fetch_ok',
+  region: process.env.VERCEL_REGION ?? 'local',
+  latencyMs: 24,
+}));
+
+console.error(JSON.stringify({
+  event: 'cloudinary_sign_failed',
+  digestHint: 'missing_env_scope',
+  message: 'CLOUDINARY_API_SECRET is undefined in Preview scope',
+}));`,
+              language: "typescript",
+              caption: "Pencatatan JSON terstruktur mempercepat penyaringan insiden pada panel Runtime Logs Vercel."
+            },
+            {
+              label: "4.3 Teknik Reverse Prompting Stack Trace & Aturan Secret Hygiene",
+              text: "**Definisi**: **Reverse Prompting** adalah teknik debugging dengan mengembalikan jejak error log produksi menjadi masukan terstruktur bagi AI Agent untuk mencari akar masalah; **Secret Hygiene** adalah disiplin menyensor seluruh token kredensial sebelum log dikirim ke pihak ketiga; **Smoke Test** adalah pengujian singkat fitur-fitur vital tepat setelah aplikasi baru saja live.\n\nSertakan 4 hal dalam Reverse Prompt: (1) Rute & aksi pemicu, (2) Potongan stack trace & `error.digest`, (3) Lokasi file terkait, dan (4) **HANYA nama key Env Var** (misal `SUPABASE_SECRET_KEY`)—JANGAN pernah menempelkan nilai asli `sb_secret_...` atau `CLOUDINARY_API_SECRET` ke prompt AI!",
+              code: `// Template Reverse Prompt Terstruktur (Salin & Sesuaikan Saat Debug Vercel)
+Bertindaklah sebagai Senior Next.js 16 & Vercel Observability Engineer.
+- Rute/Aksi: POST /api/media/sign pada Preview URL PR #13
+- Log Error Vercel (Region sin1, Status 500, Digest 2948104721):
+  "Error: CLOUDINARY_API_SECRET is missing"
+- Env Vars terkonfigurasi: hanya tercentang di scope Production (Preview lupa dicentang).
+- Instruksi: Beri tahu perbaikan scope di Vercel Dashboard dan validasi pengaman pada kode handler.`,
+              language: "typescript",
+              caption: "Reverse Prompting berbekal nama key dan Digest ID menghasilkan diagnosis akurat tanpa mengorbankan keamanan kredensial."
+            }
+          ],
+          comparisonTable: {
+            headers: ["Jenis Log / Fase", "Lokasi di Vercel Dashboard", "Contoh Error yang Sering Ditemukan", "Tindakan Perbaikan"],
+            rows: [
+              ["Build Logs", "`Deployments ➔ Building`", "TS error `Promise` params, `useSearchParams()` tanpa `<Suspense>`", "Perbaiki di kode lokal, uji `npx tsc --noEmit && npm run build`, lalu push."],
+              ["Runtime Logs", "`Project ➔ Logs` (Filter `500`/`Error`)", "Env secret lupa dicentang di scope `Preview`, `redirect_to` belum masuk allowlist", "Cek Digest ID, sesuaikan Vercel Env Scope / Supabase Redirect URLs."],
+              ["Browser Console & Network", "DevTools Browser (`*.vercel.app`)", "Browser masih menembak URL Supabase lama atau status `403` RLS", "Redeploy (tanpa build cache) agar `NEXT_PUBLIC_*` ter-inline ulang."]
+            ]
+          },
+          callout: {
+            type: "tip",
+            title: "Checklist 5 Menit Post-Deploy Smoke Test",
+            text: "Setelah `*.vercel.app` berstatus **Ready**: (1) Buka halaman utama `/` ➔ masuk ke `/tasks` untuk memverifikasi redirect proteksi `/login`; (2) Uji Login Magic Link / OAuth pada URL Preview & Production; (3) Uji upload Cloudinary & update Realtime; (4) Akses `/rute-acak-404` untuk memverifikasi `not-found.tsx` dan cek tab **Logs** di Vercel."
+          }
+        }
+      ]
+    },
+    references: [
+      { title: "Vercel Next.js Framework Documentation", url: "https://vercel.com/docs/frameworks/full-stack/nextjs", source: "Vercel" },
+      { title: "Next.js 16 Error Handling & retry() API", url: "https://nextjs.org/docs/app/getting-started/error-handling", source: "Next.js Docs" },
+      { title: "Next.js 16 Caching & Revalidation (revalidateTag & updateTag)", url: "https://nextjs.org/docs/app/getting-started/revalidating", source: "Next.js Docs" },
+      { title: "Vercel Environment Variables & Observability Logs", url: "https://vercel.com/docs/observability/runtime-logs", source: "Vercel Docs" }
+    ],
+    lab: {
+      prerequisites: [
+        "Proyek aplikasi Next.js 16 Anda dari Modul 1–12 sudah berjalan rapi di lokal",
+        "Akun GitHub dan akun Vercel (Hobby Plan gratis) yang sudah saling terhubung",
+        "Kredensial cloud aktif: NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY (sb_publishable_...), SUPABASE_SECRET_KEY (sb_secret_...), serta kredensial Cloudinary"
+      ],
+      warningZone: {
+        title: "Aturan Keamanan & Operasional Deploy Vercel",
+        desc: "JANGAN pernah meng-commit `.env.local` ke GitHub dan JANGAN pernah menempelkan nilai asli `SUPABASE_SECRET_KEY` (`sb_secret_...`) atau `CLOUDINARY_API_SECRET` ke dalam prompt AI! Ingat pula: jika mengedit nilai variabel `NEXT_PUBLIC_*` di Vercel Dashboard, Anda WAJIB melakukan **Redeploy (tanpa Build Cache)** karena nilainya sudah di-inline ke file JS saat kompilasi."
+      },
+      steps: [
+        {
+          stepNumber: 1,
+          badge: "Tahap 1 • Persiapan & Quality Gate",
+          actionType: "hybrid",
+          targetPromptStep: 1,
+          instruction: "Jalankan Gerbang Verifikasi Lokal (tsc, eslint, build), pasang vercel.json region sin1, Error Boundaries dasar, serta resolver origin Auth.",
+          code: `npx tsc --noEmit && npm run lint && npm run build`,
+          language: "bash",
+          explanation: "Proyek Modul 12 cukup dilengkapi ketahanan dasar (error.tsx, not-found.tsx, global-error.tsx, vercel.json sin1) lalu diuji lulus build lokal sebelum masuk ke Dashboard Vercel."
+        },
+        {
+          stepNumber: 2,
+          badge: "Tahap 2 • Import GitHub & Region sin1",
+          actionType: "hybrid",
+          targetPromptStep: 2,
+          instruction: "Praktikkan alur Add New Project ➔ Import Repo GitHub ➔ Next.js Preset & pengaturan Region sin1 (Singapore) pada Simulator Vercel Dashboard.",
+          code: `// Target di Vercel Dashboard:
+// 1. Add New... -> Project -> Import repo proyek Snowballing Anda
+// 2. Framework Preset: Next.js (otomatis) | Build Command: next build
+// 3. Settings -> Functions -> Region: Singapore (sin1)`,
           language: "typescript",
-          explanation: "File error.tsx wajib berupa Client Component dan menyediakan fungsi reset() untuk mencoba me-render ulang rute yang gagal."
+          explanation: "Langkah ini sejajar persis dengan layar Add New Project dan Settings -> Functions di vercel.com."
         },
         {
           stepNumber: 3,
-          instruction: "Buat halaman 404 Kustom di src/app/not-found.tsx",
-          code: `import Link from 'next/link'
-import { FileQuestion, ArrowLeft } from 'lucide-react'
-
-export default function NotFound() {
-  return (
-    <div className="min-h-[50vh] flex flex-col items-center justify-center p-6 text-center space-y-4">
-      <div className="w-12 h-12 rounded-full bg-amber-100 dark:bg-amber-950/50 flex items-center justify-center text-amber-600 dark:text-amber-400">
-        <FileQuestion className="w-6 h-6" />
-      </div>
-      <h2 className="text-xl font-bold text-zinc-900 dark:text-zinc-100">Halaman Tidak Ditemukan (404)</h2>
-      <p className="text-sm text-zinc-600 dark:text-zinc-400 max-w-md">
-        Data atau rute yang Anda cari tidak tersedia atau telah dipindahkan.
-      </p>
-      <Link
-        href="/"
-        className="inline-flex items-center gap-2 px-4 py-2 bg-zinc-900 dark:bg-zinc-100 text-zinc-100 dark:text-zinc-900 text-sm font-medium rounded-lg hover:opacity-90 transition-opacity"
-      >
-        <ArrowLeft className="w-4 h-4" />
-        Kembali ke Beranda
-      </Link>
-    </div>
-  )
-}`,
+          badge: "Tahap 3 • Tambah Env Vars & Allowlist",
+          actionType: "hybrid",
+          targetPromptStep: 3,
+          instruction: "Tambahkan seluruh 6 Environment Variables (Key, Value, centang Production/Preview/Development) persis seperti di form Vercel & sinkronkan Supabase Redirect URLs.",
+          code: `# 6 Variabel Wajib di Vercel Settings -> Environment Variables:
+NEXT_PUBLIC_SUPABASE_URL
+NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY    # sb_publishable_...
+SUPABASE_SECRET_KEY                     # sb_secret_... (Server-Only!)
+NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME
+CLOUDINARY_API_KEY
+CLOUDINARY_API_SECRET`,
+          language: "bash",
+          explanation: "Simulator di Tahap 3 meniru persis form tambah Environment Variable di Vercel Dashboard, termasuk proteksi agar Secret Key tidak salah diberi NEXT_PUBLIC_."
+        },
+        {
+          stepNumber: 4,
+          badge: "Tahap 4 • Preview PR & Redeploy",
+          actionType: "hybrid",
+          targetPromptStep: 4,
+          instruction: "Dorong branch fitur untuk memicu Preview URL Pull Request dari vercel[bot], serta praktikkan Redeploy (tanpa Build Cache) & Instant Rollback.",
+          code: `git checkout -b feature/vercel-deployment-observability
+git push -u origin feature/vercel-deployment-observability`,
+          language: "bash",
+          explanation: "Memahami perbedaan Deployment Production (main), Preview URL terisolasi per PR, cara Redeploy saat mengedit NEXT_PUBLIC_*, dan Rollback 1-klik."
+        },
+        {
+          stepNumber: 5,
+          badge: "Tahap 5 • Runtime Logs & Reverse Prompt",
+          actionType: "hybrid",
+          targetPromptStep: 5,
+          instruction: "Inspeksi panel Logs (Runtime Logs) Vercel untuk melacak HTTP 500 via Digest ID lalu susun Reverse Prompt aman ke AI Agent.",
+          code: `// Buka tab Logs pada Vercel Dashboard -> Filter Status 500 / cari Digest ID
+// Salin potongan stack trace (TANPA nilai sb_secret_...) ke AI Agent`,
           language: "typescript",
-          explanation: "File not-found.tsx menangani status HTTP 404 ketika pemanggilan fungsi notFound() dieksekusi di Server Component."
+          explanation: "Jika menemui masalah saat deployment berlangsung, Reverse Prompting mempercepat perbaikan tanpa membocorkan kredensial."
         }
       ],
       aiPromptTemplate: {
-        role: "DevOps & Reliability Engineer",
-        prompt: "Aplikasi Next.js saya mengalami error saat build/runtime di Vercel: [PASTE PESAN ERROR / LOG]. Tolong bantu analisis penyebab kegagalan dari stack trace tersebut dan berikan solusi perbaikannya pada kode terkait.",
-        tip: "Periksa selalu apakah variabel lingkungan rahasia seperti NEXT_PUBLIC_SUPABASE_URL dan SUPABASE_SERVICE_ROLE_KEY sudah dimasukkan di tab Settings -> Environment Variables Vercel.",
+        role: "Senior Next.js 16 DevOps & Deployment Advisor",
+        prompt: `Bertindaklah sebagai Senior Next.js 16 DevOps & Deployment Advisor.
+Proyek "The Serverless Odyssey" saya sudah selesai sampai Modul 12 dan kini siap saya deploy ke Vercel tanpa menambah fitur bisnis baru.
+SEBELUM menyentuh kode, baca ringkasan aturan Next.js 16 di \`AGENTS.md\` dan panduan error handling di \`node_modules/next/dist/docs/01-app/01-getting-started/10-error-handling.md\`.
+
+Tugas Ringkas Pra-Deploy (Jangan Ubah Skema SQL/RLS):
+1. Tambahkan \`vercel.json\` di root dengan \`"regions": ["sin1"]\` agar Serverless Function co-located dengan Supabase Singapore.
+2. Periksa \`src/app/auth/\` & \`src/app/login/\`: pastikan callback OAuth/Magic Link memakai helper \`getBaseUrl()\` (\`src/lib/site-url.ts\`) yang membaca origin dinamis (\`NEXT_PUBLIC_SITE_URL\`, \`VERCEL_URL\`, \`window.location.origin\`) sehingga berjalan mulus di URL Preview PR maupun Production \`*.vercel.app\`.
+3. Pasang 4 file konvensi ketahanan error standar Next.js 16: \`src/app/tasks/error.tsx\`, \`src/app/error.tsx\` (memakai props \`{ error, retry, reset }\` dengan \`retry ? retry() : reset?.()\` dan tampilan \`error.digest\`), \`src/app/global-error.tsx\` (wajib tag \`<html>\` & \`<body>\`), dan \`src/app/not-found.tsx\`.
+4. Jalankan \`npx tsc --noEmit\`, \`npm run lint\`, dan \`npm run build\` hingga ketiga gerbang lulus dengan exit code 0!`,
+        tip: "Gunakan Jalur Bertahap (5 Tahap) untuk mempraktikkan simulasi persis tampilan Dashboard Vercel — terutama cara mengisi 6 Environment Variables dan Preview Scope sebelum Anda melakukannya di akun Vercel asli.",
         outcome: {
-          hasUiImpact: false,
-          summary: "Menganalisis stack trace error build atau runtime Vercel yang Anda tempelkan dan menghasilkan solusi perbaikan kode/konfigurasi environment.",
+          hasUiImpact: true,
+          summary: "Menyiapkan proyek hasil Modul 12 agar siap di-deploy ke Vercel dengan region sin1, URL Auth dinamis, Error Boundaries standar Next.js 16, dan lulus uji build lokal.",
           deliverables: [
-            {
-              item: "Diagnosis Akar Masalah Stack Trace",
-              description: "Penjelasan penyebab kegagalan build/runtime di Vercel (misal env var kosong, error TypeScript, atau kesalahan Server/Client)."
-            },
-            {
-              item: "Usulan Perbaikan Kode / Config",
-              description: "Potongan kode perbaikan untuk berkas terkait agar deployment *.vercel.app kembali hijau."
-            }
+            { item: "vercel.json & src/lib/site-url.ts", description: "Konfigurasi region sin1 & resolusi origin dinamis untuk Preview & Production." },
+            { item: "Error Boundaries & 404 Next.js 16", description: "src/app/tasks/error.tsx, error.tsx, global-error.tsx, dan not-found.tsx." },
+            { item: "Quality Gate Lulus 0 Error", description: "Lolos npx tsc --noEmit, npm run lint, dan npm run build." }
           ],
-          whereToSee: "Tidak membuat halaman web baru; hasil analisis muncul di respons chat AI, lalu dampaknya diverifikasi pada log Build/Runtime di Vercel Dashboard.",
-          uiDescription: "Prompt konsultatif/debugging pasca-deploy. Ganti bagian [PASTE PESAN ERROR / LOG] dengan log log error Vercel asli Anda sebelum mengirim prompt."
-        }
+          whereToSee: "Uji tampilan 404 pada /halaman-tidak-ada di lokal, lalu lanjutkan deploy ke *.vercel.app lewat Tab 2 Tahap 2–5.",
+          uiDescription: "Proyek Modul 12 tetap ringan tanpa bloat tambahan, dilengkapi halaman 404 & Fallback Error Boundary yang bersih dan siap masuk ke Vercel."
+        },
+        steppedPrompts: [
+          {
+            stepNumber: 1,
+            title: "Persiapan Ringkas Pra-Deploy & Gerbang Build Lokal",
+            badge: "Tahap 1 • Pra-Deploy Lokal",
+            description: "Memastikan aplikasi hasil Modul 12 lulus tipe TypeScript, ESLint CLI, Turbopack build, serta siap dari sisi region sin1, dynamic Auth origin, dan Error Boundaries Next.js 16.",
+            targetFiles: ["vercel.json", "src/lib/site-url.ts", "src/app/tasks/error.tsx", "src/app/error.tsx", "src/app/global-error.tsx", "src/app/not-found.tsx"],
+            prompt: `Bertindaklah sebagai Senior Next.js 16 DevOps & Release Engineer.
+Baca aturan di \`AGENTS.md\` dan \`node_modules/next/dist/docs/01-app/01-getting-started/10-error-handling.md\` sebelum mengedit file.
+Saya ingin menyiapkan aplikasi hasil Modul 12 agar siap di-deploy ke Vercel (tanpa menambah rute fitur baru dan tanpa mengubah skema SQL/RLS).
+
+Lakukan langkah ringkas berikut:
+1. Buat \`vercel.json\` dengan \`"$schema": "https://openapi.vercel.sh/vercel.json"\` dan \`"regions": ["sin1"]\`.
+2. Buat helper \`src/lib/site-url.ts\` (\`getBaseUrl()\`) dan pastikan redirect OAuth / Magic Link di folder auth tidak meng-hardcode \`http://localhost:3000\`.
+3. Pasang 4 file konvensi ketahanan error standar Next.js 16: \`src/app/tasks/error.tsx\`, \`src/app/error.tsx\` (menerima \`{ error, retry, reset }\` dengan \`retry ? retry() : reset?.()\` + badge \`error.digest\`), \`src/app/global-error.tsx\` (wajib tag \`<html>\` & \`<body>\`), dan \`src/app/not-found.tsx\`.
+4. Jalankan \`npx tsc --noEmit\`, \`npm run lint\`, dan \`npm run build\` serta perbaiki bila ada blocker build (misal \`useSearchParams()\` butuh \`<Suspense>\`).`,
+            checkpoint: "Ketiga perintah `npx tsc --noEmit`, `npm run lint`, dan `npm run build` selesai dengan exit code 0, serta file `.env.local` tetap diabaikan oleh `.gitignore`.",
+            tip: "Di Next.js 16, perintah `next lint` telah dihapus—selalu gunakan `npm run lint` (ESLint CLI).",
+            outcome: {
+              hasUiImpact: true,
+              summary: "Kode proyek Modul 12 terproteksi Error Boundaries Next.js 16, siap untuk Preview & Production URL, dan terbukti bebas error kompilasi sebelum didorong ke GitHub.",
+              deliverables: [
+                { item: "vercel.json (sin1) & site-url.ts", description: "Siap co-location Singapore & dynamic auth callback." },
+                { item: "Error Boundaries (error.tsx, global-error.tsx, not-found.tsx)", description: "Mencegah layar putih kosong saat crash atau URL 404." }
+              ],
+              whereToSee: "Uji akses /halaman-tidak-ada di lokal dan lihat output bersih `npm run build` di terminal.",
+              uiDescription: "Halaman 404 kustom dan Error Boundary dengan tombol pemulihan `retry()` sudah terpasang pada aplikasi Anda."
+            }
+          },
+          {
+            stepNumber: 2,
+            title: "Import GitHub Repo & Atur Function Region sin1 di Vercel",
+            badge: "Tahap 2 • Import Repo Vercel",
+            description: "Simulasi langkah demi langkah menghubungkan repositori GitHub di layar Add New Project Vercel, mengecek Preset Next.js, dan memilih region Singapore (sin1).",
+            targetFiles: ["vercel.json"],
+            prompt: `Bertindaklah sebagai Vercel Deployment Specialist.
+Saya sudah mendorong repositori ke GitHub dan sedang melakukan proses Import Project di Vercel Dashboard.
+Tolong cek isi \`package.json\`, \`next.config.ts\`, dan \`vercel.json\` di workspace saya saat ini untuk memastikan tidak ada pengaturan build/output yang bertabrakan dengan bawaan Vercel (\`next build\`).`,
+            checkpoint: "Di Simulator Vercel Dashboard tab '1. Import Repo' dan '3. Region sin1', praktikkan klik Import -> Next.js -> pilih Singapore (sin1), lalu lakukan hal yang sama di vercel.com.",
+            manualAction: {
+              required: true,
+              title: "Simulasi & Eksekusi Nyata: Import Git Repository di Vercel Dashboard",
+              location: "Vercel Dashboard (vercel.com) ➔ Add New... ➔ Project",
+              description: "Latih alurnya langsung pada Simulator Persis Vercel Dashboard di bawah ini (tab 1. Import Repo & tab 3. Region sin1), lalu terapkan pada proyek Anda di vercel.com:",
+              simulatorKey: "vercel-dashboard-import",
+              codeSnippet: {
+                language: "bash",
+                code: "# Pastikan branch utama sudah di-push ke GitHub terlebih dahulu:\ngit add . && git commit -m \"chore(deploy): prepare vercel region and error boundaries\"\ngit push origin main"
+              },
+              note: "Pastikan Vercel otomatis mendeteksi Framework Preset: Next.js dan Root Directory: ./ sebelum Anda melanjutkan ke pengisian Environment Variables."
+            },
+            outcome: {
+              hasUiImpact: false,
+              summary: "Terhubungnya repositori GitHub ke proyek Vercel dengan preset Next.js 16 dan target server wilayah Singapore (sin1).",
+              deliverables: [
+                { item: "Proyek Vercel Terhubung GitHub", description: "Webhook otomatis aktif untuk setiap git push." }
+              ],
+              whereToSee: "Dashboard Vercel proyek Anda dan tab Deployments.",
+              uiDescription: "Langkah operasional cloud; memicu webhook Vercel untuk setiap commit GitHub."
+            }
+          },
+          {
+            stepNumber: 3,
+            title: "Menambahkan Environment Variables & Allowlist URL Supabase",
+            badge: "Tahap 3 • Tambah Env Vars Vercel",
+            description: "Mempraktikkan langsung cara mengisi kolom Key, Value, serta mencentang scope Production, Preview, dan Development persis seperti tampilan form Environment Variables di Vercel.",
+            targetFiles: [".env.example", ".env.local"],
+            prompt: `Bertindaklah sebagai Vercel & Supabase Configuration Auditor.
+Inspeksi seluruh pemanggilan \`process.env.*\` di folder \`src/\` proyek saya, lalu cetak checklist nama-nama Environment Variables yang wajib saya masukkan ke form Settings ➔ Environment Variables Vercel — TANPA mencetak nilai rahasia apa pun.`,
+            checkpoint: "Latih penambahan ke-6 variabel di Simulator Vercel tab '2. Environment Variables' (perhatikan ketiga checkbox Production/Preview/Development!), lalu masukkan yang asli di vercel.com dan tambahkan https://*.vercel.app/** di Supabase.",
+            manualAction: {
+              required: true,
+              title: "Praktik Form Persis Vercel: Environment Variables & Supabase Redirect URLs",
+              location: "Vercel Dashboard ➔ Settings ➔ Environment Variables & Supabase Authentication ➔ URL Configuration",
+              description: "Gunakan simulator persis form Vercel di bawah ini untuk melatih penambahan Key, Value, Scope (Production, Preview, Development) serta pengecekan wildcard Redirect URL Supabase:",
+              simulatorKey: "vercel-dashboard-env",
+              codeSnippet: {
+                language: "bash",
+                code: "# 6 Variabel Wajib di Vercel (Centang: Production, Preview, Development):\nNEXT_PUBLIC_SUPABASE_URL=<URL Project Supabase Anda>\nNEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=<sb_publishable_... Anda>\nSUPABASE_SECRET_KEY=<sb_secret_... Anda>\nNEXT_PUBLIC_CLOUDINARY_CLOUD_NAME=<Cloud Name Anda>\nCLOUDINARY_API_KEY=<API Key Anda>\nCLOUDINARY_API_SECRET=<API Secret Anda>\n\n# Wajib di Supabase Dashboard -> Authentication -> URL Configuration -> Redirect URLs:\nhttps://<domain-project-anda>.vercel.app/**\nhttps://*.vercel.app/**"
+              },
+              note: "DILARANG memberi awalan NEXT_PUBLIC_ pada SUPABASE_SECRET_KEY atau CLOUDINARY_API_SECRET! Dan jika Anda menambah/mengedit variabel NEXT_PUBLIC_* setelah deploy pertama, lanjutkan ke Tahap 4 untuk Redeploy tanpa Build Cache."
+            },
+            outcome: {
+              hasUiImpact: false,
+              summary: "Seluruh kredensial Supabase & Cloudinary tersinkron aman di tiga scope Vercel dan domain Vercel diizinkan untuk callback autentikasi.",
+              deliverables: [
+                { item: "6 Env Vars Terpasang Multi-Scope", description: "Berlaku di Production, Preview PR, maupun Development." },
+                { item: "Supabase Redirect URLs Wildcard", description: "Login berjalan mulus pada https://*.vercel.app/**." }
+              ],
+              whereToSee: "Vercel Settings ➔ Environment Variables & Supabase URL Configuration.",
+              uiDescription: "Aplikasi live di cloud kini dapat tersambung ke Supabase dan Cloudinary tanpa error 401/500."
+            }
+          },
+          {
+            stepNumber: 4,
+            title: "Uji Preview Deployment PR, Redeploy (No Cache) & Rollback",
+            badge: "Tahap 4 • Preview & Redeploy",
+            description: "Mempraktikkan pembuatan Pull Request branch fitur untuk memperoleh Preview URL terisolasi, melakukan Redeploy tanpa Build Cache agar NEXT_PUBLIC_* ter-inline ulang, serta mencoba Instant Rollback.",
+            targetFiles: ["README.md"],
+            prompt: `Bertindaklah sebagai Git & Vercel Release Workflow Guide.
+Bantu saya memverifikasi apakah branch saat ini bersih (\`git status\`) dan aman untuk didorong ke branch \`feature/vercel-deployment-observability\` guna menguji Preview Deployment via GitHub Pull Request.`,
+            checkpoint: "1. Uji tab '4. Deployments & Redeploy' di Simulator Vercel (coba menu -> Redeploy dengan uncheck Build Cache & Instant Rollback). 2. Push branch fitur asli ke GitHub -> buka PR -> verifikasi komentar URL Preview dari vercel[bot] -> uji login di URL Preview -> Merge ke main!",
+            manualAction: {
+              required: true,
+              title: "Simulasi & Praktik Nyata: Preview PR, Redeploy & Instant Rollback",
+              location: "Vercel Dashboard ➔ Deployments & GitHub Pull Request",
+              description: "Pelajari antarmuka Deployments Vercel pada simulator di bawah ini (perhatikan cara melepas centang 'Use existing Build Cache' saat Redeploy dan tombol Instant Rollback), lalu ujilah di GitHub PR Anda:",
+              simulatorKey: "vercel-dashboard-deployments",
+              codeSnippet: {
+                language: "bash",
+                code: "# 1. Buat branch fitur & push untuk memicu Preview URL terisolasi:\ngit checkout -b feature/vercel-deployment-observability\ngit push -u origin feature/vercel-deployment-observability\n\n# 2. Buka GitHub -> Compare & pull request -> lihat komentar URL Preview dari vercel[bot]\n# 3. Buka Preview URL, uji halaman utama -> /tasks -> login -> /404\n# 4. Merge Pull Request ke main setelah semua berfungsi normal!"
+              },
+              note: "Jika saat uji Preview URL ternyata browser masih memakai key/URL lama, lakukan Redeploy di menu titik tiga deployment dengan MENGHILANGKAN centang 'Use existing Build Cache'."
+            },
+            outcome: {
+              hasUiImpact: true,
+              summary: "Website live di domain Production *.vercel.app dan terbukti memiliki minimal 1 Preview Deployment PR yang terisolasi dengan baik.",
+              deliverables: [
+                { item: "Live Production URL (*.vercel.app)", description: "Aplikasi dapat diakses publik lintas perangkat dengan HTTPS." },
+                { item: "Isolated PR Preview URL", description: "Pengujian aman di cabang terpisah sebelum digabungkan ke main." }
+              ],
+              whereToSee: "Kolom komentar vercel[bot] di GitHub Pull Request dan tab Deployments Vercel.",
+              uiDescription: "Aplikasi live dengan navigasi, autentikasi, upload gambar, dan halaman 404 berfungsi penuh di internet."
+            }
+          },
+          {
+            stepNumber: 5,
+            title: "Observability Runtime Logs Vercel & Teknik Reverse Prompting",
+            badge: "Tahap 5 • Logs & Reverse Prompt",
+            description: "Membaca tab Logs (Runtime Logs) pada Dashboard Vercel untuk melacak HTTP 500 lewat Digest ID dan mengirimkan Reverse Prompt aman ke AI Agent.",
+            targetFiles: ["src/app/error.tsx", "src/app/tasks/error.tsx"],
+            prompt: `Bertindaklah sebagai Vercel Observability & Incident Debugging Specialist (Reverse Prompting Mode).
+Saya sedang memantau aplikasi saya yang baru di-deploy di Vercel. Jika saya menempelkan potongan pesan error dari Build Logs atau Runtime Logs Vercel di bawah ini:
+1. Analisis akar masalah stack trace secara spesifik (misal perbedaan Build-Time vs Runtime Env, CORS/Redirect URL, Next.js 16 async params, atau missing Suspense).
+2. Pastikan Anda TIDAK pernah meminta saya menempelkan nilai asli \`SUPABASE_SECRET_KEY\` (\`sb_secret_...\`) atau \`CLOUDINARY_API_SECRET\` — cukup nama key-nya saja.
+3. Berikan perbaikan kode atau konfigurasi Vercel Scope yang tepat.
+
+[TEMPEL POTONGAN LOG ERROR BUILD / RUNTIME VERCEL ATAU DIGEST ID DI SINI JIKA ADA KENDALA DEPLOY]`,
+            checkpoint: "Coba fitur filter & ekspor Reverse Prompt pada Simulator Vercel tab '5. Logs (Observability)', lalu cek panel Logs asli proyek Anda di vercel.com sambil mengakses beberapa rute aplikasi.",
+            manualAction: {
+              required: true,
+              title: "Simulasi & Cek Langsung: Panel Vercel Logs (Runtime Trace)",
+              location: "Vercel Dashboard ➔ Project ➔ Logs",
+              description: "Praktikkan cara memfilter kode status HTTP 500, mencari Digest ID, dan mengekspor stack trace tanpa membocorkan kredensial melalui simulator di bawah, lalu pantau tab Logs pada proyek live Anda:",
+              simulatorKey: "vercel-dashboard-logs",
+              note: "Jika aplikasi live Anda sudah berjalan lancar 100% tanpa error, cukup cek tab Logs di vercel.com untuk memantau lalu lintas HTTP 200 OK secara real-time!"
+            },
+            outcome: {
+              hasUiImpact: false,
+              summary: "Mahasiswa menguasai cara membaca log cloud secara langsung dan menyusun Reverse Prompt terstruktur yang aman apabila terjadi kendala produksi.",
+              deliverables: [
+                { item: "Keterampilan Forensik Runtime Logs", description: "Mampu memetakan Digest ID layar browser ke stack trace di server Vercel." },
+                { item: "Reverse Prompting Bebas Kebocoran Secret", description: "Mampu berkomunikasi dengan AI Agent tanpa menyertakan nilai kredensial." }
+              ],
+              whereToSee: "Tab Logs di Vercel Dashboard dan panel respons chat AI jika ada log yang dianalisis.",
+              uiDescription: "Menjaga keandalan jangka panjang aplikasi produksi yang sudah live di internet."
+            }
+          }
+        ]
       }
     },
     mission: {
-      taskTitle: "Misi Minggu 13: Live Deployment & Observability",
-      taskDesc: "Hubungkan repository GitHub ke Vercel, terapkan Environment Variables, uji Preview Deployment dari Pull Request, serta pasang error boundary pencegah crash.",
+      taskTitle: "Misi Minggu 13: Teori Arsitektur Cloud, Live Vercel Deployment & Env Sync",
+      taskDesc: "Siapkan aplikasi Snowballing dari Modul 12 agar tangguh secara operasional (`vercel.json` region sin1, dynamic Auth origin, dan Error Boundaries Next.js 16), deploy ke Vercel, tambahkan seluruh 6 Environment Variables multi-scope + Allowlist URL Supabase, buktikan minimal 1 Preview Deployment PR, dan verifikasi Vercel Runtime Logs.",
       definitionOfDone: [
-        "Project berhasil di-deploy ke Vercel dengan domain publik *.vercel.app aktif",
-        "Environment variables Supabase & Cloudinary terpasang sempurna di dashboard Vercel",
-        "Komponen error.tsx dan not-found.tsx terpasang dan teruji menangkal crash tak terduga",
-        "Terdapat minimal 1 Preview Deployment sukses yang dihasilkan dari Pull Request branch fitur"
+        "Aplikasi lolos 3 gerbang lokal (npx tsc --noEmit, npm run lint, npm run build) dengan 0 error serta .env.local aman terabaikan di .gitignore",
+        "Terpasang ketahanan dasar Next.js 16 (vercel.json sin1, error.tsx dengan retry() & digest, global-error.tsx, dan not-found.tsx) tanpa menelan redirect()",
+        "Proyek ter-deploy live di Vercel (*.vercel.app) dengan seluruh 6 Environment Variables (Production, Preview, Development) & Supabase Redirect URLs (https://*.vercel.app/**) terpasang benar",
+        "Terdapat minimal 1 Preview Deployment sukses dari GitHub Pull Request branch feature/vercel-deployment-observability serta telah diuji di tab Logs Vercel Dashboard"
       ],
       gitBranchTask: "git checkout -b feature/vercel-deployment-observability"
+    },
+    quiz: {
+      totalQuestions: 7,
+      passingScore: 80,
+      questions: [
+        {
+          id: 1,
+          question: "Jelaskan mekanisme Atomic Deployment (Atomic Alias Swap) pada pipeline CI/CD GitHub ke Vercel! Mengapa pengguna yang sedang membuka domain produksi *.vercel.app tidak mengalami downtime (502 Bad Gateway) meskipun kode terbaru yang baru di-push ternyata gagal saat TypeScript check atau `next build`?",
+          rubric: "Mahasiswa harus menjelaskan bahwa Vercel membangun rilis baru di Build Container terisolasi yang terpisah dari lalu lintas live; bila type check atau next build gagal, pipeline berhenti (abort) tanpa menyentuh domain aktif; pointer produksi *.vercel.app hanya berpindah secara atomik (<1 detik) setelah seluruh artefak Edge CDN & Serverless selesai tervalidasi, menghasilkan Zero-Downtime Deployment.",
+          keyConcepts: ["Build Container Terisolasi", "Abort on Build Failure", "Atomic Alias Swap", "Zero-Downtime"],
+          weight: 15,
+          socraticHint: "Bayangkan Anda merenovasi replika toko di bangunan sebelah sebelum memindahkan papan nama utama. Apa yang terjadi jika renovasi bangunan sebelah gagal di tengah jalan—apakah pengunjung di toko lama terdampak?"
+        },
+        {
+          id: 2,
+          question: "Jelaskan mengapa Vercel menyediakan Preview Deployment URL unik untuk setiap Pull Request branch fitur, dan apa masalah autentikasi fatal yang sering muncul saat login Supabase OAuth atau Magic Link di URL Preview bila pengembang hanya mengandalkan konfigurasi lokal `localhost:3000`?",
+          rubric: "Mahasiswa menjelaskan bahwa Preview Deployment mengisolasi pengujian fitur per PR di URL cloud unik (*-git-feature-*.vercel.app) tanpa menyentuh produksi main; masalah fatal muncul saat login jika kode helper masih meng-hardcode 'http://localhost:3000/auth/callback' alih-alih membaca origin dinamis dan jika developer lupa menambahkan pola wildcard 'https://*.vercel.app/**' pada Redirect URLs di Supabase Authentication.",
+          keyConcepts: ["Preview Deployment Isolation", "Dynamic Auth Origin", "Supabase Redirect URLs", "https://*.vercel.app/**"],
+          weight: 15,
+          socraticHint: "Pikirkan dua sisi saat URL Preview berubah-ubah per nama branch: dari sisi kode redirectTo/emailRedirectTo yang dikirim aplikasi, dan dari sisi daftar URL yang diizinkan (allowlist) di server Supabase Auth!"
+        },
+        {
+          id: 3,
+          question: "Bandingkan perilaku kompilasi variabel berawalan `NEXT_PUBLIC_` (seperti `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`) melawan variabel server-only (seperti `SUPABASE_SECRET_KEY` berformat `sb_secret_...`) di Next.js 16! Mengapa mengubah nilai `NEXT_PUBLIC_*` di Vercel Dashboard wajib disertai Redeploy, dan mengapa `SUPABASE_SECRET_KEY` dilarang memakai prefix `NEXT_PUBLIC_`?",
+          rubric: "Mahasiswa harus menjelaskan mekanisme build-time inlining di mana NEXT_PUBLIC_* dibekukan sebagai string literal ke bundle JS browser saat next build sehingga perubahan di dashboard butuh Redeploy tanpa build cache; sebaliknya SUPABASE_SECRET_KEY (sb_secret_...) berjalan di Node.js server runtime dan mampu mem-bypass seluruh aturan RLS, sehingga jika diberi prefix NEXT_PUBLIC_ kuncinya akan bocor ke browser publik lewat DevTools.",
+          keyConcepts: ["Build-Time Inlining", "NEXT_PUBLIC_* Redeploy", "SUPABASE_SECRET_KEY Server-Only", "RLS Bypass Security Risk"],
+          weight: 15,
+          socraticHint: "Kapan tepatnya Next.js mengganti tulisan `process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` dengan nilai aslinya? Saat compile time (`next build`) atau saat ada pengunjung membuka website? Dan apa konsekuensinya jika kunci `sb_secret_...` sampai masuk ke JavaScript browser?"
+        },
+        {
+          id: 4,
+          question: "Dalam Next.js 16, bagaimana framework menentukan rute dikompilasi sebagai Static (`○`) vs Dynamic (`ƒ`, termasuk peran API `await connection()`)? Selain itu, jelaskan perbedaan cara kerja `revalidateTag(tag, 'max')`, `updateTag(tag)`, dan `revalidatePath(path)`!",
+          rubric: "Mahasiswa membedakan Static prerender (○) saat build vs Dynamic on-demand (ƒ) akibat Request-Time API (cookies(), headers(), searchParams, atau Next.js 16 await connection()); serta membedakan revalidateTag(tag, 'max') 2-argumen (SWR background refresh), updateTag(tag) khusus Server Actions (immediate expiration untuk read-your-own-writes), dan revalidatePath(path) berbasis URL.",
+          keyConcepts: ["Static (○) vs Dynamic (ƒ)", "await connection()", "revalidateTag(tag, 'max') SWR", "updateTag() Read-Your-Own-Writes", "revalidatePath()"],
+          weight: 15,
+          socraticHint: "Mengapa `revalidateTag(tag)` satu argumen didepresiasi di Next.js 16? Dan kalau mahasiswa baru saja menekan 'Simpan Tugas Baru', apakah ia boleh diberi data basi dulu (SWR) atau harus langsung melihat tugas barunya?"
+        },
+        {
+          id: 5,
+          question: "Apa yang dimaksud dengan Cold Start pada Vercel Serverless Functions, dan mengapa menyelaraskan lokasi Serverless Function di region `sin1` (Singapore) lewat `vercel.json` sangat menentukan kecepatan aplikasi Next.js + Supabase di Indonesia?",
+          rubric: "Mahasiswa menjelaskan Cold Start sebagai latensi startup container Node.js dari status idle vs Warm Container cepat; serta dampak Cross-Region Latency jika Vercel berada di default iad1 (US East) sementara Supabase di Singapore (ap-southeast-1), di mana memindahkan region ke 'sin1' lewat vercel.json memangkas latency round-trip kueri SQL ke belasan milidetik.",
+          keyConcepts: ["Cold Start vs Warm Instance", "Cross-Region Latency", "vercel.json sin1", "Supabase Co-location"],
+          weight: 10,
+          socraticHint: "Hitung perjalanan paket data jika user di Jakarta memanggil server Vercel di Washington DC (`iad1`), lalu server di AS itu bolak-balik 3 kali mengambil data ke database Supabase di Singapura!"
+        },
+        {
+          id: 6,
+          question: "Jelaskan empat prinsip utama Error Boundaries di Next.js 16: mengapa `error.tsx` wajib `'use client'`, keunggulan `retry()` dibanding `reset()`, kegunaan kode `error.digest` di lingkungan Production, dan mengapa crash pada Root `layout.tsx` tidak bisa ditangkap oleh `src/app/error.tsx`!",
+          rubric: "Mahasiswa menjelaskan empat poin tepat: error.tsx wajib 'use client' karena memakai mekanisme React browser Error Boundary; retry() di Next 16.3+ menjalankan router.refresh() + reset() dalam startTransition agar Server Component ikut di-fetch ulang; error.digest menggantikan stack trace server sensitif di Production untuk pencocokan Vercel Logs; dan error.tsx berada di dalam layout segmen sama sehingga crash root layout hanya tertangkap global-error.tsx (yang wajib tag <html> & <body>).",
+          keyConcepts: ["'use client' Boundary", "retry() vs reset()", "error.digest Production", "global-error.tsx <html><body>"],
+          weight: 15,
+          socraticHint: "Posisikan susunan komponen React-nya: apakah `error.tsx` membungkus `layout.tsx` atau `layout.tsx` yang membungkus `error.tsx`? Dan apa beda pesan yang boleh dilihat pengguna akhir vs admin server saat database error di Production?"
+        },
+        {
+          id: 7,
+          question: "Mengapa menjalankan pipeline lokal `npx tsc --noEmit`, `npm run lint`, dan `npm run build` sebelum push jauh lebih efisien daripada mengandalkan compiler Vercel? Dan sebutkan protokol pelacakan `Digest ID` di Vercel Runtime Logs serta aturan keamanan (Secret Hygiene) saat melakukan Reverse Prompting ke AI!",
+          rubric: "Mahasiswa menjelaskan bahwa dev server memproses lazy compilation sehingga bug TS global, ESLint CLI (pengganti next lint di Next 16), atau useSearchParams() tanpa <Suspense> baru meledak saat next build; serta menguraikan pelacakan error.digest di Vercel Runtime Logs dan kewajiban Secret Hygiene (menyebut nama key env var saja tanpa pernah mem-paste nilai sb_secret_... atau API Secret ke prompt AI).",
+          keyConcepts: ["Pre-Deploy Gate (tsc/lint/build)", "ESLint CLI Next 16", "Vercel Runtime Logs Digest", "Reverse Prompting Secret Hygiene"],
+          weight: 15,
+          socraticHint: "Apa risiko jika seorang mahasiswa menyalin-tempel seluruh isi `.env` atau log yang berisi `sb_secret_...` langsung ke chat AI hanya untuk menanyakan kenapa error 500 terjadi?"
+        }
+      ]
     }
   },
   {
@@ -11961,163 +12657,971 @@ export default function NotFound() {
     worldTitle: "Dunia 2: Rich UI, Media & Real-time",
     weekNumber: 14,
     title: "Otomasi Serverless, Vercel Cron Jobs & Arsitektur Webhooks",
-    subtitle: "Mengatasi limitasi timeout serverless dengan tugas terjadwal (Vercel Cron) dan integrasi event eksternal asinkron yang aman (Webhooks).",
-    cpmk: "Mahasiswa mampu merancang sistem otomatisasi terjadwal (Vercel Cron Jobs) dan endpoint Webhook receiver aman berbasis verifikasi kriptografis HMAC SHA-256.",
+    subtitle: "Mengatasi limitasi timeout serverless dengan tugas terjadwal Vercel Cron (vercel.json), proteksi CRON_SECRET, verifikasi kriptografis Webhook HMAC SHA-256, dan idempotensi transaksi PostgreSQL.",
+    cpmk: "Mahasiswa mampu merancang dan mengimplementasikan sistem otomatisasi backend terjadwal berbasis Vercel Cron Jobs, mengelola akses server-only SUPABASE_SECRET_KEY, membangun Webhook Receiver aman berbasis verifikasi HMAC SHA-256 + anti-replay timestamp, serta menjamin idempotensi transaksi di PostgreSQL.",
+    cpmkPoints: [
+      {
+        code: "CPMK 14.1",
+        badge: "Timeout & Vercel Cron",
+        title: "Mengatasi Limitasi Serverless Timeout dengan Jadwal Cron",
+        desc: "Menganalisis mengapa loop `setInterval()` gagal pada fungsi serverless yang stateless, mengonversi jadwal 5-field Cron (UTC ke WIB) sesuai batas paket **Vercel Hobby** (maks. 1x/hari), serta menggabungkan `crons` ke `vercel.json` tanpa menghapus `regions: [\"sin1\"]`.",
+        keywords: ["Execution Timeout", "Vercel Cron", "UTC ke WIB", "vercel.json sin1"]
+      },
+      {
+        code: "CPMK 14.2",
+        badge: "Proteksi Cron & Secret Key",
+        title: "Mengamankan Endpoint Cron & Eksekusi Lintas-RLS Terkendali",
+        desc: "Memvalidasi header `Authorization: Bearer` terhadap `CRON_SECRET` (termasuk cek env `undefined` & pengecualian `src/proxy.ts`), memakai `await connection()` Next.js 16, serta mengisolasi `SUPABASE_SECRET_KEY` di server untuk eksekusi database tanpa sesi pengguna.",
+        keywords: ["CRON_SECRET", "SUPABASE_SECRET_KEY", "await connection()", "Bypass Proxy"]
+      },
+      {
+        code: "CPMK 14.3",
+        badge: "Kriptografi HMAC SHA-256",
+        title: "Membangun Verifikasi Webhook Tahan Tampering & Replay Attack",
+        desc: "Membedakan pola Push Webhook vs Polling, menjaga integritas byte lewat `await request.text()` sebelum `JSON.parse()`, menghitung HMAC SHA-256 (`node:crypto`), serta mencegah *Timing Attack*, `RangeError`, dan *Replay Attack* lewat `crypto.timingSafeEqual` + jendela timestamp.",
+        keywords: ["Raw Body text()", "HMAC SHA-256", "timingSafeEqual", "Anti-Replay Window"]
+      },
+      {
+        code: "CPMK 14.4",
+        badge: "Idempotensi & Pengujian E2E",
+        title: "Menjamin Idempotensi Transaksi & Pengujian Deterministik",
+        desc: "Mencegah duplikasi mutasi akibat *At-Least-Once Delivery* memakai kunci unik PostgreSQL `webhook_events` (menangkap kode error `23505` alih-alih `SELECT`-lalu-`INSERT`), dan menguji endpoint lokal maupun produksi memakai generator signature HMAC deterministik.",
+        keywords: ["At-Least-Once", "Unique 23505 Lock", "Deduplikasi", "cURL HMAC Test"]
+      }
+    ],
     duration: "150 Menit Lab + 180 Menit Mandiri",
-    xp: 450,
+    xp: 500,
     concepts: {
-      summary: "Fungsi Serverless bersifat stateless dan memiliki batas waktu eksekusi ketat (Execution Timeout 10–60s). Vercel Cron Jobs dan Webhook Signature Verification adalah dua fondasi wajib untuk menjalankan otomatisasi periodik dan memproses event eksternal secara asinkron tanpa risiko pemalsuan data.",
+      summary: "Fungsi Serverless bersifat stateless, dibatasi Execution Timeout ketat (10–60 detik), dan langsung tidur (scale-to-zero) setelah mengirim respons HTTP. Modul ini memfokuskan ~35% pondasi teori kritis agar ~65% praktek backend Anda aman dari jebakan nyata: Vercel Cron Jobs memicu Route Handler GET terproteksi CRON_SECRET + SUPABASE_SECRET_KEY secara periodik, sementara Webhook Receiver POST memvalidasi raw body dengan HMAC SHA-256, timingSafeEqual aman RangeError, anti-replay timestamp, dan tabel idempotensi PostgreSQL (error 23505) untuk mencegah data ganda akibat retry jaringan.",
       points: [
-        { title: "Serverless Timeout & Asynchronous Pattern", desc: "Mengapa fungsi serverless tidak boleh menjalankan loop daemon dan bagaimana pola pemicu asinkron bekerja." },
-        { title: "Vercel Cron Jobs (vercel.json)", desc: "Mendefinisikan jadwal eksekusi ekspresi cron (5-field) yang secara otomatis memicu Route Handler Next.js di cloud." },
-        { title: "Pengamanan Endpoint via CRON_SECRET", desc: "Memvalidasi header Authorization: Bearer agar endpoint otomatisasi tidak dapat ditembak atau dieksploitasi publik." },
-        { title: "Webhook Architecture: Push vs Poll", desc: "Menerima notifikasi instan saat terjadi event di layanan pihak ketiga (Stripe, GitHub, Supabase) tanpa polling berkala." },
-        { title: "Verifikasi Kriptografis HMAC SHA-256", desc: "Membandingkan hash signature payload menggunakan kunci rahasia (node:crypto) untuk memastikan payload asli dan belum dimanipulasi." },
-        { title: "Idempotensi Transaksi", desc: "Menjamin mutasi database aman dari eksekusi ganda jika webhook dikirim ulang oleh sistem pengirim." }
+        { title: "Stateless Timeout & Vercel Cron (vercel.json)", desc: "Mengapa daemon setInterval() terbunuh oleh timeout 10 detik, aturan cron 5-field UTC (0 17 * * * = 00:00 WIB) untuk paket Vercel Hobby, dan penggabungan aman dengan regions sin1." },
+        { title: "Proteksi CRON_SECRET & Bypass Proxy Next.js 16", desc: "Menolak request bot publik tanpa header Bearer valid (termasuk guard jika CRON_SECRET belum diset) serta memastikan src/proxy.ts tidak me-redirect /api/cron ke /login." },
+        { title: "Akses Server-Only SUPABASE_SECRET_KEY", desc: "Cron dan Webhook berjalan tanpa cookie pengguna (auth.uid() = NULL) sehingga memerlukan helper admin server-only sb_secret_... dengan persistSession: false." },
+        { title: "Push Webhook vs Polling & Raw Body Integrity", desc: "Menerima event seketika (melanjutkan konsep webhook asinkron Modul 10) serta wajib membaca await request.text() sebelum JSON.parse() agar hash HMAC tidak rusak." },
+        { title: "Pertahanan timingSafeEqual & Anti-Replay", desc: "Memeriksa panjang buffer sebelum crypto.timingSafeEqual agar terhindar dari crash 500 RangeError sekaligus membatasi umur header timestamp (maks. 300 detik)." },
+        { title: "Idempotensi Atomik PostgreSQL (Error 23505)", desc: "Menangkap konstrain UNIQUE pada tabel webhook_events agar pengiriman ulang (At-Least-Once Retries) mengembalikan 200 OK { deduplicated: true } tanpa mutasi ganda." }
+      ],
+      diagramNote: "Arsitektur Otomasi Serverless Dua Jalur: (1) Vercel Cron Scheduler -> GET /api/cron/archive-tasks (Bearer CRON_SECRET) -> SUPABASE_SECRET_KEY Archive Tasks -> automation_logs; (2) External Event -> POST /api/webhooks/tasks (Raw Body + HMAC SHA-256 + Timestamp) -> Atomic Lock webhook_events (23505) -> Mutasi Tasks Idempoten.",
+      deepDiveSections: [
+        {
+          title: "Pilar 1: Limitasi Timeout Serverless & Arsitektur Vercel Cron Jobs",
+          badge: "Time-Bounded Compute",
+          content: "Pada server tradisional (VPS/VM), aplikasi Node.js hidup terus-menerus di memori sehingga pustaka seperti `node-cron` atau `setInterval()` dapat menunggu jadwal berikutnya di RAM. Sebaliknya, pada platform Serverless seperti Vercel, **setiap fungsi bersifat ephemeral (hidup singkat) dan stateless**.\n\nUntuk memicu pekerjaan rutin di cloud tanpa menyewa server 24 jam, jadwal dipindahkan keluar dari kode Node.js ke infrastruktur penjadwal **Vercel Cron Jobs** (`vercel.json`) yang membangunkan endpoint Anda lewat HTTP GET secara periodik.",
+          subpoints: [
+            {
+              label: "Stateless Container Lifecycle: Mengapa setInterval() Gagal di Serverless",
+              text: "1. **Batas Eksekusi Ketat (Execution Timeout)**: Pada paket Vercel Hobby, fungsi serverless dimatikan paksa oleh platform jika berjalan lebih dari **10 detik** (status HTTP `504 FUNCTION_INVOCATION_TIMEOUT`).\n\n2. **Pembekuan Container** (*Container Freeze*): Begitu Route Handler mengembalikan `NextResponse.json(...)`, CPU container langsung dibekukan (*frozen*) hingga mati (*scale-to-zero*), sehingga timer `setInterval()` di dalam memori ikut musnah.\n\n3. **Solusi Event-Driven Scheduler**: Pisahkan **jadwal waktu** dari **kode pekerja**. Scheduler cloud menyimpan jadwal lalu mengirim permintaan HTTP singkat yang tuntas dalam < 1 detik.",
+              code: `// ❌ ANTI-PATTERN di Vercel Serverless (TIDAK AKAN BERTAHAN)
+export async function GET() {
+  setInterval(async () => {
+    await archiveOldTasks(); // Ikut mati saat container freeze / timeout 10s!
+  }, 60_000);
+  return NextResponse.json({ started: true });
+}
+
+// ✅ POLA BENAR: Endpoint pekerja singkat dipanggil oleh Vercel Cron Scheduler
+export async function GET(request: NextRequest) {
+  await connection();
+  // Validasi CRON_SECRET -> 1 batch SQL cepat -> langsung 200 OK!
+  return NextResponse.json({ ok: true, archivedCount: 4 });
+}`,
+              language: "typescript",
+              caption: "Perbandingan anti-pattern daemon timer lokal vs pola pekerja serverless stateless."
+            },
+            {
+              label: "Anatomi 5-Field Cron Expression, Zona Waktu UTC ➔ WIB & Batas Paket Hobby",
+              text: "1. **Struktur 5 Kolom Standar**: Format ekspresi cron adalah `Menit (0-59)` `Jam (0-23)` `Tanggal (1-31)` `Bulan (1-12)` `Hari (0-6, 0 = Minggu)`.\n\n2. **Jebakan Zona Waktu UTC**: Vercel Cron **selalu berjalan dalam zona UTC**, bukan WIB (`UTC+7`). Jika Anda ingin tugas diarsipkan tepat tengah malam **00:00 WIB**, jam UTC yang ditulis adalah `0 17 * * *` (`17:00 UTC + 7 jam = 00:00 WIB`).\n\n3. **Limitasi Keras Akun Vercel Hobby**: Paket gratis Hobby hanya mengizinkan setiap cron berjalan **maksimal 1x per hari** (dengan toleransi jendela eksekusi ±59 menit) dan **total maksimal 2 cron job aktif** per proyek. Memasang `*/5 * * * *` (tiap 5 menit) pada akun Hobby akan **membuat deployment Vercel gagal ditolak saat build**!",
+              code: `// Contoh Jadwal Cron Valid untuk Paket Vercel Hobby (<= 1x per hari):
+"0 17 * * *"  // ✅ Valid (Setiap hari 17:00 UTC = 00:00 WIB tengah malam)
+"0 0 * * *"   // ✅ Valid (Setiap hari 00:00 UTC = 07:00 WIB pagi)
+"0 2 * * 1"   // ✅ Valid (Setiap Senin 02:00 UTC = 09:00 WIB)
+
+// Contoh yang DITOLAK Build Vercel Hobby (Hanya untuk Pro Plan):
+"*/5 * * * *" // ❌ DITOLAK HOBBY: Memicu > 1x/hari (288x/hari)
+"0 * * * *"   // ❌ DITOLAK HOBBY: Memicu setiap jam (24x/hari)`,
+              language: "text",
+              caption: "Referensi ekspresi cron UTC ➔ WIB yang lolos validasi Vercel Hobby Plan."
+            },
+            {
+              label: "Menggabungkan Konfigurasi crons ke vercel.json Tanpa Menghapus sin1",
+              text: "1. **Prinsip Snowballing Berkelanjutan**: Pada Modul 13, Anda sudah membuat `vercel.json` berisi `\"regions\": [\"sin1\"]` agar Serverless Function berada satu lokasi geografis (*co-located*) dengan database Supabase di Singapura.\n\n2. **Bahaya Overwrite Utuh**: Jika Anda menimpa isi `vercel.json` hanya dengan blok `\"crons\"`, Vercel akan mengembalikan seluruh fungsi aplikasi Anda ke region default `iad1` (US East Amerika Serikat), menambah penalti latensi ratusan milidetik!\n\n3. **Merge Hybrid**: Pertahankan `\"regions\": [\"sin1\"]` berdampingan dengan array `\"crons\"` di tingkat root objek JSON.",
+              code: `// vercel.json (Letakkan / perbarui di root repository)
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "regions": ["sin1"],
+  "crons": [
+    {
+      "path": "/api/cron/archive-tasks",
+      "schedule": "0 17 * * *"
+    }
+  ]
+}`,
+              language: "json",
+              caption: "Konfigurasi hybrid vercel.json yang menjaga performa Singapore (sin1) sekaligus mendaftarkan Cron harian."
+            }
+          ],
+          comparisonTable: {
+            headers: ["Aspek Arsitektur", "Daemon Server / VPS (node-cron)", "Vercel Serverless Cron (Hobby)"],
+            rows: [
+              ["Penyimpanan Jadwal", "Di dalam memori RAM proses Node.js yang menyala 24/7", "Di dalam infrastruktur Cloud Scheduler Vercel (vercel.json)"],
+              ["Biaya Saat Tidak Ada Jadwal", "Tetap membayar sewa server idle 24 jam penuh", "0 biaya (Container tidur / scale-to-zero hingga jam eksekusi)"],
+              ["Frekuensi Minimum", "Bisa setiap detik / menit tanpa batasan platform", "Maksimal 1x per hari per cron job (Pro mendukung per menit)"],
+              ["Metode Pemicu Kode", "Callback fungsi JavaScript internal", "HTTP GET Request ke path Route Handler terdaftar"],
+              ["Zona Waktu Evaluasi", "Mengikuti timezone OS server (bisa diset Asia/Jakarta)", "Selalu UTC (WIB = UTC + 7 jam)"]
+            ]
+          },
+          callout: {
+            type: "warning",
+            title: "Perhatian Khusus Deployment Vercel Hobby",
+            text: "Pastikan ekspresi cron di `vercel.json` tidak berjalan lebih sering dari sekali dalam 24 jam (gunakan misalnya `0 17 * * *` untuk 00:00 WIB). Jika mahasiswa memakai `*/5 * * * *`, proses deploy Production di Vercel akan otomatis gagal!"
+          }
+        },
+        {
+          title: "Pilar 2: Proteksi Endpoint Cron (CRON_SECRET) & Akses Server-Only Supabase",
+          badge: "Authenticated Automation",
+          content: "Setiap file `route.ts` di dalam `src/app/api/cron/...` menghasilkan URL publik yang dapat diakses siapa pun melalui internet. Selain itu, karena dipanggil oleh mesin penjadwal tanpa peramban, request tersebut **tidak membawa cookie login pengguna** dan berpotensi dicegat oleh proteksi proxy maupun RLS database.\n\nPilar ini merakit tiga lapis pertahanan agar pekerjaan otomatis berjalan presisi, bebas kebocoran otorisasi, dan tidak pernah terblokir di tengah jalan.",
+          subpoints: [
+            {
+              label: "Validasi Authorization: Bearer CRON_SECRET & Jebakan Env undefined",
+              text: "1. **Mekanisme Handshake Vercel**: Jika Anda mendefinisikan Environment Variable bernama persis `CRON_SECRET` di Vercel Dashboard (dan `.env.local`), Vercel Scheduler otomatis menyisipkan header `Authorization: Bearer <nilai_CRON_SECRET>` setiap kali menembak path cron.\n\n2. **Cegah Bug Bypass** (`Bearer undefined`): Jangan langsung membandingkan `authHeader !== 'Bearer ' + process.env.CRON_SECRET` sebelum memastikan `CRON_SECRET` benar-benar terdefinisi! Bila pengembang lupa menambahkan `CRON_SECRET` di Vercel, nilai `process.env.CRON_SECRET` menjadi `undefined`, dan penyerang yang mengirim header `Authorization: Bearer undefined` akan **lolos masuk**!\n\n3. **Gunakan** `timingSafeEqual` **dan Guard Proxy**: Pastikan juga file `src/proxy.ts` dari Modul 5/12 **tidak me-redirect** rute `/api/cron` dan `/api/webhooks` ke halaman `/login`, karena pengirim otomatis tidak punya cookie sesi.",
+              code: `// src/proxy.ts (Pastikan jalur otomasi server-to-server dilewati dari redirect /login)
+const isAutomationApi =
+  pathname.startsWith("/api/cron") || pathname.startsWith("/api/webhooks");
+if (isAutomationApi) {
+  return NextResponse.next(); // Endpoint API memverifikasi CRON_SECRET / HMAC sendiri!
+}
+
+// Di dalam /api/cron/archive-tasks/route.ts:
+const cronSecret = process.env.CRON_SECRET;
+if (!cronSecret) {
+  return NextResponse.json({ error: "CRON_SECRET belum dikonfigurasi" }, { status: 500 });
+}
+const authHeader = request.headers.get("authorization") ?? "";
+const expected = \`Bearer \${cronSecret}\`;
+// Bandingkan aman dengan cek panjang + crypto.timingSafeEqual!`,
+              language: "typescript",
+              caption: "Pencegahan redirect 307 di proxy.ts dan penjagaan nilai undefined sebelum validasi token Bearer."
+            },
+            {
+              label: "Mengapa Wajib SUPABASE_SECRET_KEY (sb_secret_) untuk Cron & Webhook",
+              text: "1. **Kegagalan Publishable Key Tanpa Cookie**: Jika endpoint Cron memanggil `createClient()` berbasis cookies/`NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, maka di mata PostgreSQL nilai `auth.uid()` bernilai `NULL`. Seluruh kebijakan RLS ketat dari Modul 12 otomatis memblokir dan mengembalikan `0 rows`!\n\n2. **Solusi Terisolasi** (`createAdminClient()`): Buat utilitas `src/utils/supabase/admin.ts` yang membaca `process.env.SUPABASE_SECRET_KEY` (`sb_secret_...`). Kunci ini menembus RLS secara sadar khusus untuk pekerjaan sistem lintas-pengguna.\n\n3. **Aturan Besi Keamanan**: Wajib tambahkan opsi `auth: { persistSession: false, autoRefreshToken: false }`, **JANGAN PERNAH** menamai variabel dengan awalan `NEXT_PUBLIC_`, dan jangan pernah mengimpor file `admin.ts` ke dalam Client Component mana pun.",
+              code: `// src/utils/supabase/admin.ts (SERVER-ONLY! Jangan impor di Client Component)
+import { createClient } from "@supabase/supabase-js";
+
+export function createAdminClient() {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const secretKey = process.env.SUPABASE_SECRET_KEY; // Kunci rahasia standar baru Supabase (sb_secret_...)
+
+  if (!url || !secretKey) {
+    throw new Error("Missing NEXT_PUBLIC_SUPABASE_URL or SUPABASE_SECRET_KEY");
+  }
+
+  return createClient(url, secretKey, {
+    auth: {
+      persistSession: false,
+      autoRefreshToken: false,
+    },
+  });
+}`,
+              language: "typescript",
+              caption: "Helper admin Supabase berbasis SUPABASE_SECRET_KEY terisolasi penuh di sisi server."
+            },
+            {
+              label: "Route Handler Cron Dinamis Next.js 16 (await connection() & Audit Log)",
+              text: "1. **Memaksa Eksekusi Dinamis** (`await connection()`): Vercel Cron memicu endpoint melalui HTTP `GET`. Pada Next.js 16, memanggil `await connection()` dari `next/server` menandai rute sebagai *Dynamic* sehingga perhitungan `new Date()` tidak pernah membeku dari cache build time.\n\n2. **Mutasi Batch Terindeks**: Alih-alih menarik ribuan baris ke RAM lalu melakukan `for` loop *update* satu per satu (yang memicu N+1 query & timeout 10 detik), lakukan **1 kali batch** `.update()` yang memanfaatkan indeks komposit `idx_tasks_cron_archive(status, is_archived, updated_at)`.\n\n3. **Jejak Audit Otomasi**: Catat jumlah tugas yang diarsipkan beserta timestamp ke tabel `public.automation_logs` supaya administrator dan dosen dapat memverifikasi bukti kerja Cron di database.",
+              code: `// src/app/api/cron/archive-tasks/route.ts
+import { NextRequest, NextResponse } from "next/server";
+import { connection } from "next/server";
+import crypto from "node:crypto";
+import { createAdminClient } from "@/utils/supabase/admin";
+
+function safeEqual(a: string, b: string): boolean {
+  const bufA = Buffer.from(a);
+  const bufB = Buffer.from(b);
+  if (bufA.length !== bufB.length) return false;
+  return crypto.timingSafeEqual(bufA, bufB);
+}
+
+export async function GET(request: NextRequest) {
+  await connection();
+  const cronSecret = process.env.CRON_SECRET;
+  if (!cronSecret) {
+    return NextResponse.json({ error: "CRON_SECRET not configured" }, { status: 500 });
+  }
+
+  const authHeader = request.headers.get("authorization") ?? "";
+  if (!safeEqual(authHeader, \`Bearer \${cronSecret}\`)) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
+  // Query parameter opsional olderThanHours untuk uji deterministik di kelas (default: 168 jam / 7 hari)
+  const rawHours = request.nextUrl.searchParams.get("olderThanHours");
+  const hours = rawHours !== null && !Number.isNaN(Number(rawHours)) ? Math.max(0, Number(rawHours)) : 168;
+  const cutoffIso = new Date(Date.now() - hours * 3600_000).toISOString();
+
+  const supabase = createAdminClient();
+  const { data: archived, error } = await supabase
+    .from("tasks")
+    .update({ is_archived: true, archived_at: new Date().toISOString() })
+    .eq("status", "done")
+    .eq("is_archived", false)
+    .lte("updated_at", cutoffIso)
+    .select("id");
+
+  if (error) {
+    return NextResponse.json({ ok: false, error: error.message }, { status: 500 });
+  }
+
+  const count = archived?.length ?? 0;
+  await supabase.from("automation_logs").insert({
+    job_type: "cron",
+    job_name: "archive-tasks",
+    status: "success",
+    affected_count: count,
+    details: { olderThanHours: hours, cutoffIso },
+  });
+
+  return NextResponse.json({ ok: true, archivedCount: count, cutoffIso });
+}`,
+              language: "typescript",
+              caption: "Route Handler GET Cron Job lengkap dengan connection(), timingSafeEqual, dan audit log PostgreSQL."
+            }
+          ],
+          comparisonTable: {
+            headers: ["Komponen / Mekanisme", "Saat Request Masuk dari Browser User", "Saat Dipicu Vercel Cron Scheduler"],
+            rows: [
+              ["Identitas Pemanggil", "Cookie HTTP-Only sesi Supabase milik user login", "Header Authorization: Bearer <CRON_SECRET>"],
+              ["Perilaku src/proxy.ts", "Validasi user via getUser() & redirect ke /login jika null", "Wajib bypass /api/cron/* (endpoint memvalidasi Bearer sendiri)"],
+              ["Kunci Klien Supabase", "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY + RLS per-user", "SUPABASE_SECRET_KEY (sb_secret_...) + persistSession: false"],
+              ["Metode HTTP", "POST (Server Actions) atau GET/PATCH/DELETE REST", "Selalu HTTP GET (bawaan resmi Vercel Cron)"]
+            ]
+          },
+          callout: {
+            type: "info",
+            title: "Perhatikan src/proxy.ts Dari Modul 5 & 12!",
+            text: "Jika di `src/proxy.ts` seluruh rute selain `/login` langsung diarahkan ke halaman login saat tidak ada sesi user, maka request `GET /api/cron/archive-tasks` dan `POST /api/webhooks/tasks` akan terblokir `307 Redirect` sebelum menyentuh kode Route Handler Anda. Selalu kecualikan awalan `/api/cron` dan `/api/webhooks` di `src/proxy.ts`!"
+          }
+        },
+        {
+          title: "Pilar 3: Arsitektur Event-Driven Webhooks & Integritas Kriptografis HMAC SHA-256",
+          badge: "Cryptographic Defense",
+          content: "Jika **Cron Job** adalah aplikasi kita yang bekerja rutin menurut jam, maka **Webhook** adalah pola komunikasi asinkron (*Reverse API*) di mana sistem eksternal mengirimkan HTTP POST seketika saat sebuah peristiwa terjadi — persis seperti gagasan `/api/webhooks/cloudinary` yang Anda kenal sepintas di Modul 10.\n\nKarena siapa saja bisa memalsukan HTTP POST dengan JSON sembarangan ke endpoint `/api/webhooks/tasks`, penerima wajib memverifikasi keaslian pengirim secara matematis menggunakan tanda tangan kriptografis **HMAC SHA-256**.",
+          subpoints: [
+            {
+              label: "Arsitektur Push Webhook vs Polling & Kontrak Header",
+              text: "1. **Short Polling yang Boros**: Menanyakan status ke server eksternal tiap beberapa detik membuang kuota *Function Invocations* Vercel meski 99% jawabannya kosong.\n\n2. **Push Webhook (Event-Driven)**: Aplikasi kita tidur dengan 0 biaya; ketika sistem eksternal memicu event (`task.external_create` atau `task.sync_status`), pengirim langsung mengirim `POST /api/webhooks/tasks`.\n\n3. **Dua Header Keamanan Baku**: Pengirim menandatangani pesan memakai rahasia bersama (`WEBHOOK_SIGNING_SECRET`) lalu melampirkan header `x-webhook-signature` (64 karakter hex HMAC SHA-256) dan `x-webhook-timestamp` (Unix epoch detik).",
+              code: `// Kontrak HTTP POST Masuk ke /api/webhooks/tasks
+POST /api/webhooks/tasks HTTP/1.1
+Content-Type: application/json
+x-webhook-timestamp: 1765771200
+x-webhook-signature: 8c1e74b529a1... (64 hex chars HMAC-SHA256)
+
+{
+  "eventId": "evt_2026_101",
+  "eventType": "task.external_create",
+  "data": { "userId": "<UUID_USER>", "title": "Review Integrasi API" }
+}`,
+              language: "http",
+              caption: "Anatomi request Push Webhook dengan header tanda tangan kriptografis dan timestamp."
+            },
+            {
+              label: "Raw Body Byte Integrity: Mengapa Wajib await request.text()",
+              text: "1. **Efek Longsoran** (*Avalanche Effect*): Fungsi hash kriptografi SHA-256 mengubah seluruh output 64 karakter hex secara total jika terjadi perbedaan **1 byte saja** (termasuk spasi, tab, atau baris baru `\\n`).\n\n2. **Kesalahan Klasik** (`await request.json()`): Jika Anda membaca `const body = await request.json()` lalu memanggil `JSON.stringify(body)` untuk di-hash ulang, spasi asli dari payload pengirim hilang sehingga hash hitungan server tidak pernah cocok dengan `x-webhook-signature`!\n\n3. **Urutan Emas Wajib**: Selalu panggil `const rawBody = await request.text();` di baris paling atas, hitung & cocokkan HMAC SHA-256 terhadap string mentah `rawBody`, barulah lakukan `JSON.parse(rawBody)` setelah signature terbukti asli.",
+              code: `// ❌ SALAH: Parsing JSON dulu merusak tata letak byte/spasi asli pengirim!
+const json = await request.json();
+const hash = crypto.createHmac("sha256", secret).update(JSON.stringify(json)).digest("hex");
+
+// ✅ BENAR: Baca string mentah byte-for-byte terlebih dahulu!
+const rawBody = await request.text();
+const expectedHex = crypto
+  .createHmac("sha256", secret)
+  .update(rawBody, "utf8")
+  .digest("hex");
+// Baru parse SETELAH signature terbukti cocok 100%!
+const parsed = JSON.parse(rawBody);`,
+              language: "typescript",
+              caption: "Menjaga keutuhan byte raw body sebelum parsing JSON pada verifikasi HMAC."
+            },
+            {
+              label: "Pertahanan Berlapis: timingSafeEqual, RangeError Guard & Anti-Replay Timestamp",
+              text: "1. **Bahaya Operator** (`===`): Operator `===` di JavaScript langsung berhenti saat menemukan huruf pertama yang berbeda. Penyerang canggih dapat mengukur selisih waktu respons dalam hitungan mikrodetik untuk menebak hash byte demi byte (*Timing Side-Channel Attack*).\n\n2. **Jebakan** `RangeError` **pada** `crypto.timingSafeEqual`: Fungsi constant-time bawaan Node.js `crypto.timingSafeEqual(bufA, bufB)` melempar **exception fatal** `RangeError` (HTTP 500 Crash) jika panjang kedua Buffer berbeda! Wajib periksa `if (sigBuf.length !== expectedBuf.length) return false;` sebelum memanggilnya.\n\n3. **Jendela Anti-Replay Timestamp** (`x-webhook-timestamp`): Jika peretas menyadap paket asli lalu mengirim ulang paket yang sama keesokan harinya (*Replay Attack*), signature-nya tetap valid! Karena itu wajib tolak request yang umurnya lebih dari **300 detik (5 menit)** dari waktu server sekarang.",
+              code: `// src/lib/webhook-security.ts
+import crypto from "node:crypto";
+
+export function verifyWebhookHmac(params: {
+  rawBody: string;
+  signatureHeader: string | null;
+  timestampHeader: string | null;
+  secret: string;
+  toleranceSeconds?: number;
+}): { ok: boolean; reason?: string } {
+  const { rawBody, signatureHeader, timestampHeader, secret, toleranceSeconds = 300 } = params;
+  if (!signatureHeader || !timestampHeader) {
+    return { ok: false, reason: "Missing signature or timestamp header" };
+  }
+
+  const ts = Number.parseInt(timestampHeader, 10);
+  const nowSec = Math.floor(Date.now() / 1000);
+  if (!Number.isFinite(ts) || Math.abs(nowSec - ts) > toleranceSeconds) {
+    return { ok: false, reason: "Timestamp expired (replay window exceeded)" };
+  }
+
+  // Mendukung format hex murni maupun prefix opsional 'sha256='
+  const normalizedSig = signatureHeader.replace(/^sha256=/i, "").trim().toLowerCase();
+  const expectedHex = crypto.createHmac("sha256", secret).update(rawBody, "utf8").digest("hex");
+
+  const sigBuf = Buffer.from(normalizedSig, "utf8");
+  const expectedBuf = Buffer.from(expectedHex, "utf8");
+
+  // WAJIB cek panjang buffer lebih dulu agar timingSafeEqual tidak melempar RangeError (500)!
+  if (sigBuf.length !== expectedBuf.length) {
+    return { ok: false, reason: "Signature length mismatch" };
+  }
+
+  const matched = crypto.timingSafeEqual(sigBuf, expectedBuf);
+  return matched ? { ok: true } : { ok: false, reason: "Invalid HMAC signature" };
+}`,
+              language: "typescript",
+              caption: "Utilitas verifikasi HMAC SHA-256 tahan Timing Attack, RangeError, dan Replay Attack."
+            }
+          ],
+          comparisonTable: {
+            headers: ["Lapisan Pengamanan", "Apa yang Terjadi Jika Dihilangkan", "Implementasi Wajib di Modul 14"],
+            rows: [
+              ["Raw Body (request.text())", "Hash gagal cocok walau pengirim resmi akibat perubahan spasi/key JSON", "Baca await request.text() sebelum JSON.parse()"],
+              ["Length Check sebelum timingSafeEqual", "Penyerang mengirim header 3 huruf dan memicu HTTP 500 RangeError crash", "if (sigBuf.length !== expectedBuf.length) return false"],
+              ["crypto.timingSafeEqual()", "Rentan Timing Side-Channel Attack akibat perbandingan string === berhenti dini", "Perbandingan konstan waktu pada seluruh panjang buffer"],
+              ["x-webhook-timestamp Window", "Paket asli hasil sadapan bisa dikirim ulang berkali-kali besok hari (Replay)", "Tolak jika |nowSec - timestamp| > 300 detik"]
+            ]
+          },
+          callout: {
+            type: "tip",
+            title: "Keterkaitan dengan Modul 10 (Cloudinary Webhook)",
+            text: "Pada Modul 10 Anda melihat SDK Cloudinary menyediakan `verifyNotificationSignature(...)`. Di Modul 14 ini Anda membangun langsung mesin kriptografi tersebut dari nol memakai modul bawaan Node.js `node:crypto`, sehingga mampu mengamankan Webhook apa pun tanpa terkunci pada satu vendor."
+          }
+        },
+        {
+          title: "Pilar 4: Idempotensi Transaksi, Network Retries & Pengujian End-to-End",
+          badge: "Reliable Distributed Systems",
+          content: "Dalam jaringan terdistribusi, pengirim webhook menerapkan garansi **At-Least-Once Delivery**: jika receiver lambat merespons (> 5 detik) atau koneksi ACK terputus sesaat setelah database selesai menulis, sistem pengirim akan **mengirim ulang event yang sama berulang kali**.\n\nTanpa mekanisme idempotensi tingkat database, satu peristiwa nyata akan menciptakan tugas kembar 2x hingga 5x lipat di dalam tabel `tasks`.",
+          subpoints: [
+            {
+              label: "At-Least-Once Delivery, Retries & Batas Waktu Respons < 5 Detik",
+              text: "1. **Mengapa Pengiriman Ganda Wajar Terjadi**: Pengirim menganggap pengiriman gagal bila tidak menerima HTTP `2xx` dalam ~5 detik, lalu menjadwalkan *Exponential Backoff Retry* (ulang di detik ke-5, 30, 120).\n\n2. **Definisi Idempotensi Matematis**: Operasi `f(x)` bersifat idempoten jika dipanggil 1 kali atau 10 kali untuk `eventId` yang sama, **hasil akhir keadaan database tetap persis sama** (hanya 1 mutasi tercipta).\n\n3. **Respons 200 OK untuk Deduplikasi**: Saat menerima `eventId` yang sudah tercatat pernah diproses, **jangan kembalikan error 400/500** (yang justru memicu pengirim terus mengulang retry!), melainkan kembalikan `200 OK { ok: true, deduplicated: true }` seketika.",
+              code: `// Siklus HTTP Response yang Diwajibkan pada Webhook Receiver:
+// 1. Signature / Timestamp tidak sah      ➔ 401 Unauthorized (berhenti)
+// 2. JSON / skema Zod rusak               ➔ 400 Bad Request
+// 3. eventId BARU & mutasi DB berhasil    ➔ 200 OK { ok: true, deduplicated: false }
+// 4. eventId SUDAH ADA (Retry Jaringan)   ➔ 200 OK { ok: true, deduplicated: true }`,
+              language: "typescript",
+              caption: "Kontrak kode status HTTP yang menghentikan retry badai sekaligus menjaga konsistensi data."
+            },
+            {
+              label: "Atomic Idempotency Lock di PostgreSQL (Error 23505 vs Race Condition)",
+              text: "1. **Bahaya Race Condition** (`SELECT` lalu `INSERT`): Jika dua retry tiba bersamaan di milidetik `t = 0ms`, kedua container Serverless dapat menjalankan `SELECT` pada saat yang sama, sama-sama melihat `eventId` belum ada, lalu mengeksekusi mutasi dua kali!\n\n2. **Kunci Atomik Konstrain** `UNIQUE` (`webhook_events`): Langsung lakukan `INSERT INTO public.webhook_events (event_id, ...)` **lebih dulu** sebelum memutasi tabel `tasks`. Jika event sudah pernah masuk atau sedang masuk bersamaan, kernel PostgreSQL langsung memblokir pendaftar kedua dengan kode error `23505` (`unique_violation`).\n\n3. **Pemulihan Kegagalan Transien**: Jika proses mutasi `tasks` gagal karena error database sementara setelah kunci dimasukkan, hapus sementara baris `event_id` tersebut di blok `catch` sehingga *retry* resmi berikutnya tetap dapat memproses ulang payload.",
+              code: `// Di dalam POST /api/webhooks/tasks:
+// 1. Kunci atomik lebih dulu via UNIQUE constraint (event_id)
+const { error: lockError } = await supabase
+  .from("webhook_events")
+  .insert({
+    event_id: parsed.data.eventId,
+    event_type: parsed.data.eventType,
+    source: "external-integration",
+    payload: parsed.data,
+    status: "processed",
+  });
+
+if (lockError?.code === "23505") {
+  // Sudah pernah diproses! Catat audit deduplikasi & kembalikan 200 OK secepatnya
+  await supabase.from("automation_logs").insert({
+    job_type: "webhook",
+    job_name: parsed.data.eventType,
+    status: "deduplicated",
+    affected_count: 0,
+    details: { eventId: parsed.data.eventId },
+  });
+  return NextResponse.json({ ok: true, deduplicated: true, eventId: parsed.data.eventId });
+}`,
+              language: "typescript",
+              caption: "Pencegahan Race Condition dan duplikasi data memanfaatkan PostgreSQL error code 23505."
+            },
+            {
+              label: "Pengujian Deterministik Lokal (Skrip HMAC / cURL) vs Produksi Vercel",
+              text: "1. **Keunggulan Opsi A (Zero External Paid Account)**: Mahasiswa tidak perlu membuat akun Stripe atau mendaftarkan kartu kredit untuk menguasai arsitektur webhook nyata. Karena protokol standar menggunakan `POST` + JSON + header `x-webhook-signature`, kita dapat mengujinya secara presisi memakai skrip Node.js penandatangan HMAC.\n\n2. **3 Kasus Uji Wajib**: Setiap implementasi webhook wajib lulus 3 skenario uji otomatis: (a) Signature dimanipulasi / tidak ada ➔ `401`; (b) Payload bersignature valid kali pertama ➔ `200 { deduplicated: false }` dan baris muncul di `/tasks`; (c) Replay payload identik dengan `eventId` sama ➔ `200 { deduplicated: true }` dan jumlah baris `/tasks` tidak bertambah.\n\n3. **Uji Produksi Vercel**: Skrip penandatangan yang sama cukup diarahkan ke URL Vercel live (`--url=https://<proyek-anda>.vercel.app`), sementara Cron diuji langsung lewat tombol **Run** di Vercel Dashboard ➔ Settings ➔ Cron Jobs.",
+              code: `// Contoh inti skrip pengujian lokal: scripts/test-webhook.mjs
+import crypto from "node:crypto";
+
+const secret = process.env.WEBHOOK_SIGNING_SECRET;
+const payload = JSON.stringify({
+  eventId: "evt_test_001",
+  eventType: "task.external_create",
+  data: { userId: "<UUID_USER_ANDA>", title: "Tugas dari Webhook Terverifikasi", priority: "high" }
+});
+const timestamp = String(Math.floor(Date.now() / 1000));
+const signature = crypto.createHmac("sha256", secret).update(payload, "utf8").digest("hex");
+
+// Kirim dua kali berturut-turut untuk memverifikasi Idempotency!`,
+              language: "javascript",
+              caption: "Simulasi penandatangan kriptografi HMAC SHA-256 lokal untuk menguji localhost dan Vercel."
+            }
+          ],
+          comparisonTable: {
+            headers: ["Pendekatan Deduplikasi", "Ketahanan Terhadap Concurrency Paralel", "Perilaku Saat Kegagalan Mutasi"],
+            rows: [
+              ["Tanpa Pencegahan Idempotensi", "Gagal: setiap retry langsung menambah duplikat", "Tugas kembar menumpuk di database"],
+              ["Cek SELECT lalu INSERT (Naive)", "Rentan Race Condition pada request paralel t=0ms", "Dua worker bisa lolos pengecekan bersamaan"],
+              ["Atomic UNIQUE Lock (Error 23505)", "Aman 100% dijamin langsung oleh lock kernel PostgreSQL", "Dapat rollback lock baris saat transient error agar retry aman"]
+            ]
+          },
+          callout: {
+            type: "info",
+            title: "Daftar Tugas Aktif vs Arsip Cron di UI",
+            text: "Pastikan kueri `/tasks` (dan `/tasks/kanban` bila ada) menyaring `.eq('is_archived', false)` untuk tampilan tugas aktif serta menyediakan tab/filter **Arsip Cron** agar mahasiswa bisa langsung menyaksikan efek nyata eksekusi Cron dan memulihkan tugas."
+          }
+        }
       ]
     },
     references: [
       { title: "Vercel Cron Jobs Documentation", url: "https://vercel.com/docs/cron-jobs", source: "Vercel" },
-      { title: "Securing Webhooks with HMAC SHA-256", url: "https://docs.github.com/en/webhooks/using-webhooks/validating-webhook-deliveries", source: "GitHub Docs" },
-      { title: "Next.js Route Handlers Guide", url: "https://nextjs.org/docs/app/building-your-application/routing/route-handlers", source: "Next.js" }
+      { title: "Managing & Securing Vercel Cron Jobs (CRON_SECRET)", url: "https://vercel.com/docs/cron-jobs/manage-cron-jobs", source: "Vercel" },
+      { title: "Next.js 16 Dynamic connection() API Reference", url: "https://nextjs.org/docs/app/api-reference/functions/connection", source: "Next.js" },
+      { title: "Node.js crypto.timingSafeEqual & HMAC Docs", url: "https://nodejs.org/api/crypto.html#cryptotimingsafeequala-b", source: "Node.js" },
+      { title: "Supabase API Keys (Publishable & Secret Keys)", url: "https://supabase.com/docs/guides/api/api-keys", source: "Supabase" }
     ],
     lab: {
-      prerequisites: ["Aplikasi Next.js 16 aktif", "Akun Vercel terhubung ke GitHub", "Tools HTTP Client (cURL, Thunder Client, atau Postman)"],
+      prerequisites: [
+        "Repositori proyek Snowballing aktif dari Modul 12 & 13 (sudah memiliki RLS PostgreSQL dan vercel.json region sin1)",
+        "Akses ke Supabase Dashboard SQL Editor & 1 UUID user terdaftar di auth.users / public.profiles",
+        "Kunci rahasia SUPABASE_SECRET_KEY (sb_secret_...) tersedia di .env.local dan Vercel Dashboard",
+        "Node.js >= 20 & Terminal (untuk menjalankan skrip pengujian HMAC serta cURL)"
+      ],
+      warningZone: {
+        title: "Peringatan Keras: Kunci Secret Server-Only & Limitasi Vercel Hobby",
+        desc: "1) DILARANG KERAS menamai rahasia server dengan awalan NEXT_PUBLIC_ atau memakai nama lawas SUPABASE_SERVICE_ROLE_KEY—gunakan SUPABASE_SECRET_KEY (sb_secret_...), CRON_SECRET, dan WEBHOOK_SIGNING_SECRET di sisi server saja. 2) Pada paket Vercel Hobby, jangan pasang jadwal cron lebih sering dari 1x/hari (gunakan '0 17 * * *' untuk 00:00 WIB) dan JANGAN menghapus 'regions: [\"sin1\"]' di vercel.json."
+      },
       steps: [
         {
           stepNumber: 1,
-          instruction: "Buat berkas konfigurasi vercel.json untuk jadwal Cron Job",
-          code: `{
-  "crons": [
-    {
-      "path": "/api/cron/cleanup-tasks",
-      "schedule": "0 0 * * *"
-    }
-  ]
-}`,
-          language: "json",
-          explanation: "Ekspresi cron '0 0 * * *' menjadwalkan Vercel untuk memanggil rute /api/cron/cleanup-tasks setiap tengah malam (00:00 UTC)."
+          badge: "Langkah 1: Migrasi SQL & vercel.json",
+          actionType: "hybrid",
+          targetPromptStep: 1,
+          instruction: "Buat migrasi adaptif <NN>_cron_and_webhooks.sql (is_archived, webhook_events UNIQUE, automation_logs) & gabungkan crons ke vercel.json sin1",
+          explanation: "Setelah AI Agent membuat file migrasi di urutan nomor setelah migrasi terakhir repo (mis. 10_cron_and_webhooks.sql), jalankan skrip tersebut di Supabase SQL Editor lalu buat CRON_SECRET & WEBHOOK_SIGNING_SECRET di .env.local."
         },
         {
           stepNumber: 2,
-          instruction: "Bangun Route Handler Cron Terproteksi di src/app/api/cron/cleanup-tasks/route.ts",
-          code: `import { NextRequest, NextResponse } from 'next/server'
-import { createClient } from '@supabase/supabase-js'
-
-export async function GET(request: NextRequest) {
-  // 1. Verifikasi token rahasia CRON_SECRET dari Vercel Scheduler
-  const authHeader = request.headers.get('authorization')
-  if (authHeader !== \`Bearer \${process.env.CRON_SECRET}\`) {
-    return NextResponse.json(
-      { error: 'Unauthorized: Invalid or missing CRON_SECRET token' },
-      { status: 401 }
-    )
-  }
-
-  // 2. Eksekusi tugas otomatis (misal: arsipkan tugas berstatus done yang lebih dari 30 hari)
-  const supabase = createClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.SUPABASE_SERVICE_ROLE_KEY!
-  )
-
-  const thirtyDaysAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString()
-  const { data, error } = await supabase
-    .from('tasks')
-    .update({ is_archived: true })
-    .eq('status', 'done')
-    .lt('updated_at', thirtyDaysAgo)
-    .select('id')
-
-  if (error) {
-    return NextResponse.json({ success: false, error: error.message }, { status: 500 })
-  }
-
-  return NextResponse.json({
-    success: true,
-    message: 'Cron job executed successfully',
-    archivedCount: data?.length ?? 0,
-    timestamp: new Date().toISOString(),
-  })
-}`,
-          language: "typescript",
-          explanation: "Vercel secara otomatis mengirimkan header 'Authorization: Bearer <CRON_SECRET>' saat memicu cron. Endpoint wajib memvalidasi token ini."
+          badge: "Langkah 2: Cron & Admin Secret Client",
+          actionType: "hybrid",
+          targetPromptStep: 2,
+          instruction: "Rakit src/utils/supabase/admin.ts (SUPABASE_SECRET_KEY), kecualikan /api/cron & /api/webhooks di src/proxy.ts, & bangun GET /api/cron/archive-tasks",
+          explanation: "Setelah AI Agent selesai merakit kode, uji di terminal memakai cURL tanpa header (harus 401) lalu dengan Bearer CRON_SECRET (harus 200 OK mengarsipkan tugas status 'done')."
         },
         {
           stepNumber: 3,
-          instruction: "Bangun Webhook Receiver Aman dengan HMAC SHA-256 di src/app/api/webhooks/external/route.ts",
-          code: `import { NextRequest, NextResponse } from 'next/server'
-import crypto from 'node:crypto'
-
-export async function POST(request: NextRequest) {
-  try {
-    // 1. Baca raw body sebagai teks untuk validasi kriptografis
-    const rawBody = await request.text()
-    const signature = request.headers.get('x-webhook-signature')
-    const secret = process.env.WEBHOOK_SIGNING_SECRET
-
-    if (!signature || !secret) {
-      return NextResponse.json({ error: 'Missing signature or webhook secret' }, { status: 400 })
-    }
-
-    // 2. Hitung digest HMAC SHA-256 dari raw body
-    const expectedSignature = crypto
-      .createHmac('sha256', secret)
-      .update(rawBody)
-      .digest('hex')
-
-    // 3. Bandingkan signature secara aman dari timing attack
-    const isSignatureValid = crypto.timingSafeEqual(
-      Buffer.from(signature),
-      Buffer.from(expectedSignature)
-    )
-
-    if (!isSignatureValid) {
-      return NextResponse.json({ error: 'Invalid cryptographic signature' }, { status: 401 })
-    }
-
-    // 4. Parse payload JSON setelah tanda tangan terbukti sah
-    const payload = JSON.parse(rawBody)
-    console.log('Valid webhook payload received:', payload.event)
-
-    // 5. Kembalikan 200 OK sesegera mungkin (< 5 detik)
-    return NextResponse.json({ received: true, event: payload.event }, { status: 200 })
-  } catch (err: unknown) {
-    const errorMsg = err instanceof Error ? err.message : 'Unknown error'
-    return NextResponse.json({ error: 'Webhook processing failed', details: errorMsg }, { status: 500 })
-  }
-}`,
-          language: "typescript",
-          explanation: "Verifikasi webhook wajib membaca raw body murni (bukan request.json()) sebelum di-hash dan diverifikasi dengan timingSafeEqual."
+          badge: "Langkah 3: Webhook HMAC & Idempotency",
+          actionType: "prompt",
+          targetPromptStep: 3,
+          instruction: "Bangun src/lib/webhook-security.ts (Raw Body + timingSafeEqual + Anti-Replay) & POST /api/webhooks/tasks dengan lock atomik 23505",
+          explanation: "AI Agent membuat utilitas verifikasi kriptografi tahan RangeError dan Route Handler webhook receiver yang memvalidasi payload dengan Zod serta melakukan deduplikasi atomik ke webhook_events."
+        },
+        {
+          stepNumber: 4,
+          badge: "Langkah 4: UI Arsip & Skrip Uji HMAC",
+          actionType: "hybrid",
+          targetPromptStep: 4,
+          instruction: "Filter is_archived = false pada /tasks (+ tampilan tab Arsip Cron) serta jalankan skrip Node scripts/test-webhook.mjs untuk uji 401, 200, dan Replay",
+          explanation: "Jalankan skrip node scripts/test-webhook.mjs di terminal untuk memverifikasi 3 skenario deterministik sekaligus melihat tugas baru muncul langsung di antarmuka /tasks."
+        },
+        {
+          stepNumber: 5,
+          badge: "Langkah 5: Vercel Sync & Live Test",
+          actionType: "manual",
+          targetPromptStep: 5,
+          instruction: "Lolos Pre-Deploy Gate lokal, sinkronkan CRON_SECRET & WEBHOOK_SIGNING_SECRET ke Vercel Dashboard, deploy, & uji live endpoint",
+          explanation: "Pastikan CRON_SECRET, WEBHOOK_SIGNING_SECRET, dan SUPABASE_SECRET_KEY aktif di Vercel Production/Preview, lalu picu Cron lewat Vercel Dashboard dan tembak webhook live ke URL .vercel.app."
         }
       ],
       aiPromptTemplate: {
-        role: "Serverless Systems Architect & Security Engineer",
-        prompt: "Buatkan Next.js 16 Route Handler untuk Webhook Receiver di /api/webhooks/[nama-layanan] yang membaca raw body, memvalidasi tanda tangan kriptografis HMAC SHA-256 dari header x-signature menggunakan secret key dari process.env, dan memproses data secara idempoten ke Supabase.",
-        tip: "Gunakan crypto.timingSafeEqual saat membandingkan hash signature untuk mencegah serangan timing attack.",
+        role: "Senior Serverless Systems Architect & Node.js Cryptography Engineer",
+        prompt: `Bertindaklah sebagai Senior Serverless Systems Architect & Node.js Cryptography Engineer.
+Implementasikan sistem Otomasi Serverless Lengkap (Opsi A) pada proyek Next.js 16 'The Serverless Odyssey' (melanjutkan kode Modul 12 & 13 di workspace saat ini) secara menyeluruh dari satu instruksi ini:
+
+1. INSPEKSI PRE-KONDISI WORKSPACE (WAJIB DILAKUKAN PERTAMA):
+   - Periksa folder 'supabase/migrations/' untuk menentukan nomor migrasi terakhir dan buat file migrasi BARU di urutan berikutnya ('supabase/migrations/<NN>_cron_and_webhooks.sql', JANGAN me-rename file migrasi lama).
+   - Periksa skema 'public.tasks' (kolom status, priority, project_id nullable/NOT NULL) serta isi 'vercel.json' (pertahankan '"regions": ["sin1"]'!).
+   - Periksa 'src/proxy.ts' (dan helper session yang dipanggilnya) agar rute '/api/cron' dan '/api/webhooks' TIDAK di-redirect ke '/login'.
+   - Pastikan seluruh kode memakai 'SUPABASE_SECRET_KEY' ('sb_secret_...') dan 'NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY' (DILARANG memakai 'SUPABASE_SERVICE_ROLE_KEY' atau 'anon key').
+
+2. MIGRASI SQL & VERCEL.JSON HYBRID:
+   - Di 'supabase/migrations/<NN>_cron_and_webhooks.sql' (idempoten):
+     * Tambah 'is_archived BOOLEAN NOT NULL DEFAULT false' & 'archived_at TIMESTAMPTZ' di 'public.tasks' beserta indeks komposit 'idx_tasks_cron_archive ON public.tasks(status, is_archived, updated_at)'.
+     * Buat tabel 'public.webhook_events (id UUID PK, event_id TEXT NOT NULL UNIQUE, event_type TEXT NOT NULL, source TEXT NOT NULL DEFAULT '\''external'\'', payload JSONB NOT NULL, status TEXT NOT NULL DEFAULT '\''processed'\'', processed_at TIMESTAMPTZ DEFAULT NOW())' dengan 'ENABLE ROW LEVEL SECURITY' (terkunci untuk client publik, diakses oleh server admin).
+     * Buat tabel 'public.automation_logs (id UUID PK, job_type TEXT, job_name TEXT, status TEXT, affected_count INTEGER DEFAULT 0, details JSONB DEFAULT '\''{}'\''::jsonb, executed_at TIMESTAMPTZ DEFAULT NOW())' dengan RLS aktif + policy SELECT untuk Admin via 'public.is_admin()' (jika fungsi ada).
+   - Gabungkan '"crons": [{ "path": "/api/cron/archive-tasks", "schedule": "0 17 * * *" }]' (00:00 WIB, valid Hobby 1x/hari) ke 'vercel.json' TANPA menghapus '"regions": ["sin1"]'.
+   - Perbarui '.env.example' menambahkan contoh variabel 'CRON_SECRET=' dan 'WEBHOOK_SIGNING_SECRET='.
+
+3. SERVER ADMIN CLIENT, CRON JOB & WEBHOOK RECEIVER IDEMPOTEN:
+   - Buat 'src/utils/supabase/admin.ts': fungsi 'createAdminClient()' server-only memakai 'process.env.SUPABASE_SECRET_KEY!' dengan 'persistSession: false, autoRefreshToken: false'.
+   - Buat 'src/app/api/cron/archive-tasks/route.ts' (handler 'GET'): panggil 'await connection()' ('next/server'), tolak 500 jika '!process.env.CRON_SECRET', verifikasi header 'Authorization: Bearer ...' dengan perbandingan constant-time 'crypto.timingSafeEqual' (aman beda panjang buffer), dukung query param opsional '?olderThanHours=' (default 168 jam) untuk mengarsipkan 'tasks' ('status = done' & 'is_archived = false'), catat ke 'automation_logs', lalu kembalikan JSON '{ ok: true, archivedCount }'.
+   - Buat 'src/lib/webhook-security.ts': helper 'verifyWebhookHmac' menggunakan 'node:crypto' yang memeriksa jendela timestamp 'x-webhook-timestamp' (toleransi 300 detik anti-replay), menormalisasi hex signature 'x-webhook-signature', memvalidasi kesamaan panjang buffer sebelum 'crypto.timingSafeEqual' (zero RangeError crash), dan mengembalikan status hasil verifikasi.
+   - Buat 'src/app/api/webhooks/tasks/route.ts' (handler 'POST'): panggil 'await connection()', baca 'const rawBody = await request.text()' PERTAMA sebelum 'JSON.parse()', verifikasi 'WEBHOOK_SIGNING_SECRET' dengan 'verifyWebhookHmac', validasi payload memakai Zod ('eventId', 'eventType': '\''task.external_create'\'' | '\''task.sync_status'\'', 'data'), lakukan INSERT kunci atomik ke 'webhook_events' terlebih dahulu (jika error code === '\''23505'\'', log deduplikasi dan return 200 '{ ok: true, deduplicated: true }'), jalankan mutasi aman ke 'tasks' (otomatis resolve project milik user jika 'project_id' NOT NULL, dan hapus lock row di catch jika DB mutasi gagal agar retry tetap aman), lalu panggil 'revalidatePath("/tasks")' dan 'revalidatePath("/tasks/kanban")'.
+
+4. UI ARSIP TUGAS & SKRIP PENGUJIAN LOKAL:
+   - Perbarui halaman '/tasks' (dan '/tasks/kanban' jika ada) agar menyaring '.eq("is_archived", false)' pada daftar tugas aktif, plus tambahkan filter/tab ringkas "Arsip Cron" dan tombol Server Action "Pulihkan Tugas" yang aman (tetap mengikuti RLS pemilik/admin).
+   - Buat 'scripts/test-webhook.mjs' (Node.js bawaan tanpa paket tambahan) yang menembak '/api/webhooks/tasks' untuk menguji: (1) signature palsu -> 401, (2) payload valid bertanda tangan HMAC -> 200 deduplicated:false, (3) replay payload eventId sama -> 200 deduplicated:true.
+
+ATURAN EKSEKUSI TANPA KONFIRMASI:
+Tulis seluruh berkas dengan TypeScript ketat (0 tipe 'any'), patuhi konvensi Next.js 16, dan jalankan 'npx tsc --noEmit' serta 'npm run lint' di akhir!`,
+        tip: "Jangan pernah mengubah nama SUPABASE_SECRET_KEY ke service_role atau membuang regions: ['sin1'] di vercel.json. Uji selalu endpoint cron & webhook setelah mengeksekusi migrasi SQL.",
         outcome: {
-          hasUiImpact: false,
-          summary: "Membangun Route Handler backend /api/webhooks/[nama-layanan] dengan verifikasi tanda tangan kriptografis HMAC SHA-256 dan pemrosesan idempoten ke Supabase.",
+          hasUiImpact: true,
+          summary: "Membangun migrasi SQL adaptif (<NN>_cron_and_webhooks.sql), konfigurasi vercel.json hybrid (sin1 + crons), Route Handler Cron terproteksi CRON_SECRET, Webhook Receiver HMAC SHA-256 + idempotensi 23505, filter Arsip Cron di /tasks, serta skrip uji Node.",
           deliverables: [
-            {
-              item: "src/app/api/webhooks/[nama-layanan]/route.ts",
-              description: "Handler POST pembaca raw body, pembanding signature header x-signature memakai crypto.timingSafeEqual, dan penyimpanan idempoten ke Supabase."
-            }
+            { item: "supabase/migrations/<NN>_cron_and_webhooks.sql & vercel.json", description: "Kolom is_archived + indeks komposit, tabel webhook_events UNIQUE & automation_logs, serta crons harian 00:00 WIB." },
+            { item: "src/utils/supabase/admin.ts & src/app/api/cron/archive-tasks/route.ts", description: "Helper server-only SUPABASE_SECRET_KEY dan endpoint GET Cron terproteksi CRON_SECRET + await connection()." },
+            { item: "src/lib/webhook-security.ts & src/app/api/webhooks/tasks/route.ts", description: "Verifikasi raw body HMAC SHA-256 tahan RangeError & anti-replay, serta lock idempotensi atomik 23505." },
+            { item: "Filter Arsip /tasks & scripts/test-webhook.mjs", description: "Tab Arsip Cron + tombol pulihkan tugas di UI dan skrip CLI uji 3 skenario HMAC & replay." }
           ],
-          whereToSee: "Tidak menghasilkan tampilan halaman UI di browser; endpoint diuji lewat HTTP POST ke http://localhost:3000/api/webhooks/<nama-layanan> memakai cURL, Postman, atau Thunder Client.",
-          uiDescription: "Berjalan sebagai webhook receiver serverless murni. Pengiriman payload tanpa x-signature valid mengembalikan status ditolak (401/403), sedangkan payload bertanda tangan valid mengembalikan HTTP 200 OK."
-        }
+          whereToSee: "Uji Cron & Webhook di terminal lewat cURL dan `node scripts/test-webhook.mjs`, lalu pantau tugas baru dan tab Arsip Cron langsung di http://localhost:3000/tasks.",
+          uiDescription: "Daftar aktif /tasks hanya menampilkan tugas belum terarsip, sementara tab Arsip menampilkan tugas yang diarsipkan Cron dengan tombol pulihkan, dan tugas dari Webhook muncul instan setelah validasi HMAC."
+        },
+        steppedPrompts: [
+          {
+            stepNumber: 1,
+            title: "Tahap 1: Migrasi SQL Adaptif & Konfigurasi Hybrid vercel.json",
+            badge: "Tahap 1: Schema & Schedule",
+            description: "Memeriksa skema & nomor migrasi terakhir repo, merakit <NN>_cron_and_webhooks.sql (is_archived, webhook_events UNIQUE, automation_logs), serta menggabungkan crons ke vercel.json sambil menjaga regions: ['sin1'].",
+            targetFiles: ["supabase/migrations/<NN>_cron_and_webhooks.sql", "vercel.json", ".env.example"],
+            manualAction: {
+              required: true,
+              title: "Jalankan Migrasi di Supabase & Siapkan Secrets .env.local",
+              location: "Supabase Dashboard ➔ SQL Editor & Terminal Lokal",
+              description: "1) Setelah AI Agent selesai membuat file migrasi baru di supabase/migrations/, jalankan seluruh isinya di Supabase SQL Editor. 2) Generate 2 secret acak aman di terminal Anda, lalu tempelkan ke .env.local (dan pastikan SUPABASE_SECRET_KEY sudah terisi di .env.local):",
+              codeSnippet: {
+                code: `# 1. Jalankan di terminal untuk membuat 2 secret acak 32-byte hex:
+node -e "console.log('CRON_SECRET=' + require('crypto').randomBytes(32).toString('hex'))"
+node -e "console.log('WEBHOOK_SIGNING_SECRET=' + require('crypto').randomBytes(32).toString('hex'))"
+
+# 2. Verifikasi tabel & kolom di Supabase SQL Editor setelah migrasi:
+SELECT column_name, data_type FROM information_schema.columns
+WHERE table_schema = 'public' AND table_name = 'tasks' AND column_name IN ('is_archived', 'archived_at');
+
+SELECT tablename, rowsecurity FROM pg_tables
+WHERE schemaname = 'public' AND tablename IN ('webhook_events', 'automation_logs');`,
+                language: "bash"
+              },
+              note: "⚠️ Jangan pernah me-rename file migrasi dari Modul 1–12. File baru wajib bernomor urut paling akhir (misal 10_cron_and_webhooks.sql)."
+            },
+            prompt: `Bertindaklah sebagai Database Engineer & Vercel Configurator.
+Tugas Anda adalah menyiapkan fondasi skema database dan jadwal cron untuk Modul 14 secara aman:
+
+1. INSPEKSI PRE-KONDISI REPOSITORY (WAJIB!):
+   - Periksa isi folder 'supabase/migrations/', temukan nomor urut terbesar yang sudah ada (misal '07_*' atau '09_*'). JANGAN me-rename file lama!
+   - Periksa isi 'vercel.json' di root repo (dari Modul 13 sudah berisi '"regions": ["sin1"]').
+   - Periksa struktur 'public.tasks' dan 'public.is_admin()' pada migrasi sebelumnya.
+
+2. BUAT FILE MIGRASI IDEMPOTEN BARU: 'supabase/migrations/<NN>_cron_and_webhooks.sql'
+   (Ganti <NN> dengan nomor urut berikutnya setelah migrasi terbesar repo!)
+   - Tambahkan kolom arsip pada 'public.tasks':
+     ALTER TABLE public.tasks
+       ADD COLUMN IF NOT EXISTS is_archived BOOLEAN NOT NULL DEFAULT false,
+       ADD COLUMN IF NOT EXISTS archived_at TIMESTAMPTZ;
+     CREATE INDEX IF NOT EXISTS idx_tasks_cron_archive
+       ON public.tasks(status, is_archived, updated_at);
+   - Buat tabel 'public.webhook_events':
+     CREATE TABLE IF NOT EXISTS public.webhook_events (
+       id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+       event_id TEXT NOT NULL UNIQUE,
+       event_type TEXT NOT NULL,
+       source TEXT NOT NULL DEFAULT 'external',
+       payload JSONB NOT NULL,
+       status TEXT NOT NULL DEFAULT 'processed' CHECK (status IN ('processed', 'ignored', 'failed')),
+       processed_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+     );
+     ALTER TABLE public.webhook_events ENABLE ROW LEVEL SECURITY;
+     (Jangan buat policy akses untuk anon/member biasa agar tabel ini hanya diakses server melalui SUPABASE_SECRET_KEY!)
+   - Buat tabel 'public.automation_logs':
+     CREATE TABLE IF NOT EXISTS public.automation_logs (
+       id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+       job_type TEXT NOT NULL CHECK (job_type IN ('cron', 'webhook')),
+       job_name TEXT NOT NULL,
+       status TEXT NOT NULL CHECK (status IN ('success', 'rejected', 'deduplicated', 'error')),
+       affected_count INTEGER NOT NULL DEFAULT 0,
+       details JSONB NOT NULL DEFAULT '{}'::jsonb,
+       executed_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+     );
+     ALTER TABLE public.automation_logs ENABLE ROW LEVEL SECURITY;
+     Tambahkan policy SELECT idempoten (DROP POLICY IF EXISTS lalu CREATE POLICY) untuk Admin menggunakan 'public.is_admin()' jika fungsi tersebut ada.
+
+3. GABUNGKAN CRON KE 'vercel.json' & PERBARUI '.env.example':
+   - Di 'vercel.json', PERTAHANKAN '"regions": ["sin1"]' dan tambahkan:
+     "crons": [{ "path": "/api/cron/archive-tasks", "schedule": "0 17 * * *" }]
+     (Jadwal 17:00 UTC = 00:00 WIB harian, lolos batas Vercel Hobby 1x/hari!).
+   - Di '.env.example', pastikan ada placeholder:
+     SUPABASE_SECRET_KEY=
+     CRON_SECRET=
+     WEBHOOK_SIGNING_SECRET=
+
+ATURAN EKSEKUSI TANPA KONFIRMASI:
+Buat/perbarui berkas-berkas di atas sekarang secara rapi dan idempoten!`,
+            checkpoint: "Skrip migrasi baru tersimpan di urutan akhir & sukses dijalankan di Supabase SQL Editor; vercel.json memiliki BOTH 'regions': ['sin1'] DAN 'crons'; CRON_SECRET serta WEBHOOK_SIGNING_SECRET terisi di .env.local.",
+            tip: "Ekspresi '0 17 * * *' dievaluasi Vercel dalam UTC sehingga bertepatan dengan pukul 00:00 WIB (UTC+7).",
+            outcome: {
+              hasUiImpact: false,
+              summary: "Membuat migrasi SQL adaptif (<NN>_cron_and_webhooks.sql), menggabungkan crons ke vercel.json tanpa menghapus region sin1, dan menambahkan variabel contoh di .env.example.",
+              deliverables: [
+                { item: "supabase/migrations/<NN>_cron_and_webhooks.sql", description: "Kolom tasks.is_archived, index komposit cron, tabel webhook_events UNIQUE, serta automation_logs ber-RLS." },
+                { item: "vercel.json & .env.example", description: "Konfigurasi gabungan regions sin1 + crons harian 0 17 * * *." }
+              ],
+              whereToSee: "Periksa kolom baru dan 2 tabel baru langsung melalui Supabase Dashboard ➔ Table Editor.",
+              uiDescription: "Fondasi database dan jadwal Vercel Cron siap digunakan oleh Route Handler pada tahap berikutnya."
+            }
+          },
+          {
+            stepNumber: 2,
+            title: "Tahap 2: Admin Secret Client, Bypass Proxy & Cron Handler GET",
+            badge: "Tahap 2: Protected Cron API",
+            description: "Membuat utilitas createAdminClient (SUPABASE_SECRET_KEY), mengecualikan /api/cron & /api/webhooks dari redirect /login di src/proxy.ts, dan merakit GET /api/cron/archive-tasks.",
+            targetFiles: ["src/utils/supabase/admin.ts", "src/proxy.ts", "src/app/api/cron/archive-tasks/route.ts"],
+            manualAction: {
+              required: true,
+              title: "Uji Endpoint Cron via cURL di Terminal Lokal",
+              location: "Terminal Workspace (Pastikan npm run dev aktif)",
+              description: "Pastikan ada minimal 1 tugas berstatus 'done' di /tasks Anda, lalu jalankan 3 pengujian cURL berurutan ini di terminal (ganti <CRON_SECRET_ANDA> sesuai .env.local):",
+              codeSnippet: {
+                code: `# Uji 1: Request tanpa token -> WAJIB ditolak 401 Unauthorized
+curl -i http://localhost:3000/api/cron/archive-tasks
+
+# Uji 2: Request token salah -> WAJIB ditolak 401 Unauthorized
+curl -i -H "Authorization: Bearer token_palsu_123" http://localhost:3000/api/cron/archive-tasks
+
+# Uji 3: Request Bearer CRON_SECRET valid (?olderThanHours=0 untuk uji langsung tugas 'done'):
+curl -i -H "Authorization: Bearer <CRON_SECRET_ANDA>" "http://localhost:3000/api/cron/archive-tasks?olderThanHours=0"`,
+                language: "bash"
+              },
+              note: "Jika Uji 1 atau Uji 2 membalas status 307 Redirect ke /login, berarti src/proxy.ts masih mencegat rute /api/cron/*!"
+            },
+            prompt: `Bertindaklah sebagai Next.js 16 Security Engineer.
+Tugas Anda adalah membangun klien server-only Supabase dan endpoint Cron Job yang terproteksi penuh:
+
+1. BUAT 'src/utils/supabase/admin.ts' (SERVER-ONLY):
+   - Ekspor fungsi 'createAdminClient()' memakai '@supabase/supabase-js'.
+   - Baca 'process.env.NEXT_PUBLIC_SUPABASE_URL' dan 'process.env.SUPABASE_SECRET_KEY' (DILARANG memakai 'SUPABASE_SERVICE_ROLE_KEY' atau 'anon key').
+   - Lempar Error informatif jika env belum terisi.
+   - Konfigurasikan '{ auth: { persistSession: false, autoRefreshToken: false } }'.
+
+2. AUDIT & PERBARUI 'src/proxy.ts' (DAN HELPER SESINYA BILA ADA):
+   - Periksa 'src/proxy.ts' serta helper yang dipanggilnya (misal 'src/utils/supabase/proxy.ts' atau 'middleware.ts').
+   - Pastikan rute berawalan '/api/cron' dan '/api/webhooks' SELALU dilewatkan ('NextResponse.next()') tanpa diarahkan ke '/login' meskipun request datang tanpa cookie user!
+   - JANGAN melemahkan proteksi halaman '/tasks' dan '/tasks/kanban' yang harus tetap mengarahkan tamu ke '/login'.
+
+3. BUAT 'src/app/api/cron/archive-tasks/route.ts':
+   - Ekspor 'export async function GET(request: NextRequest)'.
+   - Panggil 'await connection()' dari 'next/server' pada baris awal handler agar Next.js 16 tidak men-static cache timestamp.
+   - Cek 'const cronSecret = process.env.CRON_SECRET;'. Jika kosong/undefined, kembalikan status 500 JSON '{ error: "CRON_SECRET not configured" }' (mencegah bypass 'Bearer undefined'!).
+   - Verifikasi header 'authorization' terhadap 'Bearer ' + cronSecret menggunakan helper constant-time berbasis 'crypto.timingSafeEqual' yang mengecek kesamaan panjang Buffer terlebih dahulu. Jika tidak cocok, kembalikan status 401.
+   - Baca query parameter opsional 'olderThanHours' (validasi angka >= 0, default 168 jam / 7 hari) agar mudah diuji di terminal.
+   - Gunakan 'createAdminClient()' untuk mengupdate 'public.tasks': set '{ is_archived: true, archived_at: new Date().toISOString() }' di mana 'status = "done"', 'is_archived = false', dan 'updated_at <= cutoffIso', serta '.select("id")'.
+   - Catat hasil eksekusi ke 'public.automation_logs' ('job_type: "cron"', 'job_name: "archive-tasks"', 'status: "success"', 'affected_count').
+   - Kembalikan HTTP 200 '{ ok: true, archivedCount, cutoffIso }'.
+
+ATURAN EKSEKUSI TANPA KONFIRMASI:
+Rakit ketiga bagian di atas sekarang tanpa tipe 'any'!`,
+            checkpoint: "cURL tanpa header & token salah mengembalikan 401 (bukan 307), cURL dengan CRON_SECRET valid (?olderThanHours=0) mengembalikan 200 OK { archivedCount >= 1 } dan menulis log ke automation_logs.",
+            tip: "Cek selalu '!cronSecret' sebelum membandingkan header; tanpa itu, string template `Bearer ${undefined}` secara berbahaya akan cocok dengan 'Bearer undefined'.",
+            outcome: {
+              hasUiImpact: false,
+              summary: "Membangun helper server-only SUPABASE_SECRET_KEY, membuka bypass /api/cron & /api/webhooks di src/proxy.ts, serta merakit GET /api/cron/archive-tasks.",
+              deliverables: [
+                { item: "src/utils/supabase/admin.ts", description: "Klien PostgreSQL server-only berbaju SUPABASE_SECRET_KEY dengan persistSession: false." },
+                { item: "src/proxy.ts & src/app/api/cron/archive-tasks/route.ts", description: "Bypass proxy server-to-server dan Route Handler GET ber-connection() + validasi CRON_SECRET constant-time." }
+              ],
+              whereToSee: "Uji melalui 3 perintah cURL pada panel aksi manual di atas dan pantau hasilnya di tabel automation_logs Supabase.",
+              uiDescription: "Belum mengubah UI /tasks (filter visual ditangani pada Tahap 4), namun tugas 'done' di DB berubah menjadi is_archived = true."
+            }
+          },
+          {
+            stepNumber: 3,
+            title: "Tahap 3: Verifikasi Kriptografi HMAC & Webhook Receiver Idempoten",
+            badge: "Tahap 3: HMAC & 23505 Lock",
+            description: "Membangun src/lib/webhook-security.ts (raw body HMAC SHA-256, guard panjang buffer sebelum timingSafeEqual, & jendela anti-replay 300s) serta POST /api/webhooks/tasks dengan atomic lock PostgreSQL 23505.",
+            targetFiles: ["src/lib/webhook-security.ts", "src/app/api/webhooks/tasks/route.ts"],
+            manualAction: {
+              required: false,
+              title: "Siap Diuji Setelah Tahap 4",
+              description: "Setelah AI Agent membuat utilitas kriptografi dan endpoint Webhook pada tahap ini, kita akan membangun UI filter arsip dan skrip uji deterministik pada Tahap 4."
+            },
+            prompt: `Bertindaklah sebagai Node.js Security & Distributed Systems Engineer.
+Tugas Anda adalah merakit Webhook Receiver Opsi A yang tahan manipulasi payload, serangan timing, replay attack, dan retry ganda:
+
+1. INSPEKSI SKEMA 'public.tasks' TERLEBIH DAHULU:
+   - Periksa definisi tabel 'public.tasks' & 'public.projects' di repo agar tahu nilai valid enum/CHECK kolom 'status' ('todo' | 'in_progress' | 'done') dan 'priority' ('low' | 'medium' | 'high'), serta apakah 'project_id' nullable atau NOT NULL.
+
+2. BUAT 'src/lib/webhook-security.ts':
+   - Ekspor fungsi 'verifyWebhookHmac({ rawBody, signatureHeader, timestampHeader, secret, toleranceSeconds = 300 })'.
+   - Validasi keberadaan 'signatureHeader', 'timestampHeader', dan 'secret'.
+   - Parse 'timestampHeader' menjadi integer Unix detik; tolak jika NaN atau 'Math.abs(Math.floor(Date.now() / 1000) - ts) > toleranceSeconds' (anti-replay 5 menit).
+   - Normalisasi signature (hapus prefix opsional 'sha256=' jika ada, lowercase hex).
+   - Hitung HMAC SHA-256 dari 'rawBody' string mentah memakai 'crypto.createHmac("sha256", secret).update(rawBody, "utf8").digest("hex")'.
+   - Konversi ke Buffer UTF-8; WAJIB cek 'if (sigBuf.length !== expectedBuf.length) return { ok: false, reason: "Signature length mismatch" }' SEBELUM memanggil 'crypto.timingSafeEqual(sigBuf, expectedBuf)' agar tidak pernah melempar RangeError 500!
+
+3. BUAT 'src/app/api/webhooks/tasks/route.ts':
+   - Ekspor 'export async function POST(request: NextRequest)'.
+   - Panggil 'await connection()' ('next/server').
+   - WAJIB baca 'const rawBody = await request.text()' PERTAMA kali sebelum parsing apa pun!
+   - Cek 'process.env.WEBHOOK_SIGNING_SECRET' (jika kosong -> 500).
+   - Panggil 'verifyWebhookHmac(...)'; jika gagal -> catat status 'rejected' singkat ke 'automation_logs' (opsional non-blocking) dan return 401 '{ ok: false, error: result.reason }'.
+   - Parse JSON di dalam 'try/catch' (jika JSON rusak -> 400).
+   - Validasi payload dengan Zod (instal 'zod' hanya jika belum ada di package.json, padahal sudah ada dari Modul 3):
+     * 'eventId': string min(3)
+     * 'eventType': union/enum 'task.external_create' | 'task.sync_status'
+     * 'data': untuk 'task.external_create' wajib punya 'userId' (uuid), 'title' (string min 3), opsional 'status' & 'priority'; untuk 'task.sync_status' wajib punya 'taskId' (uuid) dan 'status' ('todo' | 'in_progress' | 'done').
+   - ATOMIC IDEMPOTENCY LOCK (WAJIB SEBELUM MUTASI!):
+     * Gunakan 'createAdminClient()' untuk 'INSERT' ke 'public.webhook_events' ('event_id', 'event_type', 'source: "external-webhook"', 'payload', 'status: "processed"').
+     * Jika 'lockError?.code === "23505"': catat 'status: "deduplicated"' ke 'automation_logs' dan kembalikan HTTP 200 '{ ok: true, deduplicated: true, eventId }'!
+     * Jika lock berhasil didapat: jalankan mutasi ke 'public.tasks' (untuk 'task.external_create': jika skema 'tasks.project_id' NOT NULL/ada di repo, cari 1 project milik 'userId' atau auto-buat project default milik 'userId' lalu insert task dengan 'user_id: userId, is_archived: false'; untuk 'task.sync_status': update status & 'updated_at').
+     * PENTING (Rollback Lock on Transient Error): Jika mutasi tabel 'tasks' melempar error DB tak terduga (selain data tidak valid), hapus kembali baris 'event_id' tersebut dari 'webhook_events' agar retry berikutnya bisa mencoba ulang!
+   - Jika mutasi sukses, catat ke 'automation_logs' ('job_type: "webhook"', 'status: "success"', 'affected_count: 1'), panggil 'revalidatePath("/tasks")' & 'revalidatePath("/tasks/kanban")', lalu kembalikan 200 '{ ok: true, deduplicated: false, eventId, task }'.
+
+ATURAN EKSEKUSI TANPA KONFIRMASI:
+Tulis kedua file dengan bersih, 0 tipe 'any', dan patuhi penuh Next.js 16!`,
+            checkpoint: "Kode src/lib/webhook-security.ts & src/app/api/webhooks/tasks/route.ts lulus type-check tanpa RangeError, membaca rawBody sebelum JSON.parse, dan menangani error code 23505 sebagai deduplikasi 200 OK.",
+            tip: "Menempatkan INSERT ke webhook_events (UNIQUE) sebelum mutasi tasks menutup celah Race Condition jika 2 request paralel datang di milidetik yang sama.",
+            outcome: {
+              hasUiImpact: false,
+              summary: "Membangun utilitas kriptografi verifyWebhookHmac dan Route Handler POST /api/webhooks/tasks bervalidasi Zod serta lock idempotensi atomik PostgreSQL 23505.",
+              deliverables: [
+                { item: "src/lib/webhook-security.ts", description: "Verifikasi HMAC SHA-256 + validasi panjang Buffer sebelum timingSafeEqual + anti-replay timestamp 300s." },
+                { item: "src/app/api/webhooks/tasks/route.ts", description: "Endpoint POST pembaca rawBody, Zod validator, lock atomik 23505 webhook_events, & mutasi aman tasks." }
+              ],
+              whereToSee: "Siap diuji langsung pada Tahap 4 memakai skrip penandatangan HMAC Node.js dan dipantau di tabel tasks + webhook_events.",
+              uiDescription: "Setiap webhook sah akan langsung memperbarui data tasks dan men-trigger revalidatePath('/tasks')."
+            }
+          },
+          {
+            stepNumber: 4,
+            title: "Tahap 4: UI Arsip Cron di /tasks & Skrip Uji Deterministik Opsi A",
+            badge: "Tahap 4: UI Archive & CLI Test",
+            description: "Memperbarui halaman /tasks agar tugas is_archived = true tidak menumpuk di daftar aktif, menyediakan filter/tab Arsip + tombol Pulihkan Tugas, serta membuat scripts/test-webhook.mjs untuk menguji 3 skenario HMAC & Replay.",
+            targetFiles: ["src/app/(dashboard)/tasks/page.tsx", "src/actions/tasks.ts", "scripts/test-webhook.mjs"],
+            manualAction: {
+              required: true,
+              title: "Jalankan Skrip Uji Webhook Opsi A & Periksa UI /tasks",
+              location: "Terminal Workspace & Browser http://localhost:3000/tasks",
+              description: "1) Ambil 1 UUID user milik Anda dari Supabase Table Editor (tabel profiles). 2) Jalankan skrip uji Node di bawah untuk menguji 401 Tampered, 200 Create Pertama, dan 200 Deduplicated Replay. 3) Refresh http://localhost:3000/tasks dan cek tugas baru + tab Arsip Cron:",
+              codeSnippet: {
+                code: `# Jalankan uji webhook lokal (otomatis membaca .env.local jika ada atau kirim env):
+TEST_USER_ID="<UUID_USER_ANDA>" node scripts/test-webhook.mjs
+
+# Output terminal yang diharapkan:
+# [1] Tampered Signature  ➔ HTTP 401 (Ditolak aman ✅)
+# [2] Valid First Delivery ➔ HTTP 200 deduplicated: false (Tugas tercipta ✅)
+# [3] Identical Replay     ➔ HTTP 200 deduplicated: true  (Cegah duplikat ✅)`,
+                language: "bash"
+              }
+            },
+            prompt: `Bertindaklah sebagai Full-Stack Next.js 16 Engineer.
+Tugas Anda adalah menghubungkan hasil otomasi Cron & Webhook ke tampilan antarmuka '/tasks' dan menyediakan alat uji CLI deterministik Opsi A:
+
+1. PERBARUI QUERY & SERVER ACTION ARSIP DI '/tasks':
+   - Deteksi file halaman '/tasks' aktif ('src/app/(dashboard)/tasks/page.tsx' atau 'src/app/tasks/page.tsx') beserta Server Actions-nya ('src/actions/tasks.ts' dan kanban bila ada).
+   - Pastikan tampilan daftar tugas aktif & board Kanban hanya menampilkan baris dengan 'is_archived = false'.
+   - Tambahkan switch/tab ringkas di halaman '/tasks' ("Tugas Aktif" vs "Arsip Cron 📦" berdasarkan searchParams '?view=archived' atau filter client/server yang rapi) untuk menampilkan tugas yang sudah diarsipkan oleh Cron ('is_archived = true') dengan estetika premium Shadcn UI & Dark/Light Mode.
+   - Tambahkan Server Action 'unarchiveTaskAction(taskId)' di 'src/actions/tasks.ts' (patuhi Defense-in-Depth Modul 12: cek 'auth.getUser()', cek kepemilikan atau admin via RLS + '.select("id").maybeSingle()', set 'is_archived: false, archived_at: null', lalu 'revalidatePath("/tasks")') beserta tombol "Pulihkan" di kartu tugas terarsip.
+   - Pastikan pula landing page root 'src/app/page.tsx' tetap memiliki navigasi jelas menuju '/tasks'.
+
+2. BUAT SKRIP PENGUJIAN DETERMINISTIK: 'scripts/test-webhook.mjs'
+   - Gunakan modul bawaan Node.js saja ('node:crypto', 'node:fs', 'node:path', dan global 'fetch' — tanpa instalasi dependensi luar).
+   - Baca 'WEBHOOK_SIGNING_SECRET' dari 'process.env' atau fallback baca manual dari '.env.local' di root proyek agar mahasiswa langsung tinggal menjalankan perintah tanpa repot export env.
+   - Terima flag opsional '--url=...' (default 'http://localhost:3000') dan 'process.env.TEST_USER_ID' (wajib tampilkan pesan bantuan jelas jika TEST_USER_ID belum diisi).
+   - Kirim 3 skenario berurutan ke '<baseUrl>/api/webhooks/tasks':
+     * Skenario 1 (Tampered Signature): Payload JSON valid, namun 'x-webhook-signature' diubah menjadi 'tampered_0000' -> verifikasi status === 401.
+     * Skenario 2 (Valid Signed Delivery): Buat 'eventId = "evt_odyssey_" + Date.now()', hitung HMAC SHA-256 raw body, sertakan 'x-webhook-timestamp' terkini & 'x-webhook-signature', kirim POST event 'task.external_create' -> verifikasi status === 200 & 'deduplicated === false'.
+     * Skenario 3 (Exact Replay Attack / Retry): Kirim Ulang PERSIS payload JSON & 'eventId' yang sama dengan Skenario 2 memakai signature sah -> verifikasi status === 200 & 'deduplicated === true'!
+   - Cetak ringkasan status terformat rapi + instruksi cek UI '/tasks'.
+
+ATURAN EKSEKUSI TANPA KONFIRMASI:
+Kerjakan perubahan UI Arsip dan skrip test-webhook.mjs sekarang dengan Clean Code & 0 tipe 'any'!`,
+            checkpoint: "Perintah `TEST_USER_ID=<uuid> node scripts/test-webhook.mjs` mencetak 3 lulus (401, 200 baru, 200 deduplicated); tugas baru tampil tepat 1 baris di /tasks, dan tab Arsip Cron menampilkan tugas hasil Cron beserta tombol Pulihkan.",
+            tip: "Menjalankan 3 skenario dalam 1 skrip Node memberi bukti empiris lengkap bahwa signature, idempotency, dan UI bekerja sinkron.",
+            outcome: {
+              hasUiImpact: true,
+              summary: "Menambahkan filter tugas aktif (is_archived=false), tampilan tab Arsip Cron + tombol Pulihkan di /tasks, serta skrip pengujian deterministik scripts/test-webhook.mjs.",
+              deliverables: [
+                { item: "Halaman /tasks & src/actions/tasks.ts", description: "Pemisahan tugas aktif vs Arsip Cron serta Server Action unarchiveTaskAction ber-RLS." },
+                { item: "scripts/test-webhook.mjs", description: "Runner uji otomatis untuk skenario Tampered 401, Valid First Delivery 200, dan Replay Deduplicated 200." }
+              ],
+              whereToSee: "Buka http://localhost:3000/tasks di browser setelah menjalankan skrip uji dan cURL Cron untuk melihat data terkelola secara visual.",
+              uiDescription: "Pengguna dapat berpindah antara tab Tugas Aktif dan Arsip Cron serta memulihkan tugas, sementara pengiriman webhook sah memunculkan tugas baru tepat sekali."
+            }
+          },
+          {
+            stepNumber: 5,
+            title: "Tahap 5: Pre-Deploy Gate, Sinkronisasi Vercel Secrets & Uji Produksi",
+            badge: "Tahap 5: Cloud Verification",
+            description: "Memastikan codebase lolos Gerbang Lokal (tsc, eslint, build), menyinkronkan CRON_SECRET, WEBHOOK_SIGNING_SECRET, & SUPABASE_SECRET_KEY ke Vercel Dashboard, lalu memverifikasi Cron & Webhook di URL live.",
+            targetFiles: ["vercel.json", "scripts/test-webhook.mjs"],
+            manualAction: {
+              required: true,
+              title: "Lolos Build Lokal, Tambah Env di Vercel & Uji Endpoint Production",
+              location: "Terminal Lokal & Vercel Dashboard (▲)",
+              description: "1) Pastikan tidak ada dev server berjalan lalu loloskan 3 gerbang lokal. 2) Di Vercel Dashboard ➔ Project ➔ Settings ➔ Environment Variables, pastikan 3 secret berikut ada pada scope Production & Preview: SUPABASE_SECRET_KEY, CRON_SECRET (samakan atau buat baru), dan WEBHOOK_SIGNING_SECRET. 3) Git push ke main, lalu uji langsung dari Vercel Dashboard & skrip CLI:",
+              codeSnippet: {
+                code: `# 1. Gerbang verifikasi lokal sebelum push (matikan 'npm run dev' lebih dulu!)
+npx tsc --noEmit
+npm run lint
+npm run build
+
+# 2. Commit & Push ke GitHub (branch main / merge dari feature/cron-and-webhooks)
+git push origin main
+
+# 3. Setelah Deploy Ready:
+# - Buka Vercel Dashboard -> Project -> Settings -> Cron Jobs -> klik tombol "Run"
+# - Atau uji Webhook langsung ke URL Production Vercel Anda:
+TEST_USER_ID="<UUID_USER_ANDA>" WEBHOOK_SIGNING_SECRET="<SECRET_VERCEL>" \\
+  node scripts/test-webhook.mjs --url=https://<NAMA_PROYEK_ANDA>.vercel.app`,
+                language: "bash"
+              },
+              note: "Setelah menekan 'Run' pada tab Cron Jobs di Vercel Dashboard, periksa Vercel ➔ Logs serta tabel automation_logs di Supabase untuk memastikan HTTP 200 tercatat."
+            },
+            prompt: `Bertindaklah sebagai DevOps & Quality Verification Engineer.
+Jalankan pemeriksaan menyeluruh terhadap implementasi Modul 14 di workspace ini sebelum saya melakukan deploy ke Vercel:
+1. Periksa 'vercel.json' agar memiliki '"regions": ["sin1"]' DAN '"crons"' valid (maksimal 1x/hari untuk Hobby, contoh '"0 17 * * *"').
+2. Periksa seluruh file di 'src/' agar TIDAK ada lagi pemakaian 'SUPABASE_SERVICE_ROLE_KEY' maupun awalan 'NEXT_PUBLIC_' untuk secret server.
+3. Periksa 'src/proxy.ts' agar '/api/cron' dan '/api/webhooks' bebas redirect '/login'.
+4. Jalankan 'npx tsc --noEmit', 'npm run lint', dan 'npm run build' di terminal (pastikan tidak bentrok dengan dev server aktif), lalu perbaiki jika ada error sekecil apa pun.`,
+            checkpoint: "Build Next.js 16 lulus 0 error; Vercel Cron Jobs terdeteksi di Settings ➔ Cron Jobs dan berhasil dieksekusi (200 OK); pengujian Webhook ke URL .vercel.app mengembalikan 401/200/deduplicated sesuai kontrak.",
+            tip: "Selalu ingat: jika Anda mengubah atau menambah Environment Variable di Vercel Dashboard setelah deployment, lakukan Redeploy agar Serverless Function memuat nilai secret terbaru.",
+            outcome: {
+              hasUiImpact: true,
+              summary: "Memvalidasi nol error TypeScript/ESLint/Next Build, menyinkronkan secrets ke Vercel Dashboard, dan membuktikan Cron serta Webhook berjalan penuh di infrastruktur cloud Production.",
+              deliverables: [
+                { item: "Pre-Deploy Gate & Vercel Cron Registration", description: "Aplikasi lulus build lokal dan jadwal '/api/cron/archive-tasks' muncul resmi di Vercel Settings ➔ Cron Jobs." },
+                { item: "Live Production Verification", description: "Trigger Cron & skrip Webhook ke URL live .vercel.app tercatat sukses di automation_logs & tasks." }
+              ],
+              whereToSee: "Vercel Dashboard ➔ Project ➔ Settings ➔ Cron Jobs, tab Logs, dan aplikasi live https://<proyek>.vercel.app/tasks.",
+              uiDescription: "Seluruh siklus backend asinkron dari Vercel Cron hingga Webhook Receiver berjalan otomatis dan terobservasi di cloud."
+            }
+          }
+        ]
       }
     },
     mission: {
-      taskTitle: "Misi Minggu 14: Otomasi Terjadwal & Integrasi Webhook Aman",
-      taskDesc: "Pasang konfigurasi vercel.json untuk tugas otomatis berkala, bangun endpoint cron terproteksi, serta sediakan webhook receiver dengan verifikasi tanda tangan kriptografis.",
+      taskTitle: "Misi Minggu 14: Otomasi Cron Terjadwal & Webhook Kriptografis Idempoten",
+      taskDesc: "Lanjutkan repositori Snowballing Anda dengan memasang migrasi <NN>_cron_and_webhooks.sql, menggabungkan jadwal Vercel Cron ke vercel.json tanpa menghilangkan region sin1, membangun endpoint GET /api/cron/archive-tasks ber-CRON_SECRET + SUPABASE_SECRET_KEY, membangun POST /api/webhooks/tasks ber-HMAC SHA-256 + idempotensi 23505, serta memperbarui tampilan arsip di /tasks.",
       definitionOfDone: [
-        "File vercel.json terkonfigurasi dengan jadwal cron yang valid",
-        "Endpoint cron /api/cron/... menolak request tanpa token CRON_SECRET yang valid (401 Unauthorized)",
-        "Endpoint webhook /api/webhooks/... memverifikasi keaslian signature HMAC SHA-256 sebelum memproses payload",
-        "Pengujian simulasi payload webhook berhasil mengembalikan status 200 OK via cURL atau Thunder Client"
+        "File migrasi adaptif <NN>_cron_and_webhooks.sql (is_archived, webhook_events UNIQUE, automation_logs) sukses dijalankan di Supabase tanpa menimpa migrasi Modul 1–12",
+        "vercel.json mempertahankan 'regions': ['sin1'] sekaligus mendaftarkan cron harian valid untuk Vercel Hobby (misal '0 17 * * *')",
+        "Endpoint GET /api/cron/archive-tasks dilewatkan oleh src/proxy.ts, memvalidasi Bearer CRON_SECRET (401 jika salah/kosong), memanggil await connection(), dan mengarsipkan tugas 'done' memakai SUPABASE_SECRET_KEY",
+        "Endpoint POST /api/webhooks/tasks membaca await request.text() mentah, memverifikasi HMAC SHA-256 + cek panjang buffer + jendela timestamp 300s, dan memproses Zod payload secara atomik ke webhook_events (23505 -> 200 deduplicated)",
+        "Halaman /tasks menyaring is_archived = false pada daftar aktif serta menyediakan tab/filter Arsip Cron beserta aksi Pulihkan Tugas",
+        "Pengujian CLI via cURL & scripts/test-webhook.mjs (401 tampered, 200 baru, 200 replay) maupun uji Vercel Dashboard Cron/Live URL lulus tanpa error"
       ],
       gitBranchTask: "git checkout -b feature/cron-and-webhooks"
+    },
+    quiz: {
+      totalQuestions: 7,
+      passingScore: 80,
+      questions: [
+        {
+          id: 1,
+          question: "Mengapa fungsi 'setInterval()' atau pustaka daemon seperti 'node-cron' gagal dijalankan di dalam Route Handler Next.js pada platform Serverless seperti Vercel? Jelaskan konsep batas waktu eksekusi (Execution Timeout), container freeze, serta batasan jadwal paket Vercel Hobby dan konversi waktu UTC ke WIB!",
+          rubric: "Mahasiswa wajib menjelaskan: 1) Sifat Stateless & Container Freeze: setelah Route Handler mengembalikan HTTP response, container serverless langsung dibekukan/scale-to-zero dan terkena hard Execution Timeout (mis. 10 detik di Hobby), sehingga timer di RAM ikut mati. 2) Solusi Vercel Cron: memindahkan jadwal keluar ke Vercel Cloud Scheduler yang membangunkan endpoint via HTTP GET singkat. 3) Aturan Hobby & UTC: Hobby membatasi maks. 1x eksekusi per hari per cron job (ekspresi per menit/jam ditolak saat build) dan Vercel selalu memakai zona UTC sehingga 00:00 WIB harus ditulis '0 17 * * *'.",
+          keyConcepts: [
+            "Stateless & Ephemeral Container Freeze",
+            "Execution Timeout (504 Timeout)",
+            "External Scheduler HTTP GET Trigger",
+            "Vercel Hobby Limit (Max 1x/Day)",
+            "UTC to WIB Conversion (0 17 * * *)"
+          ],
+          weight: 15,
+          socraticHint: "Apa yang terjadi pada memori RAM container serverless begitu NextResponse.json() selesai dikirim ke klien? Dan jika dosen ingin cron jalan pukul 00:00 WIB (UTC+7), jam berapa yang harus ditulis di vercel.json?"
+        },
+        {
+          id: 2,
+          question: "Pada Modul 13 Anda menambahkan konfigurasi region di 'vercel.json', lalu di Modul 14 Anda mendaftarkan jadwal Cron. Mengapa menimpa 'vercel.json' hanya dengan array 'crons' berisiko menurunkan performa aplikasi secara drastis, dan mengapa endpoint Cron di Next.js 16 perlu memanggil 'await connection()'?",
+          rubric: "Mahasiswa wajib menjelaskan: 1) Merge Hybrid vercel.json: menghapus 'regions: [\"sin1\"]' membuat Vercel mengembalikan eksekusi fungsi ke default 'iad1' (US East), menimbulkan latensi lintas-benua (~700ms per query) ke Supabase Singapore; oleh karena itu 'regions' dan 'crons' wajib digabung. 2) Peran await connection(): pada Next.js 16, pemanggilan 'await connection()' dari 'next/server' memastikan Route Handler GET dieksekusi dinamis pada setiap request sehingga nilai 'new Date()' / cutoff tanggal tidak membeku dari waktu build.",
+          keyConcepts: [
+            "Preserve regions sin1 Co-location",
+            "Cross-Region Latency Regression (iad1 vs sin1)",
+            "Hybrid vercel.json Configuration",
+            "Next.js 16 await connection()",
+            "Prevent Stale Build-Time Timestamp"
+          ],
+          weight: 15,
+          socraticHint: "Ingat kembali jarak Jakarta/Singapura ke US East (iad1) dari Modul 13—apa efeknya jika 'regions' di vercel.json terhapus? Lalu pada Route Handler GET yang menghitung 'new Date()', mengapa Next.js 16 menyediakan 'await connection()'?"
+        },
+        {
+          id: 3,
+          question: "Uraikan tiga hal wajib dalam mengamankan endpoint Cron '/api/cron/archive-tasks': (a) pengecekan eksistensi 'process.env.CRON_SECRET' sebelum header Authorization, (b) peran perbandingan constant-time pada token Bearer, serta (c) mengapa 'src/proxy.ts' tidak boleh me-redirect rute '/api/cron' dan '/api/webhooks' ke halaman '/login'!",
+          rubric: "Mahasiswa wajib menjelaskan: 1) Guard Env undefined: tanpa cek 'if (!cronSecret)', jika env lupa diisi maka string `Bearer ${undefined}` akan cocok dengan header palsu 'Authorization: Bearer undefined' dan membobol endpoint. 2) Constant-Time Bearer Verification: mencegah serangan timing saat mencocokkan token rahasia. 3) Bypass di src/proxy.ts: Vercel Scheduler dan pengirim Webhook adalah mesin server-to-server yang tidak punya cookie sesi login browser; jika proxy me-redirect mereka ke '/login' (307 Redirect), eksekusi otomasi selalu gagal sebelum mencapai Route Handler.",
+          keyConcepts: [
+            "Guard Missing CRON_SECRET (Bearer undefined Trap)",
+            "Authorization Bearer Secret Verification",
+            "Server-to-Server Request (No Browser Cookies)",
+            "src/proxy.ts Route Bypass (/api/cron & /api/webhooks)",
+            "Avoid 307 Login Redirect Loop"
+          ],
+          weight: 15,
+          socraticHint: "Apa hasil ekspresi JavaScript `` `Bearer ${undefined}` `` jika Anda lupa menambahkan CRON_SECRET di .env, lalu seorang penyerang mengirim header 'Authorization: Bearer undefined'? Dan apakah mesin scheduler Vercel punya cookie login browser?"
+        },
+        {
+          id: 4,
+          question: "Jika di Modul 12 kita mengunci ketat tabel 'tasks' memakai Row Level Security (RLS), mengapa endpoint Cron dan Webhook justru tidak dapat berjalan memakai 'NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY' dan harus menggunakan 'SUPABASE_SECRET_KEY' ('sb_secret_...')? Sebutkan aturan isolasi keamanan untuk menjaga kunci ini tetap aman.",
+          rubric: "Mahasiswa wajib menjelaskan: 1) auth.uid() bernilai NULL: karena Cron dan Webhook berjalan di latar belakang tanpa sesi cookie JWT pengguna, memakai Publishable Key membuat RLS Modul 12 menolak akses baca/tulis (0 rows affected). 2) Bypass Terkendali Server-Only: 'SUPABASE_SECRET_KEY' (sb_secret_...) menembus RLS agar pekerja sistem sah bisa mengarsipkan/menyinkronkan tugas lintas pengguna setelah lolos validasi CRON_SECRET/HMAC. 3) Aturan Isolasi: wajib diletakkan di modul server murni (mis. admin.ts) dengan 'persistSession: false', dilarang keras diberi awalan 'NEXT_PUBLIC_', dan tidak pernah diimpor di Client Component.",
+          keyConcepts: [
+            "auth.uid() NULL Without User Session",
+            "RLS Blocking Unauthenticated Cron/Webhook",
+            "SUPABASE_SECRET_KEY (sb_secret_) Controlled Bypass",
+            "persistSession: false Configuration",
+            "Strict Server-Only Isolation (No NEXT_PUBLIC_)"
+          ],
+          weight: 15,
+          socraticHint: "Ketika Vercel Cron menembak endpoint pada pukul 00:00 WIB, siapakah 'user yang sedang login' di Supabase? Jika PostgreSQL RLS mengevaluasi 'auth.uid() = user_id', apa hasilnya? Lalu apa bahayanya jika kunci sb_secret_ diberi awalan NEXT_PUBLIC_?"
+        },
+        {
+          id: 5,
+          question: "Dalam membangun Webhook Receiver, mengapa pengembang DILARANG memanggil 'await request.json()' terlebih dahulu lalu menjalankan 'JSON.stringify()' untuk menghitung tanda tangan HMAC SHA-256? Jelaskan mekanisme 'await request.text()' dan konsep 'Avalanche Effect' pada fungsi hash kriptografi!",
+          rubric: "Mahasiswa wajib menjelaskan: 1) Perubahan Byte Terselubung: mem-parse dengan 'request.json()' lalu men-stringify ulang dapat menghilangkan spasi, indentasi, baris baru, atau mengubah format unicode/urutan key asli yang dikirim pengirim. 2) Avalanche Effect: pada kriptografi HMAC SHA-256, perubahan 1 karakter spasi/byte saja mengubah seluruh digest 64-hex secara drastis sehingga tanda tangan pengirim sah pun ditolak 401. 3) Urutan Benar: wajib baca string mentah persis dari wire jaringan via 'await request.text()', verifikasi HMAC dulu, barulah mem-parse menjadi objek via 'JSON.parse(rawBody)'.",
+          keyConcepts: [
+            "Raw Body Byte Integrity (await request.text())",
+            "Loss of Whitespace/Formatting in JSON.stringify",
+            "Cryptographic Avalanche Effect",
+            "Verify HMAC Before JSON.parse()",
+            "Consistent UTF-8 Digest Computation"
+          ],
+          weight: 14,
+          socraticHint: "Jika pengirim menandatangani string JSON yang memiliki spasi dan enter (pretty-print), lalu server Anda mengubahnya jadi JSON satu baris rapat sebelum menghitung HMAC, apakah kedua teks tersebut memiliki urutan byte yang sama?"
+        },
+        {
+          id: 6,
+          question: "Bandingkan keamanan operator perbandingan string '===' dengan 'crypto.timingSafeEqual()' saat memverifikasi signature webhook! Mengapa memanggil 'crypto.timingSafeEqual()' secara langsung tanpa mengecek panjang Buffer bisa menyebabkan server crash 500, dan bagaimana header 'x-webhook-timestamp' menggagalkan Replay Attack?",
+          rubric: "Mahasiswa wajib menjelaskan: 1) Timing Side-Channel Attack: operator '===' berhenti seketika pada karakter pertama yang salah sehingga memberi celah selisih waktu eksekusi mikrodetik untuk menebak hash; 'timingSafeEqual' memeriksa seluruh byte dalam waktu konstan. 2) RangeError Guard: 'timingSafeEqual(bufA, bufB)' melempar RangeError (HTTP 500 crash) jika 'bufA.length !== bufB.length', sehingga panjang kedua Buffer wajib diperiksa lebih dulu. 3) Anti-Replay Window: membatasi selisih waktu 'x-webhook-timestamp' maksimal 300 detik (5 menit) membuat paket sadapan lama tertolak meski signature kriptografisnya asli.",
+          keyConcepts: [
+            "Constant-Time Comparison vs Short-Circuit ===",
+            "Timing Side-Channel Attack Prevention",
+            "Buffer Length Check Before timingSafeEqual",
+            "Avoid RangeError 500 Crash",
+            "Timestamp Tolerance Window (Anti-Replay 300s)"
+          ],
+          weight: 13,
+          socraticHint: "Apa yang dilakukan Node.js jika Anda memasukkan Buffer sepanjang 4 byte dan Buffer sepanjang 64 byte ke dalam crypto.timingSafeEqual()? Dan apa yang terjadi jika peretas menangkap paket webhook valid hari ini lalu mengirim ulang paket yang persis sama seminggu lagi?"
+        },
+        {
+          id: 7,
+          question: "Jelaskan mengapa jaringan pengiriman webhook menganut model 'At-Least-Once Delivery' dan dapat mengirim event yang sama berkali-kali. Mengapa pengecekan 'SELECT' lalu 'INSERT' rentan gagal mencegah duplikasi data, dan bagaimana pola Atomic Idempotency Lock di PostgreSQL (menangkap kode error '23505') menyelesaikan masalah ini?",
+          rubric: "Mahasiswa wajib menjelaskan: 1) At-Least-Once Retries: jika balasan HTTP 200 terlambat (>5s) atau ACK hilang di jaringan, pengirim mengulang (retry) event dengan eventId identik. 2) Race Condition SELECT-Then-INSERT: dua request retry yang tiba bersamaan pada milidetik t=0ms bisa sama-sama melihat baris kosong pada SELECT lalu mengeksekusi mutasi ganda. 3) Atomic Lock Error 23505: langsung menyisipkan event_id ke tabel 'webhook_events' ber-konstrain UNIQUE terlebih dahulu; kernel PostgreSQL menjamin hanya satu transaksi yang berhasil, sementara transaksi kedua menerima error '23505' (unique_violation) dan langsung membalas '200 OK { deduplicated: true }' (serta menghapus lock bila mutasi selanjutnya gagal transient).",
+          keyConcepts: [
+            "At-Least-Once Delivery & Network Retries",
+            "Idempotency Definition & 200 Deduplicated",
+            "SELECT-Then-INSERT Concurrency Race Condition",
+            "Atomic PostgreSQL UNIQUE Constraint (Error 23505)",
+            "Lock Cleanup on Transient DB Mutation Error"
+          ],
+          weight: 13,
+          socraticHint: "Jika dua request kembar masuk ke dua instance Serverless Vercel pada detik dan milidetik yang sama persis, apa yang dilihat oleh kueri SELECT masing-masing sebelum INSERT dijalankan? Mengapa constraint UNIQUE di PostgreSQL jauh lebih kuat?"
+        }
+      ]
     }
   },
   {
