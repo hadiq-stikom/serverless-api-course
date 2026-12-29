@@ -159,6 +159,7 @@ import { PredeployGateAnimator } from "@/components/visualizers/predeploy-gate-a
 import { VercelLogsInspectorAnimator } from "@/components/visualizers/vercel-logs-inspector-animator";
 import { ReversePromptDebuggerAnimator } from "@/components/visualizers/reverse-prompt-debugger-animator";
 import { Module13PillarDiagrams } from "@/components/visualizers/module13-pillar-diagrams";
+import { Module14PillarDiagrams } from "@/components/visualizers/module14-pillar-diagrams";
 import { VercelDashboardSimulator, type VercelSimTab } from "@/components/visualizers/vercel-dashboard-simulator";
 import { ServerlessTimeoutAnimator } from "@/components/visualizers/serverless-timeout-animator";
 import { CronExpressionHobbyAnimator } from "@/components/visualizers/cron-expression-hobby-animator";
@@ -1153,31 +1154,31 @@ const MODULE_13_VISUALIZERS: Record<string, { key: string; title: string; subtit
 };
 
 const MODULE_14_VISUALIZERS: Record<string, { key: string; title: string; subtitle: string; component: React.ReactNode }> = {
-  // Pilar 1: Limitasi Timeout Serverless & Arsitektur Vercel Cron Jobs
+  // Pilar 1: Timeout Serverless, Vercel Schedules (vs Legacy Cron Jobs) & Batching
   "0-0": {
     key: "serverless-timeout-lifecycle",
-    title: "Siklus Hidup Container Serverless: Daemon setInterval() vs Event-Driven Cron",
-    subtitle: "Saksikan mengapa loop background mati saat timeout 10s/container freeze vs wakeup kilat Vercel Cron",
+    title: "Durasi Eksekusi Cron = Vercel Functions: Batch Processing vs Daemon setInterval()",
+    subtitle: "Cron tidak memperpanjang timeout Function; lihat mengapa daemon loop mati & pekerjaan besar wajib di-batch",
     component: <ServerlessTimeoutAnimator />,
   },
   "0-1": {
     key: "cron-expression-hobby",
-    title: "Kalkulator 5-Field Cron, Konversi UTC ➔ WIB & Batas Paket Hobby",
-    subtitle: "Ubah ekspresi UTC ('0 17 * * *' = 00:00 WIB) & uji ekspresi apa saja yang ditolak saat deploy Hobby",
+    title: "Jadwal 5-Field UTC ➔ WIB, Presisi Within-The-Hour Hobby & Vercel Schedules",
+    subtitle: "Pahami eksekusi kapan saja di dalam jam UTC pada Hobby, serta keunggulan fitur modern Vercel Schedules",
     component: <CronExpressionHobbyAnimator />,
   },
   "0-2": {
     key: "vercel-json-cron-merge",
-    title: "Merge Hybrid vercel.json: Menambahkan crons Tanpa Menghapus Region sin1",
-    subtitle: "Bandingkan regresi latency iad1 akibat overwrite total vs konfigurasi hybrid sin1 + crons",
+    title: "Konfigurasi vercel.json: Menjaga sin1 + Legacy crons (GET) vs Modern schedules",
+    subtitle: "Bandingkan sintaks crons legacy, Vercel schedules modern (requestMethod), dan bahaya overwrite region sin1",
     component: <VercelJsonCronMergeAnimator />,
   },
 
-  // Pilar 2: Proteksi Endpoint Cron (CRON_SECRET) & Akses Server-Only Supabase
+  // Pilar 2: Proteksi Endpoint Cron, Pengecualian Proxy & Idempotensi Cron
   "1-0": {
     key: "cron-secret-bearer",
-    title: "Proteksi Endpoint Cron: Bearer CRON_SECRET & Guard Env undefined",
-    subtitle: "Uji simulasi serangan bot publik, token palsu, dan bahaya lupa mengisi CRON_SECRET",
+    title: "Proteksi CRON_SECRET, Pengecualian Proxy & Best-Effort Idempotensi Cron",
+    subtitle: "Uji Bearer guard, pengecualian /api/cron di src/proxy.ts, & fakta bahwa Vercel tidak me-retry cron gagal",
     component: <CronSecretBearerAnimator />,
   },
   "1-1": {
@@ -1188,12 +1189,12 @@ const MODULE_14_VISUALIZERS: Record<string, { key: string; title: string; subtit
   },
   "1-2": {
     key: "cron-dynamic-execution",
-    title: "Next.js 16 Dynamic Cron Handler: await connection() vs Cache Jam Beku",
-    subtitle: "Pastikan Route Handler GET menghitung cutoff tanggal terbaru di runtime serta mencatat automation_logs",
+    title: "Route Handler Cron Dinamis & Idempoten: await connection() + Batch Limit",
+    subtitle: "Pastikan timestamp selalu segar, proses per batch (.limit(100)), dan filter aman untuk pemanggilan ulang",
     component: <CronDynamicExecutionAnimator />,
   },
 
-  // Pilar 3: Arsitektur Event-Driven Webhooks & Integritas Kriptografis HMAC SHA-256
+  // Pilar 3: Arsitektur Webhook & Verifikasi HMAC SHA-256 Mengikat Timestamp
   "2-0": {
     key: "push-webhook-vs-polling",
     title: "Efisiensi Arsitektur: Short Polling Boros vs Push Webhook 0-Waste",
@@ -1202,18 +1203,18 @@ const MODULE_14_VISUALIZERS: Record<string, { key: string; title: string; subtit
   },
   "2-1": {
     key: "raw-body-hmac-integrity",
-    title: "Lab Kriptografi Live: Raw Body (await request.text()) vs JSON.stringify()",
-    subtitle: "Edit 1 karakter atau hapus spasi untuk menyaksikan Avalanche Effect hash HMAC SHA-256 secara real-time",
+    title: "Lab Kriptografi Live: Signed Payload ${timestamp}.${rawBody} & Raw Body text()",
+    subtitle: "Uji why timestamp HARUS ikut di-HMAC agar attacker tidak bisa menukar header x-webhook-timestamp!",
     component: <RawBodyHmacIntegrityAnimator />,
   },
   "2-2": {
     key: "timing-safe-replay-defense",
     title: "Pertahanan Berlapis: timingSafeEqual + Length Guard + Anti-Replay 300s",
-    subtitle: "Uji pencegahan RangeError HTTP 500, Timing Attack, dan penolakan paket sadapan kadaluarsa",
+    subtitle: "Uji pencegahan RangeError HTTP 500, Timing Attack, dan penolakan timestamp kadaluwarsa/dimanipulasi",
     component: <TimingSafeReplayDefenseAnimator />,
   },
 
-  // Pilar 4: Idempotensi Transaksi, Network Retries & Pengujian End-to-End
+  // Pilar 4: Idempotensi Transaksional ACID (RPC) & Uji Gagal Penilaian Wajib
   "3-0": {
     key: "at-least-once-retry",
     title: "Simulasi At-Least-Once Delivery: Mengatasi Mutasi Ganda Saat Retry Jaringan",
@@ -1222,14 +1223,14 @@ const MODULE_14_VISUALIZERS: Record<string, { key: string; title: string; subtit
   },
   "3-1": {
     key: "idempotency-unique-lock",
-    title: "Atomic Idempotency Lock: Concurrency SELECT-Then-INSERT vs PostgreSQL 23505",
-    subtitle: "Simulasikan 2 request paralel pada t=0ms untuk melihat keunggulan konstrain UNIQUE webhook_events",
+    title: "Idempotensi ACID: 1 Transaksi PostgreSQL RPC vs 2 Request HTTP Terpisah",
+    subtitle: "Mengapa webhook_events & mutasi tasks WAJIB satu transaksi ACID via rpc() agar mutasi gagal tidak hilang",
     component: <IdempotencyUniqueLockAnimator />,
   },
   "3-2": {
     key: "webhook-playground-tester",
-    title: "Simulator Pengujian End-to-End (Opsi A): Signer HMAC + Replay + Generator cURL",
-    subtitle: "Rakit payload, hitung signature HMAC SHA-256 asli, uji 401/200/deduplicated & salin cURL-nya",
+    title: "Simulator Uji Gagal Wajib (Penilaian): Signed ${timestamp}.${rawBody} & Replay",
+    subtitle: "Uji 401 signature salah, 401 timestamp kadaluwarsa/diubah, 200 valid, & 200 deduplicated + salin cURL",
     component: <WebhookPlaygroundTesterAnimator />,
   },
 };
@@ -1617,9 +1618,9 @@ const AI_AGENT_WORKFLOW: Record<
       stepBorder: "border-emerald-100 dark:border-zinc-800",
       stepBadge: "bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300",
     },
-    step1: "Pilih Jalur Bertahap (5 Tahap Terarah) untuk membangun backend otomasi secara inkremental pada proyek Snowballing Anda, lalu salin prompt ke panel AI Agent IDE.",
-    step2: "AI Agent otomatis memeriksa nomor migrasi terakhir, merakit <NN>_cron_and_webhooks.sql & menggabung crons ke vercel.json sin1, menyiapkan helper SUPABASE_SECRET_KEY, Route Handler Cron, verifikasi HMAC tahan RangeError, lock idempotensi 23505, filter Arsip /tasks, dan skrip uji Node.",
-    step3: "Jalankan SQL migrasi di Supabase, uji endpoint Cron lewat cURL (401 vs 200), jalankan `node scripts/test-webhook.mjs` (401, 200, & deduplicated replay), lalu sinkronkan secrets ke Vercel Dashboard dan uji live URL.",
+    step1: "Ikuti Jalur Bertahap (5 Tahap Terurut): (1) Cron sederhana ber-batch, (2) Pengamanan CRON_SECRET + Pengecualian Proxy + server-only, (3) Webhook HMAC 32-byte (/^\\d+$/, /^[0-9a-f]{64}$/i, ${timestamp}.${rawBody}), (4) Idempotensi ACID 1-transaksi RPC, dan (5) 7 Skenario Uji Wajib.",
+    step2: "AI Agent otomatis mengecek paket server-only & nomor migrasi terakhir, merakit <NN>_cron_and_webhooks.sql (fungsi RPC process_task_webhook dengan status processed/duplicate/needs_review & 500 ROLLBACK), menjaga sin1 di vercel.json, memasang src/utils/supabase/admin.ts (SUPABASE_SECRET_KEY) + HMAC 32-byte timingSafeEqual, serta UI Arsip & scripts/test-webhook.mjs.",
+    step3: "Jalankan SQL migrasi di Supabase, lalu buktikan kelulusan 7 Skenario Uji Wajib via cURL Cron (401/200) & 'node --env-file=.env.local scripts/test-webhook.mjs' (401 sig cacat/pendek & timestamp, 200 valid/duplicate/needs_review, & 500 rollback tanpa menyisakan baris di webhook_events) serta verifikasi di Vercel.",
   },
 };
 
@@ -1999,21 +2000,9 @@ export default function ModuleDetailPage() {
                         <h4 className="text-xs md:text-sm font-bold text-zinc-900 dark:text-zinc-100 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">
                           {point.title}
                         </h4>
-                        <p className="text-xs text-zinc-600 dark:text-zinc-300 leading-relaxed font-normal mt-1.5">
-                          {point.desc.split(/(`[^`]+`)/g).map((part, pIdx) => {
-                            if (part.startsWith("`") && part.endsWith("`")) {
-                              return (
-                                <code
-                                  key={pIdx}
-                                  className="px-1.5 py-0.5 rounded text-[11px] font-mono font-semibold bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 border border-indigo-500/20"
-                                >
-                                  {part.slice(1, -1)}
-                                </code>
-                              );
-                            }
-                            return part;
-                          })}
-                        </p>
+                        <div className="text-xs text-zinc-600 dark:text-zinc-300 leading-relaxed font-normal mt-1.5">
+                          {formatInlineText(point.desc)}
+                        </div>
                       </div>
 
                       {point.keywords && point.keywords.length > 0 && (
@@ -2308,9 +2297,12 @@ export default function ModuleDetailPage() {
                           </div>
                         </div>
 
-                        {/* Diagram & Grafik Proses Always-Visible untuk Teori Mendalam Modul 13 */}
+                        {/* Diagram & Grafik Proses Always-Visible untuk Modul 13 & Modul 14 */}
                         {currentModule.id === 13 && (
                           <Module13PillarDiagrams pillarIndex={sIdx} />
+                        )}
+                        {currentModule.id === 14 && (
+                          <Module14PillarDiagrams pillarIndex={sIdx} />
                         )}
 
                         {/* Subpoints */}

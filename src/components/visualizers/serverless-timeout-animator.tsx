@@ -6,33 +6,34 @@ import { Clock, Play, RotateCcw, Skull, Zap, AlertTriangle, CheckCircle2, Server
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 
-type Mode = "daemon" | "cron";
+type Mode = "daemon" | "monolith_cron" | "batch_cron";
 
 export function ServerlessTimeoutAnimator() {
-  const [mode, setMode] = useState<Mode>("daemon");
+  const [mode, setMode] = useState<Mode>("batch_cron");
   const [isRunning, setIsRunning] = useState(false);
   const [elapsedMs, setElapsedMs] = useState(0);
   const [status, setStatus] = useState<"idle" | "running" | "killed" | "slept">("idle");
 
+  // Simulasi dipercepat agar mahasiswa melihat batas timeout Vercel Functions (skala representatif)
   useEffect(() => {
     if (!isRunning) return;
 
     const interval = setInterval(() => {
       setElapsedMs((prev) => {
         const next = prev + 250;
-        if (mode === "cron" && next >= 750) {
+        if (mode === "batch_cron" && next >= 900) {
           setIsRunning(false);
           setStatus("slept");
-          return 750;
+          return 900;
         }
-        if (mode === "daemon" && next >= 10000) {
+        if ((mode === "daemon" || mode === "monolith_cron") && next >= 10000) {
           setIsRunning(false);
           setStatus("killed");
           return 10000;
         }
         return next;
       });
-    }, 80);
+    }, 75);
 
     return () => clearInterval(interval);
   }, [isRunning, mode]);
@@ -67,11 +68,11 @@ export function ServerlessTimeoutAnimator() {
               <Clock className="w-4 h-4" />
             </span>
             <h4 className="font-bold text-sm sm:text-base">
-              Siklus Hidup Container Serverless: Daemon Loop vs Event-Driven Cron
+              Timeout Cron = Vercel Functions: Daemon vs Monolith 50.000 Baris vs Batch Cron
             </h4>
           </div>
           <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
-            Amati mengapa <code>setInterval()</code> terbunuh pada batas timeout Vercel (10s Hobby), sedangkan Vercel Cron bangun singkat lalu tidur kembali.
+            Cron &amp; Schedules memanggil Function HTTP biasa sehingga <strong>tidak memperpanjang batas timeout</strong> (sama persis dengan batas Vercel Functions, maks. 300s Hobby / 800s Pro dengan Fluid Compute). Pekerjaan besar wajib dipecah per batch!
           </p>
         </div>
 
@@ -86,36 +87,47 @@ export function ServerlessTimeoutAnimator() {
           }`}
         >
           {status === "idle" && "Container Idle (0ms)"}
-          {status === "running" && `Eksekusi: ${(elapsedMs / 1000).toFixed(1)}s`}
+          {status === "running" && "Menjalankan Eksekusi..."}
           {status === "killed" && "504 FUNCTION_INVOCATION_TIMEOUT"}
-          {status === "slept" && "200 OK • Freeze Container (750ms)"}
+          {status === "slept" && "200 OK • Selesai Per Batch (900ms)"}
         </Badge>
       </div>
 
       {/* Mode Switcher */}
       <div className="flex flex-wrap items-center justify-between gap-3 bg-zinc-50 dark:bg-zinc-950/60 p-3 rounded-xl border border-zinc-200 dark:border-zinc-800">
-        <div className="inline-flex rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 p-0.5 text-xs">
+        <div className="inline-flex flex-wrap rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 p-0.5 text-xs">
           <button
             type="button"
             onClick={() => handleSwitchMode("daemon")}
-            className={`px-3 py-1.5 rounded-md font-semibold cursor-pointer transition-colors ${
+            className={`px-2.5 py-1.5 rounded-md font-semibold cursor-pointer transition-colors ${
               mode === "daemon"
                 ? "bg-rose-600 text-white"
                 : "text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100"
             }`}
           >
-            ❌ Anti-Pattern: setInterval() Loop
+            ❌ setInterval() Loop
           </button>
           <button
             type="button"
-            onClick={() => handleSwitchMode("cron")}
-            className={`px-3 py-1.5 rounded-md font-semibold cursor-pointer transition-colors ${
-              mode === "cron"
+            onClick={() => handleSwitchMode("monolith_cron")}
+            className={`px-2.5 py-1.5 rounded-md font-semibold cursor-pointer transition-colors ${
+              mode === "monolith_cron"
+                ? "bg-amber-600 text-white"
+                : "text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100"
+            }`}
+          >
+            ⚠️ Cron Tanpa Batch (50k Row)
+          </button>
+          <button
+            type="button"
+            onClick={() => handleSwitchMode("batch_cron")}
+            className={`px-2.5 py-1.5 rounded-md font-semibold cursor-pointer transition-colors ${
+              mode === "batch_cron"
                 ? "bg-emerald-600 text-white"
                 : "text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100"
             }`}
           >
-            ✅ Pola Benar: Vercel Cron Wakeup
+            ✅ Cron + Batch (.limit(100))
           </button>
         </div>
 
@@ -128,7 +140,7 @@ export function ServerlessTimeoutAnimator() {
             className="text-xs font-bold h-8 cursor-pointer gap-1.5 bg-indigo-600 hover:bg-indigo-700 text-white"
           >
             <Play className="w-3.5 h-3.5" />
-            <span>{isRunning ? "Sedang Berjalan..." : "Picu Fungsi"}</span>
+            <span>{isRunning ? "Sedang Berjalan..." : "Simulasikan Eksekusi"}</span>
           </Button>
           <Button
             type="button"
@@ -149,14 +161,13 @@ export function ServerlessTimeoutAnimator() {
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold uppercase tracking-wider text-zinc-500 flex items-center gap-1.5">
               <Server className="w-3.5 h-3.5 text-indigo-500" />
-              Status Serverless Function Container
+              Batas Durasi Vercel Function Container
             </span>
             <span className="font-mono text-xs font-bold text-zinc-700 dark:text-zinc-300">
-              {(elapsedMs / 1000).toFixed(2)}s / 10.00s Limit
+              {Math.round(progressPct)}% dari Max Duration Limit
             </span>
           </div>
 
-          {/* Progress Bar */}
           <div className="space-y-1.5">
             <div className="h-3.5 w-full rounded-full bg-zinc-200 dark:bg-zinc-800 overflow-hidden p-0.5">
               <motion.div
@@ -165,22 +176,21 @@ export function ServerlessTimeoutAnimator() {
                     ? "bg-rose-600"
                     : status === "slept"
                     ? "bg-emerald-500"
-                    : mode === "daemon"
-                    ? "bg-amber-500"
-                    : "bg-indigo-500"
+                    : mode === "batch_cron"
+                    ? "bg-indigo-500"
+                    : "bg-amber-500"
                 }`}
                 animate={{ width: `${progressPct}%` }}
                 transition={{ duration: 0.1 }}
               />
             </div>
             <div className="flex justify-between text-[10px] font-mono text-zinc-400">
-              <span>0s (Cold/Warm Start)</span>
-              <span>5s</span>
-              <span className="text-rose-500 font-bold">10s (Hard Timeout Hobby)</span>
+              <span>0s (Invocation Start)</span>
+              <span>Sama dgn Function HTTP Biasa</span>
+              <span className="text-rose-500 font-bold">Max Duration Hit ➔ Kill!</span>
             </div>
           </div>
 
-          {/* Live Status Card */}
           <AnimatePresence mode="wait">
             {status === "idle" && (
               <motion.div
@@ -189,7 +199,7 @@ export function ServerlessTimeoutAnimator() {
                 animate={{ opacity: 1 }}
                 className="p-3 rounded-lg border border-dashed border-zinc-300 dark:border-zinc-700 text-xs text-zinc-500 dark:text-zinc-400"
               >
-                Tekan tombol <strong>Picu Fungsi</strong> untuk melihat perbedaan umur eksekusi di Vercel Serverless.
+                Pilih skenario lalu klik <strong>Simulasikan Eksekusi</strong> untuk membandingkan daemon loop, pekerjaan berat tanpa batch, dan batch processing.
               </motion.div>
             )}
             {status === "running" && (
@@ -202,8 +212,10 @@ export function ServerlessTimeoutAnimator() {
                 <Zap className="w-4 h-4 animate-pulse shrink-0" />
                 <span>
                   {mode === "daemon"
-                    ? "Fungsi menahan thread untuk menunggu jadwal setInterval() berikutnya — timer timeout terus menyala!"
-                    : "Vercel Cron membangunkan endpoint GET /api/cron/archive-tasks ➔ menjalankan 1 batch SQL ➔ bersiap selesai."}
+                    ? "Fungsi menunggu setInterval() di memori — container dihentikan paksa saat menyentuh batas durasi!"
+                    : mode === "monolith_cron"
+                    ? "Loop memproses 50.000 baris satu per satu di dalam 1 invocation — mendekati batas durasi Function (tanpa extra timeout untuk Cron)!"
+                    : "Mengambil 1 batch (100 ID terlama yang is_archived = false) -> 1 batch SQL UPDATE -> selesai cepat!"}
                 </span>
               </motion.div>
             )}
@@ -216,9 +228,11 @@ export function ServerlessTimeoutAnimator() {
               >
                 <Skull className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
                 <div>
-                  <div className="font-bold">Container Dimatikan Paksa (SIGTERM / 504 Timeout)!</div>
+                  <div className="font-bold">504 Function Timeout — Cron Tidak Memperpanjang Durasi &amp; Tidak Di-Retry!</div>
                   <p className="mt-0.5 text-[11px] opacity-90">
-                    Seluruh timer <code>setInterval</code> di RAM ikut musnah saat container dibekukan. Arsitektur daemon di dalam Route Handler tidak pernah bertahan di lingkungan serverless.
+                    {mode === "daemon"
+                      ? "Timer setInterval di RAM ikut musnah saat container dimatikan/freeze."
+                      : "Meski dijalankan lewat Vercel Cron/Schedule, batas durasinya identik dengan Vercel Functions. Jika gagal timeout, Vercel TIDAK otomatis mengulangnya!"}
                   </p>
                 </div>
               </motion.div>
@@ -232,9 +246,9 @@ export function ServerlessTimeoutAnimator() {
               >
                 <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
                 <div>
-                  <div className="font-bold">Eksekusi Tuntas dalam 750ms • Biaya Komputasi Minimal!</div>
+                  <div className="font-bold">Eksekusi Batch Tuntas Cepat &amp; Idempoten!</div>
                   <p className="mt-0.5 text-[11px] opacity-90">
-                    Container langsung mengembalikan <code>200 OK</code> dan kembali tidur (scale-to-zero). Tugas jadwal berikutnya diserahkan ke infrastruktur Vercel Cron Scheduler di luar Node.js.
+                    Dengan membatasi batch (<code>.limit(100)</code>) dan memfilter hanya <code>is_archived = false</code>, pekerjaan jauh di bawah batas timeout Function serta aman bila terpicu ulang.
                   </p>
                 </div>
               </motion.div>
@@ -245,34 +259,38 @@ export function ServerlessTimeoutAnimator() {
         {/* Code Comparison Box */}
         <div className="md:col-span-5 p-4 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-950 text-zinc-100 font-mono text-[11px] space-y-2.5">
           <div className="flex items-center justify-between text-[10px] text-zinc-400 pb-2 border-b border-zinc-800">
-            <span>{mode === "daemon" ? "route.ts (SALAH ❌)" : "vercel.json + route.ts (BENAR ✅)"}</span>
-            <span>Stateless Rule</span>
+            <span>
+              {mode === "daemon"
+                ? "route.ts (SALAH ❌)"
+                : mode === "monolith_cron"
+                ? "route.ts (RAWAN TIMEOUT ⚠️)"
+                : "route.ts (BATCH + IDEMPOTEN ✅)"}
+            </span>
+            <span>Duration Limit</span>
           </div>
           {mode === "daemon" ? (
-            <pre className="leading-relaxed text-rose-300 whitespace-pre-wrap">{`// ❌ Jangan pernah menaruh timer daemon
-// di dalam Serverless Route Handler!
+            <pre className="leading-relaxed text-rose-300 whitespace-pre-wrap">{`// ❌ Timer di RAM mati saat freeze/timeout
 export async function GET() {
-  setInterval(async () => {
-    await archiveOldTasks();
-  }, 60_000);
-
-  // Container langsung freeze setelah respons
-  // atau meledak 504 Timeout jika ditahan!
+  setInterval(() => archiveAll(), 60_000);
+  return NextResponse.json({ ok: true });
+}`}</pre>
+          ) : mode === "monolith_cron" ? (
+            <pre className="leading-relaxed text-amber-300 whitespace-pre-wrap">{`// ⚠️ Rawan timeout! Cron mewarisi limit Function
+const { data } = await supabase.from("tasks").select("*");
+for (const row of data) {
+  await supabase.from("tasks").update(...); // N+1 loop!
 }`}</pre>
           ) : (
-            <pre className="leading-relaxed text-emerald-300 whitespace-pre-wrap">{`// ✅ Jadwal disimpan di Cloud (vercel.json)
-{
-  "crons": [
-    { "path": "/api/cron/archive-tasks",
-      "schedule": "0 17 * * *" }
-  ]
-}
-// Endpoint hanya bangun <1 detik, eksekusi
-// 1 batch SQL ke Supabase, lalu 200 OK.`}</pre>
+            <pre className="leading-relaxed text-emerald-300 whitespace-pre-wrap">{`// ✅ Ambil max 100 ID -> 1 batch update idempoten
+const { data: candidates } = await supabase
+  .from("tasks").select("id")
+  .eq("status", "done").eq("is_archived", false)
+  .lte("updated_at", cutoffIso).limit(100);
+// Update .in("id", ids).eq("is_archived", false)`}</pre>
           )}
           <div className="pt-2 border-t border-zinc-800 flex items-start gap-1.5 text-[10px] text-amber-300">
             <AlertTriangle className="w-3.5 h-3.5 shrink-0 mt-0.5" />
-            <span>Catatan: Fungsi serverless tidak menjaga state RAM maupun interval antar-request.</span>
+            <span>Jika butuh proses &gt; maxDuration, pecah per batch atau offload ke Queue/Workflow.</span>
           </div>
         </div>
       </div>

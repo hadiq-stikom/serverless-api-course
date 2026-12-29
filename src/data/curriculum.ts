@@ -12656,182 +12656,185 @@ Saya sedang memantau aplikasi saya yang baru di-deploy di Vercel. Jika saya mene
     worldId: "world-2",
     worldTitle: "Dunia 2: Rich UI, Media & Real-time",
     weekNumber: 14,
-    title: "Otomasi Serverless, Vercel Cron Jobs & Arsitektur Webhooks",
-    subtitle: "Mengatasi limitasi timeout serverless dengan tugas terjadwal Vercel Cron (vercel.json), proteksi CRON_SECRET, verifikasi kriptografis Webhook HMAC SHA-256, dan idempotensi transaksi PostgreSQL.",
-    cpmk: "Mahasiswa mampu merancang dan mengimplementasikan sistem otomatisasi backend terjadwal berbasis Vercel Cron Jobs, mengelola akses server-only SUPABASE_SECRET_KEY, membangun Webhook Receiver aman berbasis verifikasi HMAC SHA-256 + anti-replay timestamp, serta menjamin idempotensi transaksi di PostgreSQL.",
+    title: "Otomasi Serverless, Vercel Schedules/Cron & Arsitektur Webhooks",
+    subtitle: "Mengatasi limitasi durasi serverless dengan Vercel Cron Jobs (legacy) / Vercel Schedules, proteksi CRON_SECRET, HMAC SHA-256 terikat timestamp, dan idempotensi ACID PostgreSQL RPC.",
+    cpmk: "Mahasiswa mampu merancang otomatisasi backend terjadwal pada Vercel (memahami Cron Jobs legacy & Vercel Schedules, batas durasi Vercel Functions dengan batching, serta idempotensi cron), mengamankan endpoint dengan CRON_SECRET & SUPABASE_SECRET_KEY, memverifikasi Webhook HMAC SHA-256 mengikat timestamp, serta menjamin idempotensi transaksional ACID via PostgreSQL RPC dan uji kegagalan.",
     cpmkPoints: [
       {
         code: "CPMK 14.1",
-        badge: "Timeout & Vercel Cron",
-        title: "Mengatasi Limitasi Serverless Timeout dengan Jadwal Cron",
-        desc: "Menganalisis mengapa loop `setInterval()` gagal pada fungsi serverless yang stateless, mengonversi jadwal 5-field Cron (UTC ke WIB) sesuai batas paket **Vercel Hobby** (maks. 1x/hari), serta menggabungkan `crons` ke `vercel.json` tanpa menghapus `regions: [\"sin1\"]`.",
-        keywords: ["Execution Timeout", "Vercel Cron", "UTC ke WIB", "vercel.json sin1"]
+        badge: "Timeout, Schedules & Batching",
+        title: "Mengatasi Timeout Serverless dengan Jadwal & Pemrosesan Batch",
+        desc: "Memahami bahwa **Vercel Cron Jobs** (fitur legacy `crons` `GET`) digantikan **Vercel Schedules** (`schedules`), menyadari Cron **tidak memperpanjang timeout** karena memakai batas durasi **Vercel Functions** sehingga pekerjaan besar wajib dipecah per *batch*, serta mengatur jadwal **Hobby** (maks. 1x/hari, eksekusi kapan saja di dalam jam UTC tersebut) sambil menjaga `regions: [\"sin1\"]`.",
+        keywords: ["Function Timeout Limit", "Batch Processing", "Vercel Schedules", "Within Scheduled Hour"]
       },
       {
         code: "CPMK 14.2",
-        badge: "Proteksi Cron & Secret Key",
-        title: "Mengamankan Endpoint Cron & Eksekusi Lintas-RLS Terkendali",
-        desc: "Memvalidasi header `Authorization: Bearer` terhadap `CRON_SECRET` (termasuk cek env `undefined` & pengecualian `src/proxy.ts`), memakai `await connection()` Next.js 16, serta mengisolasi `SUPABASE_SECRET_KEY` di server untuk eksekusi database tanpa sesi pengguna.",
-        keywords: ["CRON_SECRET", "SUPABASE_SECRET_KEY", "await connection()", "Bypass Proxy"]
+        badge: "CRON_SECRET & Idempotensi Cron",
+        title: "Mengamankan Endpoint Cron, Pengecualian Proxy & Idempotensi",
+        desc: "Memvalidasi `Authorization: Bearer` terhadap `CRON_SECRET` (termasuk guard `undefined`), menerapkan **Pengecualian Proxy** pada `src/proxy.ts` agar tidak di-redirect ke `/login`, memakai `await connection()` dan `SUPABASE_SECRET_KEY`, serta merancang **Cron agar idempoten** karena Vercel tidak me-retry cron gagal namun pemrosesan ganda tetap bisa terjadi.",
+        keywords: ["CRON_SECRET", "Pengecualian Proxy", "No Auto-Retry", "Idempotensi Cron"]
       },
       {
         code: "CPMK 14.3",
-        badge: "Kriptografi HMAC SHA-256",
+        badge: "HMAC Terikat Timestamp",
         title: "Membangun Verifikasi Webhook Tahan Tampering & Replay Attack",
-        desc: "Membedakan pola Push Webhook vs Polling, menjaga integritas byte lewat `await request.text()` sebelum `JSON.parse()`, menghitung HMAC SHA-256 (`node:crypto`), serta mencegah *Timing Attack*, `RangeError`, dan *Replay Attack* lewat `crypto.timingSafeEqual` + jendela timestamp.",
-        keywords: ["Raw Body text()", "HMAC SHA-256", "timingSafeEqual", "Anti-Replay Window"]
+        desc: "Membedakan pola Push Webhook vs Polling, menjaga integritas byte lewat `await request.text()`, mengikat **timestamp ke dalam data yang di-HMAC** (`timestamp.rawBody`) agar header `x-webhook-timestamp` tidak dapat ditukar penyerang, serta memeriksa panjang buffer sebelum `crypto.timingSafeEqual` demi mencegah *Timing Attack* dan `RangeError` 500.",
+        keywords: ["Raw Body text()", "Signed Timestamp+Body", "Buffer Length Check", "Anti-Replay 300s"]
       },
       {
         code: "CPMK 14.4",
-        badge: "Idempotensi & Pengujian E2E",
-        title: "Menjamin Idempotensi Transaksi & Pengujian Deterministik",
-        desc: "Mencegah duplikasi mutasi akibat *At-Least-Once Delivery* memakai kunci unik PostgreSQL `webhook_events` (menangkap kode error `23505` alih-alih `SELECT`-lalu-`INSERT`), dan menguji endpoint lokal maupun produksi memakai generator signature HMAC deterministik.",
-        keywords: ["At-Least-Once", "Unique 23505 Lock", "Deduplikasi", "cURL HMAC Test"]
+        badge: "Transaksi ACID RPC & Uji Gagal",
+        title: "Menjamin Idempotensi Transaksi Tunggal (RPC) & Pembuktian Uji Gagal",
+        desc: "Menyatukan `INSERT webhook_events` dan mutasi bisnis dalam **1 transaksi ACID PostgreSQL** via fungsi `rpc()` (mencegah kehilangan transaksi saat mutasi gagal di tengah *At-Least-Once Delivery*), lalu membuktikan ketahanan sistem lewat pengujian kegagalan (signature salah, panjang cacat, timestamp kedaluwarsa, & kiriman ganda).",
+        keywords: ["ACID PostgreSQL RPC", "Anti-Lost Transaction", "Unique 23505", "Uji Gagal Penilaian"]
       }
     ],
     duration: "150 Menit Lab + 180 Menit Mandiri",
-    xp: 500,
+    xp: 550,
     concepts: {
-      summary: "Fungsi Serverless bersifat stateless, dibatasi Execution Timeout ketat (10–60 detik), dan langsung tidur (scale-to-zero) setelah mengirim respons HTTP. Modul ini memfokuskan ~35% pondasi teori kritis agar ~65% praktek backend Anda aman dari jebakan nyata: Vercel Cron Jobs memicu Route Handler GET terproteksi CRON_SECRET + SUPABASE_SECRET_KEY secara periodik, sementara Webhook Receiver POST memvalidasi raw body dengan HMAC SHA-256, timingSafeEqual aman RangeError, anti-replay timestamp, dan tabel idempotensi PostgreSQL (error 23505) untuk mencegah data ganda akibat retry jaringan.",
+      summary: "Definisi: Otomasi Serverless adalah teknik mengeksekusi pekerjaan latar belakang terjadwal (Cron/Schedules) dan reaksi peristiwa eksternal asinkron (Webhooks) di lingkungan komputasi tanpa server persisten. Modul ini menyeimbangkan ~35% pondasi teori kritis (lengkap dengan definisi & use case tiap konsep) untuk menopang ~65% praktek backend: memahami bahwa Cron tidak memperpanjang timeout Vercel Functions dan tidak di-retry otomatis sehingga wajib di-batch dan dibuat idempoten; mengenal transisi Cron Jobs (legacy) ke Vercel Schedules; mengikat timestamp ke payload HMAC SHA-256; serta menyatukan webhook_events dan mutasi bisnis di 1 transaksi PostgreSQL RPC.",
       points: [
-        { title: "Stateless Timeout & Vercel Cron (vercel.json)", desc: "Mengapa daemon setInterval() terbunuh oleh timeout 10 detik, aturan cron 5-field UTC (0 17 * * * = 00:00 WIB) untuk paket Vercel Hobby, dan penggabungan aman dengan regions sin1." },
-        { title: "Proteksi CRON_SECRET & Bypass Proxy Next.js 16", desc: "Menolak request bot publik tanpa header Bearer valid (termasuk guard jika CRON_SECRET belum diset) serta memastikan src/proxy.ts tidak me-redirect /api/cron ke /login." },
-        { title: "Akses Server-Only SUPABASE_SECRET_KEY", desc: "Cron dan Webhook berjalan tanpa cookie pengguna (auth.uid() = NULL) sehingga memerlukan helper admin server-only sb_secret_... dengan persistSession: false." },
-        { title: "Push Webhook vs Polling & Raw Body Integrity", desc: "Menerima event seketika (melanjutkan konsep webhook asinkron Modul 10) serta wajib membaca await request.text() sebelum JSON.parse() agar hash HMAC tidak rusak." },
-        { title: "Pertahanan timingSafeEqual & Anti-Replay", desc: "Memeriksa panjang buffer sebelum crypto.timingSafeEqual agar terhindar dari crash 500 RangeError sekaligus membatasi umur header timestamp (maks. 300 detik)." },
-        { title: "Idempotensi Atomik PostgreSQL (Error 23505)", desc: "Menangkap konstrain UNIQUE pada tabel webhook_events agar pengiriman ulang (At-Least-Once Retries) mengembalikan 200 OK { deduplicated: true } tanpa mutasi ganda." }
+        { title: "Durasi Function, Batching & Vercel Schedules", desc: "Definisi batas durasi Cron yang identik dengan Vercel Functions (tidak diperpanjang), keharusan memecah pekerjaan per batch, serta pembaruan dari Cron Jobs (legacy GET) ke Vercel Schedules." },
+        { title: "Presisi Jam Hobby & Cron Tanpa Auto-Retry", desc: "Pada paket Hobby, Cron berjalan maks. 1x/hari kapan saja di dalam jam UTC yang dijadwalkan, tidak diulang otomatis jika gagal, namun tetap butuh idempotensi karena potensi eksekusi ganda." },
+        { title: "CRON_SECRET, Pengecualian Proxy & SUPABASE_SECRET_KEY", desc: "Melindungi rute /api/cron yang dikecualikan dari redirect HTML src/proxy.ts memakai Bearer guard serta mengakses database lintas-RLS melalui helper server-only sb_secret_...." },
+        { title: "Push Webhook, Raw Body & HMAC Terikat Timestamp", desc: "Wajib membaca await request.text() dan menandatangani `${timestamp}.${rawBody}` agar penyerang tidak dapat memanipulasi spasi JSON maupun mengganti header timestamp." },
+        { title: "timingSafeEqual + Length Guard + Anti-Replay", desc: "Selalu memeriksa kesamaan panjang Buffer sebelum memanggil crypto.timingSafeEqual (mencegah HTTP 500 RangeError) dan menolak timestamp di luar toleransi 300 detik." },
+        { title: "Idempotensi Transaksional ACID (1 Fungsi RPC) & Uji Gagal", desc: "Menyatukan INSERT webhook_events dan mutasi tasks dalam satu transaksi PostgreSQL RPC agar kegagalan mutasi otomatis me-rollback lock, plus pembuktian 401/deduplikasi lewat uji gagal." }
       ],
-      diagramNote: "Arsitektur Otomasi Serverless Dua Jalur: (1) Vercel Cron Scheduler -> GET /api/cron/archive-tasks (Bearer CRON_SECRET) -> SUPABASE_SECRET_KEY Archive Tasks -> automation_logs; (2) External Event -> POST /api/webhooks/tasks (Raw Body + HMAC SHA-256 + Timestamp) -> Atomic Lock webhook_events (23505) -> Mutasi Tasks Idempoten.",
+      diagramNote: "Arsitektur Otomasi Serverless Aman: (1) Vercel Schedules / Legacy Cron -> Pengecualian src/proxy.ts -> GET /api/cron/archive-tasks (CRON_SECRET + Batch 100 + Idempoten + SUPABASE_SECRET_KEY); (2) Push Event -> POST /api/webhooks/tasks (Raw text() + HMAC(`${ts}.${rawBody}`) + Length Guard + Window 300s) -> 1 Transaksi ACID RPC process_task_webhook() (webhook_events + tasks).",
       deepDiveSections: [
         {
-          title: "Pilar 1: Limitasi Timeout Serverless & Arsitektur Vercel Cron Jobs",
+          title: "Pilar 1: Timeout Serverless, Batching & Evolusi Vercel Cron ➔ Schedules",
           badge: "Time-Bounded Compute",
-          content: "Pada server tradisional (VPS/VM), aplikasi Node.js hidup terus-menerus di memori sehingga pustaka seperti `node-cron` atau `setInterval()` dapat menunggu jadwal berikutnya di RAM. Sebaliknya, pada platform Serverless seperti Vercel, **setiap fungsi bersifat ephemeral (hidup singkat) dan stateless**.\n\nUntuk memicu pekerjaan rutin di cloud tanpa menyewa server 24 jam, jadwal dipindahkan keluar dari kode Node.js ke infrastruktur penjadwal **Vercel Cron Jobs** (`vercel.json`) yang membangunkan endpoint Anda lewat HTTP GET secara periodik.",
+          content: "**Definisi**: Dalam arsitektur **Serverless**, kode aplikasi tidak menyala 24 jam seperti komputer biasa, melainkan baru dihidupkan sementara oleh cloud saat ada permintaan HTTP masuk (*stateless* — tidak menyimpan ingatan atau timer di RAM setelah selesai) lalu langsung dimatikan kembali.\n\n**Execution Timeout** adalah batas waktu maksimal satu kali pemanggilan fungsi tersebut sebelum dihentikan paksa oleh Vercel, sedangkan **Scheduled Trigger (Vercel Cron / Vercel Schedules)** adalah layanan alarm eksternal di cloud yang rutin membangunkan endpoint API Anda sesuai jadwal.\n\n**Use Case Nyata**: Pada proyek pengelola tugas kita (*The Serverless Odyssey*), mahasiswa tidak perlu menyewa server VPS mahal yang hidup seharian penuh hanya untuk membersihkan tugas lama. Cukup pasang jadwal malam untuk mengarsipkan tugas `done` yang berumur lebih dari 7 hari, mengirim ringkasan harian, atau menghapus log kedaluwarsa otomatis di latar belakang.",
           subpoints: [
             {
-              label: "Stateless Container Lifecycle: Mengapa setInterval() Gagal di Serverless",
-              text: "1. **Batas Eksekusi Ketat (Execution Timeout)**: Pada paket Vercel Hobby, fungsi serverless dimatikan paksa oleh platform jika berjalan lebih dari **10 detik** (status HTTP `504 FUNCTION_INVOCATION_TIMEOUT`).\n\n2. **Pembekuan Container** (*Container Freeze*): Begitu Route Handler mengembalikan `NextResponse.json(...)`, CPU container langsung dibekukan (*frozen*) hingga mati (*scale-to-zero*), sehingga timer `setInterval()` di dalam memori ikut musnah.\n\n3. **Solusi Event-Driven Scheduler**: Pisahkan **jadwal waktu** dari **kode pekerja**. Scheduler cloud menyimpan jadwal lalu mengirim permintaan HTTP singkat yang tuntas dalam < 1 detik.",
-              code: `// ❌ ANTI-PATTERN di Vercel Serverless (TIDAK AKAN BERTAHAN)
+              label: "Cron Tidak Memperpanjang Timeout: Sama Dengan Vercel Functions + Wajib Batching",
+              text: "1. **Definisi**: **Function Execution Timeout** adalah batas durasi maksimal sebuah eksekusi kode di Vercel (misalnya pada runtime *Fluid Compute*, paket Hobby memiliki batas maksimal hingga **300 detik** dan paket Pro hingga **800 detik**, atau lebih singkat sesuai pengaturan `maxDuration`). Menjalankan suatu rute lewat Vercel Cron atau Schedules **TIDAK memberikan perpanjangan waktu khusus** — batas durasinya sama persis dengan Vercel Function biasa. Sementara itu, **Batching** adalah teknik membagi pekerjaan data raksasa menjadi potongan-potongan kecil terkendali agar tiap pemanggilan selalu selesai jauh di bawah batas timeout.\n\n2. **Use Case**: Bayangkan jika di akhir tahun tabel `tasks` berisi 80.000 tugas status `done` yang harus diarsipkan. Jika kode menarik dan meng-update semuanya dalam satu panggilan tanpa batas, eksekusi berisiko menyentuh batas timeout dan mati paksa (`504 Timeout`) di tengah jalan. Sebaliknya, dengan mengambil potongan kecil per **batch** (misal `.limit(100)` tugas terlama per eksekusi) atau memindahkan pekerjaan berat ke *Queue / Workflow*, proses tuntas dalam ratusan milidetik.\n\n3. **Alasan** `setInterval()` **Gagal Total**: Karena fungsi serverless langsung dibekukan (*container freeze*) setelah mengirim respons HTTP, timer `setInterval()` di dalam memori Node.js ikut mati seketika; dan bila beberapa instance menyala bersamaan, tugas malah berjalan ganda tidak terkendali.",
+              code: `// ❌ SALAH 1: setInterval mati saat container freeze
 export async function GET() {
-  setInterval(async () => {
-    await archiveOldTasks(); // Ikut mati saat container freeze / timeout 10s!
-  }, 60_000);
+  setInterval(() => archiveAll(), 60_000);
   return NextResponse.json({ started: true });
 }
 
-// ✅ POLA BENAR: Endpoint pekerja singkat dipanggil oleh Vercel Cron Scheduler
-export async function GET(request: NextRequest) {
-  await connection();
-  // Validasi CRON_SECRET -> 1 batch SQL cepat -> langsung 200 OK!
-  return NextResponse.json({ ok: true, archivedCount: 4 });
-}`,
-              language: "typescript",
-              caption: "Perbandingan anti-pattern daemon timer lokal vs pola pekerja serverless stateless."
-            },
-            {
-              label: "Anatomi 5-Field Cron Expression, Zona Waktu UTC ➔ WIB & Batas Paket Hobby",
-              text: "1. **Struktur 5 Kolom Standar**: Format ekspresi cron adalah `Menit (0-59)` `Jam (0-23)` `Tanggal (1-31)` `Bulan (1-12)` `Hari (0-6, 0 = Minggu)`.\n\n2. **Jebakan Zona Waktu UTC**: Vercel Cron **selalu berjalan dalam zona UTC**, bukan WIB (`UTC+7`). Jika Anda ingin tugas diarsipkan tepat tengah malam **00:00 WIB**, jam UTC yang ditulis adalah `0 17 * * *` (`17:00 UTC + 7 jam = 00:00 WIB`).\n\n3. **Limitasi Keras Akun Vercel Hobby**: Paket gratis Hobby hanya mengizinkan setiap cron berjalan **maksimal 1x per hari** (dengan toleransi jendela eksekusi ±59 menit) dan **total maksimal 2 cron job aktif** per proyek. Memasang `*/5 * * * *` (tiap 5 menit) pada akun Hobby akan **membuat deployment Vercel gagal ditolak saat build**!",
-              code: `// Contoh Jadwal Cron Valid untuk Paket Vercel Hobby (<= 1x per hari):
-"0 17 * * *"  // ✅ Valid (Setiap hari 17:00 UTC = 00:00 WIB tengah malam)
-"0 0 * * *"   // ✅ Valid (Setiap hari 00:00 UTC = 07:00 WIB pagi)
-"0 2 * * 1"   // ✅ Valid (Setiap Senin 02:00 UTC = 09:00 WIB)
+// ❌ SALAH 2: Memproses puluhan ribu baris sekaligus (Cron tidak memperpanjang timeout!)
+// ⚠️ Bisa terkena batas durasi Vercel Functions (504 Timeout)!
 
-// Contoh yang DITOLAK Build Vercel Hobby (Hanya untuk Pro Plan):
-"*/5 * * * *" // ❌ DITOLAK HOBBY: Memicu > 1x/hari (288x/hari)
-"0 * * * *"   // ❌ DITOLAK HOBBY: Memicu setiap jam (24x/hari)`,
-              language: "text",
-              caption: "Referensi ekspresi cron UTC ➔ WIB yang lolos validasi Vercel Hobby Plan."
+// ✅ BENAR: Ambil 1 batch kecil (.limit(100)) agar tuntas dalam ratusan milidetik
+const { data: batch } = await supabase
+  .from("tasks")
+  .select("id")
+  .eq("status", "done")
+  .eq("is_archived", false)
+  .lte("updated_at", cutoffIso)
+  .limit(100);`,
+              language: "typescript",
+              caption: "Penerapan batch limit karena Cron memakai batas durasi yang sama dengan Vercel Functions."
             },
             {
-              label: "Menggabungkan Konfigurasi crons ke vercel.json Tanpa Menghapus sin1",
-              text: "1. **Prinsip Snowballing Berkelanjutan**: Pada Modul 13, Anda sudah membuat `vercel.json` berisi `\"regions\": [\"sin1\"]` agar Serverless Function berada satu lokasi geografis (*co-located*) dengan database Supabase di Singapura.\n\n2. **Bahaya Overwrite Utuh**: Jika Anda menimpa isi `vercel.json` hanya dengan blok `\"crons\"`, Vercel akan mengembalikan seluruh fungsi aplikasi Anda ke region default `iad1` (US East Amerika Serikat), menambah penalti latensi ratusan milidetik!\n\n3. **Merge Hybrid**: Pertahankan `\"regions\": [\"sin1\"]` berdampingan dengan array `\"crons\"` di tingkat root objek JSON.",
-              code: `// vercel.json (Letakkan / perbarui di root repository)
+              label: "Vercel Cron Jobs (Legacy) vs Vercel Schedules (Modern) & Presisi Jam Hobby",
+              text: "1. **Definisi**: **Vercel Cron Jobs** (blok `crons` di `vercel.json`) adalah fitur penjadwalan klasik Vercel yang **kini berstatus legacy** dan selalu memanggil route via HTTP `GET` berdasarkan zona waktu global **UTC** (*Coordinated Universal Time*). Pengganti resminya untuk pekerjaan baru adalah **Vercel Schedules** (blok `schedules` di `vercel.json`), yang mendukung penentuan *timezone* lokal per jadwal, tombol *Pause/Enable/Trigger* dari dashboard tanpa redeploy, dukungan Preview branches, dan riwayat eksekusi (*Execution History*).\n\n2. **Use Case**: Mahasiswa yang baru belajar cukup menulis array `crons` 5-kolom (`Menit Jam Tanggal Bulan Hari`) untuk tugas bersih-bersih harian pukul **00:00 WIB**. Saat masuk tim produksi yang membutuhkan kontrol pause mendadak di dashboard atau ingin menjadwalkan pukul `08:00 Asia/Jakarta` tanpa menghitung selisih `+7 jam` UTC manual, tim bermigrasi ke **Vercel Schedules**.\n\n3. **Aturan Tegas Paket Hobby** (*Within The Scheduled Hour*): Paket gratis Hobby hanya mengizinkan setiap jadwal berjalan **maksimal 1x/hari** (ekspresi per menit/jam seperti `*/5 * * * *` membuat deploy ditolak!), dan Vercel mengeksekusinya **kapan saja di dalam jam UTC yang dijadwalkan** (contoh: `0 17 * * *` berarti berjalan di antara `17:00` hingga `17:59 UTC`, atau `00:00–00:59 WIB`).",
+              code: `// Perbandingan Ekspresi 5-Field (UTC) & Jadwal Hobby:
+"0 17 * * *"  // ✅ Valid Hobby: jalan 1x/hari kapan saja di rentang 17:00–17:59 UTC (00:00–00:59 WIB)
+"0 0 * * *"   // ✅ Valid Hobby: jalan 1x/hari kapan saja di rentang 00:00–00:59 UTC (07:00–07:59 WIB)
+"0 2 * * 1"   // ✅ Valid Hobby: tiap Senin kapan saja di rentang 02:00–02:59 UTC (09:00–09:59 WIB)
+
+"*/5 * * * *" // ❌ DITOLAK HOBBY saat deploy (hanya tersedia di Pro / Enterprise)`,
+              language: "text",
+              caption: "Konversi 5-field UTC ke jendela jam WIB sesuai aturan resmi paket Vercel Hobby."
+            },
+            {
+              label: "Merge Hybrid vercel.json: Menjaga sin1 + Sintaks crons vs schedules",
+              text: "1. **Definisi**: **Hybrid Configuration** (`vercel.json`) adalah penyatuan properti infrastruktur region fungsi (`regions`) bersama deklarasi penjadwalan (`crons` legacy atau `schedules` modern) dalam satu berkas JSON root.\n\n2. **Use Case**: Pada Modul 13 Anda memasang `\"regions\": [\"sin1\"]` agar Next.js sejajar dengan Supabase Singapore; jika di Modul 14 berkas tersebut ditimpa total hanya dengan blok jadwal, aplikasi kembali ke `iad1` US East (+700ms latency!).\n\n3. **Aturan Transisi Sintaks**: Gunakan `" + `"schedules"` + "` (dengan `" + `"requestMethod": "GET"` + "` bila handler Anda memakai `GET`) untuk proyek baru sesuai rekomendasi Vercel terkini, atau `" + `"crons"` + "` (legacy) yang tetap kompatibel.",
+              code: `// Opsi 1 — Legacy Cron Jobs (tetap didukung):
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "regions": ["sin1"],
   "crons": [
-    {
-      "path": "/api/cron/archive-tasks",
-      "schedule": "0 17 * * *"
-    }
+    { "path": "/api/cron/archive-tasks", "schedule": "0 17 * * *" }
   ]
+}
+
+// Opsi 2 — Modern Vercel Schedules (pengganti resmi Cron Jobs):
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "regions": ["sin1"],
+  "schedules": {
+    "archive-done-tasks": {
+      "path": "/api/cron/archive-tasks",
+      "schedule": "0 17 * * *",
+      "requestMethod": "GET"
+    }
+  }
 }`,
               language: "json",
-              caption: "Konfigurasi hybrid vercel.json yang menjaga performa Singapore (sin1) sekaligus mendaftarkan Cron harian."
+              caption: "Cara mempertahankan regions sin1 baik memakai sintaks legacy crons maupun Vercel schedules."
             }
           ],
           comparisonTable: {
-            headers: ["Aspek Arsitektur", "Daemon Server / VPS (node-cron)", "Vercel Serverless Cron (Hobby)"],
+            headers: ["Aspek Penjadwalan", "Vercel Cron Jobs (Legacy)", "Vercel Schedules (Modern Replacement)"],
             rows: [
-              ["Penyimpanan Jadwal", "Di dalam memori RAM proses Node.js yang menyala 24/7", "Di dalam infrastruktur Cloud Scheduler Vercel (vercel.json)"],
-              ["Biaya Saat Tidak Ada Jadwal", "Tetap membayar sewa server idle 24 jam penuh", "0 biaya (Container tidur / scale-to-zero hingga jam eksekusi)"],
-              ["Frekuensi Minimum", "Bisa setiap detik / menit tanpa batasan platform", "Maksimal 1x per hari per cron job (Pro mendukung per menit)"],
-              ["Metode Pemicu Kode", "Callback fungsi JavaScript internal", "HTTP GET Request ke path Route Handler terdaftar"],
-              ["Zona Waktu Evaluasi", "Mengikuti timezone OS server (bisa diset Asia/Jakarta)", "Selalu UTC (WIB = UTC + 7 jam)"]
+              ["Properti vercel.json", "Array \"crons\": [{ path, schedule }]", "Objek \"schedules\": { nama: { path, schedule, requestMethod } }"],
+              ["Metode HTTP Default", "Selalu HTTP GET", "Default HTTP POST (bisa diset requestMethod: \"GET\")"],
+              ["Zona Waktu (Timezone)", "Terikat UTC saja", "Mendukung timezone spesifik per jadwal"],
+              ["Kontrol Dashboard", "Harus redeploy untuk ubah/nonaktifkan", "Bisa Pause, Enable, Manual Trigger, & lihat Execution History"],
+              ["Batas Durasi & Hobby", "Sama dengan Vercel Functions; Hobby maks. 1x/hari (dalam jam tersebut)", "Sama dengan Vercel Functions; batas paket Hobby harian tetap berlaku"]
             ]
           },
           callout: {
-            type: "warning",
-            title: "Perhatian Khusus Deployment Vercel Hobby",
-            text: "Pastikan ekspresi cron di `vercel.json` tidak berjalan lebih sering dari sekali dalam 24 jam (gunakan misalnya `0 17 * * *` untuk 00:00 WIB). Jika mahasiswa memakai `*/5 * * * *`, proses deploy Production di Vercel akan otomatis gagal!"
+            type: "info",
+            title: "Status Legacy Cron Jobs vs Vercel Schedules",
+            text: "Menurut dokumentasi resmi Vercel, **Cron Jobs** kini berstatus *legacy feature* dan digantikan oleh **Vercel Schedules** untuk pekerjaan baru. Pengaturan `crons` lama tetap berfungsi, namun memahami `schedules` memastikan Anda siap menghadapi proyek produksi modern di Vercel."
           }
         },
         {
-          title: "Pilar 2: Proteksi Endpoint Cron (CRON_SECRET) & Akses Server-Only Supabase",
+          title: "Pilar 2: Proteksi CRON_SECRET, Pengecualian Proxy & Idempotensi Cron",
           badge: "Authenticated Automation",
-          content: "Setiap file `route.ts` di dalam `src/app/api/cron/...` menghasilkan URL publik yang dapat diakses siapa pun melalui internet. Selain itu, karena dipanggil oleh mesin penjadwal tanpa peramban, request tersebut **tidak membawa cookie login pengguna** dan berpotensi dicegat oleh proteksi proxy maupun RLS database.\n\nPilar ini merakit tiga lapis pertahanan agar pekerjaan otomatis berjalan presisi, bebas kebocoran otorisasi, dan tidak pernah terblokir di tengah jalan.",
+          content: "**Definisi**: **Endpoint Protection & Idempotent Scheduling** adalah lapisan pengamanan jalur API otomatis (`CRON_SECRET` sebagai sandi mesin-ke-mesin + pengisolasian kunci admin database + pengecualian redirect halaman login) yang dipadukan dengan desain **idempoten** (aman dijalankan berulang kali dengan hasil akhir identik).\n\n**Use Case Nyata**: Karena alamat `/api/cron/archive-tasks` terbuka di internet publik dan dipanggil robot penjadwal tanpa sesi browser login, aplikasi wajib menolak bot iseng (`401`), melewati proteksi redirect halaman `/login` secara aman, memakai kunci `SUPABASE_SECRET_KEY` di server saja, serta memastikan pemanggilan ulang tidak merusak data.",
           subpoints: [
             {
-              label: "Validasi Authorization: Bearer CRON_SECRET & Jebakan Env undefined",
-              text: "1. **Mekanisme Handshake Vercel**: Jika Anda mendefinisikan Environment Variable bernama persis `CRON_SECRET` di Vercel Dashboard (dan `.env.local`), Vercel Scheduler otomatis menyisipkan header `Authorization: Bearer <nilai_CRON_SECRET>` setiap kali menembak path cron.\n\n2. **Cegah Bug Bypass** (`Bearer undefined`): Jangan langsung membandingkan `authHeader !== 'Bearer ' + process.env.CRON_SECRET` sebelum memastikan `CRON_SECRET` benar-benar terdefinisi! Bila pengembang lupa menambahkan `CRON_SECRET` di Vercel, nilai `process.env.CRON_SECRET` menjadi `undefined`, dan penyerang yang mengirim header `Authorization: Bearer undefined` akan **lolos masuk**!\n\n3. **Gunakan** `timingSafeEqual` **dan Guard Proxy**: Pastikan juga file `src/proxy.ts` dari Modul 5/12 **tidak me-redirect** rute `/api/cron` dan `/api/webhooks` ke halaman `/login`, karena pengirim otomatis tidak punya cookie sesi.",
-              code: `// src/proxy.ts (Pastikan jalur otomasi server-to-server dilewati dari redirect /login)
-const isAutomationApi =
+              label: "Validasi CRON_SECRET, Guard undefined & Pengecualian Proxy",
+              text: "1. **Definisi**: `CRON_SECRET` adalah sandi rahasia bersama antara platform Vercel dan Route Handler Anda (dikirim otomatis lewat header HTTP `Authorization: Bearer <CRON_SECRET>`). **Pengecualian Proxy** adalah pengecualian jalur API tertentu di `src/proxy.ts` agar tidak dipaksa pindah (*307 Redirect*) ke halaman HTML `/login`.\n\n2. **Use Case**: Pengguna manusia masuk membawa cookie login di browser, sedangkan scheduler Vercel dan webhook mitra datang sebagai mesin murni tanpa cookie. Tanpa pengecualian awalan `/api/cron` dan `/api/webhooks` di `src/proxy.ts` (baik lewat pemeriksaan `pathname.startsWith(...)` maupun `config.matcher`), permintaan Cron selalu gagal dialihkan ke halaman login. Pengecualian ini **bukan meniadakan keamanan**, melainkan memindahkan pemeriksaan keamanan ke verifikasi token `CRON_SECRET` / `HMAC` di Route Handler.\n\n3. **Jebakan** `Bearer undefined`: Selalu periksa `if (!cronSecret)` sebelum memvalidasi header! Jika lupa menambahkan variabel `CRON_SECRET` di Vercel, nilai `process.env.CRON_SECRET` bernilai `undefined` dan penyerang yang mengirim `Authorization: Bearer undefined` dapat lolos!",
+              code: `// 1. src/proxy.ts — Pengecualian Proxy untuk rute server-to-server
+const isServerAutomationApi =
   pathname.startsWith("/api/cron") || pathname.startsWith("/api/webhooks");
-if (isAutomationApi) {
-  return NextResponse.next(); // Endpoint API memverifikasi CRON_SECRET / HMAC sendiri!
+if (isServerAutomationApi) {
+  return NextResponse.next(); // Diverifikasi oleh CRON_SECRET / HMAC di dalam Route Handler!
 }
 
-// Di dalam /api/cron/archive-tasks/route.ts:
+// 2. Di dalam /api/cron/archive-tasks/route.ts:
 const cronSecret = process.env.CRON_SECRET;
 if (!cronSecret) {
-  return NextResponse.json({ error: "CRON_SECRET belum dikonfigurasi" }, { status: 500 });
-}
-const authHeader = request.headers.get("authorization") ?? "";
-const expected = \`Bearer \${cronSecret}\`;
-// Bandingkan aman dengan cek panjang + crypto.timingSafeEqual!`,
+  return NextResponse.json({ error: "CRON_SECRET belum diset" }, { status: 500 });
+}`,
               language: "typescript",
-              caption: "Pencegahan redirect 307 di proxy.ts dan penjagaan nilai undefined sebelum validasi token Bearer."
+              caption: "Pengecualian proxy yang aman disertai guard pencegahan bypass Bearer undefined."
             },
             {
-              label: "Mengapa Wajib SUPABASE_SECRET_KEY (sb_secret_) untuk Cron & Webhook",
-              text: "1. **Kegagalan Publishable Key Tanpa Cookie**: Jika endpoint Cron memanggil `createClient()` berbasis cookies/`NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, maka di mata PostgreSQL nilai `auth.uid()` bernilai `NULL`. Seluruh kebijakan RLS ketat dari Modul 12 otomatis memblokir dan mengembalikan `0 rows`!\n\n2. **Solusi Terisolasi** (`createAdminClient()`): Buat utilitas `src/utils/supabase/admin.ts` yang membaca `process.env.SUPABASE_SECRET_KEY` (`sb_secret_...`). Kunci ini menembus RLS secara sadar khusus untuk pekerjaan sistem lintas-pengguna.\n\n3. **Aturan Besi Keamanan**: Wajib tambahkan opsi `auth: { persistSession: false, autoRefreshToken: false }`, **JANGAN PERNAH** menamai variabel dengan awalan `NEXT_PUBLIC_`, dan jangan pernah mengimpor file `admin.ts` ke dalam Client Component mana pun.",
-              code: `// src/utils/supabase/admin.ts (SERVER-ONLY! Jangan impor di Client Component)
+              label: "Akses Server-Only SUPABASE_SECRET_KEY & Guard import 'server-only'",
+              text: "1. **Definisi**: `SUPABASE_SECRET_KEY` (`sb_secret_...`) adalah kunci berkekuatan penuh (*admin privilege*) sisi server Supabase yang diizinkan melewati filter Row Level Security (RLS) PostgreSQL. Direktif `import \"server-only\"` adalah pengaman paket Next.js yang **menggagalkan proses kompilasi/build** seketika apabila berkas rahasia ini tidak sengaja diimpor di komponen browser (`'use client'`).\n\n2. **Use Case**: Pada Modul 12, kita mengunci tabel `tasks` agar hanya bisa diakses oleh pemiliknya (`auth.uid() = user_id`). Saat Cron mengarsipkan tugas seluruh tim pukul 00:00 WIB atau Webhook memperbarui tugas dari sistem eksternal, tidak ada pengguna yang sedang login (`auth.uid() = NULL`), sehingga `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` selalu ditolak dengan `0 rows`. Klien admin `createAdminClient()` menyelesaikan kebuntuan ini secara terkendali.\n\n3. **Aturan Isolasi**: Wajib pasang `import \"server-only\"`, set `persistSession: false, autoRefreshToken: false`, dan **DILARANG KERAS** memberi awalan `NEXT_PUBLIC_` pada variabel rahasia mana pun.",
+              code: `// src/utils/supabase/admin.ts (Terproteksi Build-Time dengan server-only!)
+import "server-only";
 import { createClient } from "@supabase/supabase-js";
 
 export function createAdminClient() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const secretKey = process.env.SUPABASE_SECRET_KEY; // Kunci rahasia standar baru Supabase (sb_secret_...)
-
+  const secretKey = process.env.SUPABASE_SECRET_KEY; // Standar sb_secret_...
   if (!url || !secretKey) {
     throw new Error("Missing NEXT_PUBLIC_SUPABASE_URL or SUPABASE_SECRET_KEY");
   }
-
   return createClient(url, secretKey, {
-    auth: {
-      persistSession: false,
-      autoRefreshToken: false,
-    },
+    auth: { persistSession: false, autoRefreshToken: false },
   });
 }`,
               language: "typescript",
-              caption: "Helper admin Supabase berbasis SUPABASE_SECRET_KEY terisolasi penuh di sisi server."
+              caption: "Helper admin Supabase dengan proteksi compile-time server-only dan persistSession: false."
             },
             {
-              label: "Route Handler Cron Dinamis Next.js 16 (await connection() & Audit Log)",
-              text: "1. **Memaksa Eksekusi Dinamis** (`await connection()`): Vercel Cron memicu endpoint melalui HTTP `GET`. Pada Next.js 16, memanggil `await connection()` dari `next/server` menandai rute sebagai *Dynamic* sehingga perhitungan `new Date()` tidak pernah membeku dari cache build time.\n\n2. **Mutasi Batch Terindeks**: Alih-alih menarik ribuan baris ke RAM lalu melakukan `for` loop *update* satu per satu (yang memicu N+1 query & timeout 10 detik), lakukan **1 kali batch** `.update()` yang memanfaatkan indeks komposit `idx_tasks_cron_archive(status, is_archived, updated_at)`.\n\n3. **Jejak Audit Otomasi**: Catat jumlah tugas yang diarsipkan beserta timestamp ke tabel `public.automation_logs` supaya administrator dan dosen dapat memverifikasi bukti kerja Cron di database.",
+              label: "Mengapa Cron Wajib Idempoten (No Auto-Retry & Duplicate Invocation)",
+              text: "1. **Definisi**: **Best-Effort Cron Delivery** berarti Vercel berusaha menjalankan jadwal Anda, tetapi **jika eksekusi gagal/timeout, Vercel TIDAK mengulangnya otomatis**; sebaliknya, pada gangguan jaringan tertentu satu jadwal justru **berpeluang terpicu ganda** (*duplicate invocation*). **Idempotensi** artinya operasi memberi hasil akhir database yang persis sama meski dijalankan 1x, 2x, atau 10x berturut-turut.\n\n2. **Use Case**: Jika Cron Anda tidak menyaring `.eq(\"is_archived\", false)`—atau dalam kasus lain mengirim notifikasi harian tanpa mengecek apakah log hari ini sudah terkirim—pemanggilan ganda oleh infrastruktur akan menyebabkan notifikasi terkirim 2 kali atau `archived_at` terus berubah-ubah. Dengan filter `.eq(\"is_archived\", false)` serta `.limit(100)`, pemanggilan kedua menghasilkan `archivedCount: 0` dengan aman.\n\n3. **Eksekusi Dinamis Next.js 16**: Selalu panggil `await connection()` (`next/server`) agar tanggal `new Date()` selalu dihitung segar saat request tiba, bukan membeku dari waktu build.",
               code: `// src/app/api/cron/archive-tasks/route.ts
-import { NextRequest, NextResponse } from "next/server";
-import { connection } from "next/server";
+import { NextRequest, NextResponse, connection } from "next/server";
 import crypto from "node:crypto";
 import { createAdminClient } from "@/utils/supabase/admin";
 
@@ -12845,106 +12848,98 @@ function safeEqual(a: string, b: string): boolean {
 export async function GET(request: NextRequest) {
   await connection();
   const cronSecret = process.env.CRON_SECRET;
-  if (!cronSecret) {
-    return NextResponse.json({ error: "CRON_SECRET not configured" }, { status: 500 });
-  }
+  if (!cronSecret) return NextResponse.json({ error: "Misconfigured" }, { status: 500 });
 
   const authHeader = request.headers.get("authorization") ?? "";
   if (!safeEqual(authHeader, \`Bearer \${cronSecret}\`)) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  // Query parameter opsional olderThanHours untuk uji deterministik di kelas (default: 168 jam / 7 hari)
-  const rawHours = request.nextUrl.searchParams.get("olderThanHours");
-  const hours = rawHours !== null && !Number.isNaN(Number(rawHours)) ? Math.max(0, Number(rawHours)) : 168;
-  const cutoffIso = new Date(Date.now() - hours * 3600_000).toISOString();
-
   const supabase = createAdminClient();
-  const { data: archived, error } = await supabase
+  const cutoffIso = new Date(Date.now() - 168 * 3600_000).toISOString();
+
+  // Batching (.limit 100) + Idempoten (hanya is_archived = false)
+  const { data: candidates } = await supabase
     .from("tasks")
-    .update({ is_archived: true, archived_at: new Date().toISOString() })
+    .select("id")
     .eq("status", "done")
     .eq("is_archived", false)
     .lte("updated_at", cutoffIso)
-    .select("id");
+    .limit(100);
 
-  if (error) {
-    return NextResponse.json({ ok: false, error: error.message }, { status: 500 });
+  const ids = (candidates ?? []).map((row) => row.id);
+  let archivedCount = 0;
+  if (ids.length > 0) {
+    const { data: updated } = await supabase
+      .from("tasks")
+      .update({ is_archived: true, archived_at: new Date().toISOString() })
+      .in("id", ids)
+      .eq("is_archived", false)
+      .select("id");
+    archivedCount = updated?.length ?? 0;
   }
 
-  const count = archived?.length ?? 0;
   await supabase.from("automation_logs").insert({
-    job_type: "cron",
-    job_name: "archive-tasks",
-    status: "success",
-    affected_count: count,
-    details: { olderThanHours: hours, cutoffIso },
+    job_type: "cron", job_name: "archive-tasks", status: "success", affected_count: archivedCount,
   });
-
-  return NextResponse.json({ ok: true, archivedCount: count, cutoffIso });
+  return NextResponse.json({ ok: true, archivedCount });
 }`,
               language: "typescript",
-              caption: "Route Handler GET Cron Job lengkap dengan connection(), timingSafeEqual, dan audit log PostgreSQL."
+              caption: "Endpoint Cron ber-connection(), validasi Bearer constant-time, batch limit 100, dan kueri idempoten."
             }
           ],
           comparisonTable: {
-            headers: ["Komponen / Mekanisme", "Saat Request Masuk dari Browser User", "Saat Dipicu Vercel Cron Scheduler"],
+            headers: ["Karakteristik Operasional", "Fakta Vercel Cron / Schedules", "Konsekuensi Desain Kode Anda"],
             rows: [
-              ["Identitas Pemanggil", "Cookie HTTP-Only sesi Supabase milik user login", "Header Authorization: Bearer <CRON_SECRET>"],
-              ["Perilaku src/proxy.ts", "Validasi user via getUser() & redirect ke /login jika null", "Wajib bypass /api/cron/* (endpoint memvalidasi Bearer sendiri)"],
-              ["Kunci Klien Supabase", "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY + RLS per-user", "SUPABASE_SECRET_KEY (sb_secret_...) + persistSession: false"],
-              ["Metode HTTP", "POST (Server Actions) atau GET/PATCH/DELETE REST", "Selalu HTTP GET (bawaan resmi Vercel Cron)"]
+              ["Saat Cron Gagal / Timeout 500", "Vercel TIDAK melakukan auto-retry", "Simpan log failure & pecah beban menjadi batch kecil agar sukses"],
+              ["Kemungkinan Eksekusi Ganda", "Bisa terjadi akibat best-effort / overlap", "Endpoint Cron WAJIB idempoten (filter is_archived = false / run key)"],
+              ["Akses Proxy Browser vs API", "Tidak membawa cookie sesi login", "Berikan Pengecualian Proxy di src/proxy.ts + validasi CRON_SECRET"],
+              ["Database Client Tanpa User", "auth.uid() = NULL ditolak RLS", "Gunakan createAdminClient() server-only (SUPABASE_SECRET_KEY)"]
             ]
           },
           callout: {
-            type: "info",
-            title: "Perhatikan src/proxy.ts Dari Modul 5 & 12!",
-            text: "Jika di `src/proxy.ts` seluruh rute selain `/login` langsung diarahkan ke halaman login saat tidak ada sesi user, maka request `GET /api/cron/archive-tasks` dan `POST /api/webhooks/tasks` akan terblokir `307 Redirect` sebelum menyentuh kode Route Handler Anda. Selalu kecualikan awalan `/api/cron` dan `/api/webhooks` di `src/proxy.ts`!"
+            type: "warning",
+            title: "Pengecualian Proxy Bukan Berarti Tanpa Keamanan!",
+            text: "Melewatkan `/api/cron` dan `/api/webhooks` dari redirect HTML `/login` di `src/proxy.ts` hanya memindahkan gerbang autentikasi dari **Cookie Browser** ke **Header Kriptografis** (`CRON_SECRET` atau `HMAC SHA-256`) di dalam Route Handler."
           }
         },
         {
-          title: "Pilar 3: Arsitektur Event-Driven Webhooks & Integritas Kriptografis HMAC SHA-256",
+          title: "Pilar 3: Arsitektur Webhook & Verifikasi HMAC Mengikat Timestamp",
           badge: "Cryptographic Defense",
-          content: "Jika **Cron Job** adalah aplikasi kita yang bekerja rutin menurut jam, maka **Webhook** adalah pola komunikasi asinkron (*Reverse API*) di mana sistem eksternal mengirimkan HTTP POST seketika saat sebuah peristiwa terjadi — persis seperti gagasan `/api/webhooks/cloudinary` yang Anda kenal sepintas di Modul 10.\n\nKarena siapa saja bisa memalsukan HTTP POST dengan JSON sembarangan ke endpoint `/api/webhooks/tasks`, penerima wajib memverifikasi keaslian pengirim secara matematis menggunakan tanda tangan kriptografis **HMAC SHA-256**.",
+          content: "**Definisi**: **Webhook** (sering disebut *Reverse API*) adalah mekanisme pemberitahuan otomatis lewat HTTP `POST` yang dikirim oleh sistem luar ke endpoint aplikasi kita tepat saat suatu peristiwa terjadi—berbeda dengan aplikasi kita yang harus menanya terus-menerus (*polling*). **HMAC** (*Hash-based Message Authentication Code*) adalah kode stempel kriptografis yang dihitung dari isi pesan + waktu + kunci rahasia bersama untuk membuktikan bahwa pesan benar-benar berasal dari pengirim sah dan belum dimodifikasi di jalan (**penting: HMAC adalah autentikasi integritas, BUKAN enkripsi**, karena isi JSON tetap terbaca polos).\n\n**Use Case Nyata**: Menerima konfirmasi pembayaran sukses dari payment gateway secara real-time, menerima sinyal kartu tugas baru atau pembaruan status dari layanan eksternal/GitHub ke daftar tugas mahasiswa, atau menerima hasil render AI gambar seperti pada `/api/webhooks/cloudinary` di Modul 10.",
           subpoints: [
             {
-              label: "Arsitektur Push Webhook vs Polling & Kontrak Header",
-              text: "1. **Short Polling yang Boros**: Menanyakan status ke server eksternal tiap beberapa detik membuang kuota *Function Invocations* Vercel meski 99% jawabannya kosong.\n\n2. **Push Webhook (Event-Driven)**: Aplikasi kita tidur dengan 0 biaya; ketika sistem eksternal memicu event (`task.external_create` atau `task.sync_status`), pengirim langsung mengirim `POST /api/webhooks/tasks`.\n\n3. **Dua Header Keamanan Baku**: Pengirim menandatangani pesan memakai rahasia bersama (`WEBHOOK_SIGNING_SECRET`) lalu melampirkan header `x-webhook-signature` (64 karakter hex HMAC SHA-256) dan `x-webhook-timestamp` (Unix epoch detik).",
+              label: "Push Webhook vs Polling & Kontrak Header Timestamp + Signature",
+              text: "1. **Definisi**: **Short Polling** adalah pola di mana aplikasi kita aktif mengirim request berulang tiap beberapa detik (*\"Sudah ada data baru belum?\"*), sedangkan **Push Webhook** bersifat pasif menunggu pemberi info mengirim `POST` hanya ketika peristiwa benar-benar terjadi. **Catatan Vendor Nyata**: Header pembelajaran kita memakai `x-webhook-timestamp` dan `x-webhook-signature`, sedangkan penyedia nyata seperti Stripe (`Stripe-Signature`), GitHub (`X-Hub-Signature-256`), atau Cloudinary (`X-Cld-Signature`) memiliki format sendiri—selalu ikuti dokumentasinya.\n\n2. **Use Case**: Jika 500 mahasiswa membuka dashboard dan sistem menanya API mitra tiap 3 detik (*polling*), kuota *Function Invocations* Vercel langsung habis meski 99% jawabannya kosong. Dengan Push Webhook `/api/webhooks/tasks`, server kita tidur gratis sampai sistem mitra benar-benar mengirim pembaruan tugas.\n\n3. **Tantangan Utama Webhook**: Karena endpoint `POST /api/webhooks/tasks` bisa ditembak siapa saja dari internet, tantangan terbesarnya adalah **keamanan** (memastikan pengirim bukan penipu) dan **duplikasi** (karena pengiriman jaringan bisa terulang).",
               code: `// Kontrak HTTP POST Masuk ke /api/webhooks/tasks
 POST /api/webhooks/tasks HTTP/1.1
 Content-Type: application/json
-x-webhook-timestamp: 1765771200
-x-webhook-signature: 8c1e74b529a1... (64 hex chars HMAC-SHA256)
+x-webhook-timestamp: 1766970000
+x-webhook-signature: <64 hex HMAC-SHA256 atas string "1766970000.<rawBody>">
 
-{
-  "eventId": "evt_2026_101",
-  "eventType": "task.external_create",
-  "data": { "userId": "<UUID_USER>", "title": "Review Integrasi API" }
-}`,
+{"eventId":"evt_2026_101","eventType":"task.external_create","data":{"userId":"...","title":"Audit API"}}`,
               language: "http",
-              caption: "Anatomi request Push Webhook dengan header tanda tangan kriptografis dan timestamp."
+              caption: "Kontrak header Push Webhook yang mengikat timestamp ke dalam tanda tangan (contoh pembelajaran)."
             },
             {
-              label: "Raw Body Byte Integrity: Mengapa Wajib await request.text()",
-              text: "1. **Efek Longsoran** (*Avalanche Effect*): Fungsi hash kriptografi SHA-256 mengubah seluruh output 64 karakter hex secara total jika terjadi perbedaan **1 byte saja** (termasuk spasi, tab, atau baris baru `\\n`).\n\n2. **Kesalahan Klasik** (`await request.json()`): Jika Anda membaca `const body = await request.json()` lalu memanggil `JSON.stringify(body)` untuk di-hash ulang, spasi asli dari payload pengirim hilang sehingga hash hitungan server tidak pernah cocok dengan `x-webhook-signature`!\n\n3. **Urutan Emas Wajib**: Selalu panggil `const rawBody = await request.text();` di baris paling atas, hitung & cocokkan HMAC SHA-256 terhadap string mentah `rawBody`, barulah lakukan `JSON.parse(rawBody)` setelah signature terbukti asli.",
-              code: `// ❌ SALAH: Parsing JSON dulu merusak tata letak byte/spasi asli pengirim!
-const json = await request.json();
-const hash = crypto.createHmac("sha256", secret).update(JSON.stringify(json)).digest("hex");
+              label: "Raw Body Byte Integrity & Wajib Mengikat Timestamp dalam HMAC",
+              text: "1. **Definisi**: **Raw Body Byte Integrity** adalah membaca isi pesan HTTP persis seperti teks mentah dari jaringan (`await request.text()`) **sebelum** mengubahnya menjadi objek JavaScript (`JSON.parse()`), karena satu spasi atau baris baru yang hilang akan mengubah total hasil hash kriptografi (**Efek Longsoran** / *Avalanche Effect*). **Timestamp Binding** adalah menggabungkan timestamp dan raw body (`${timestamp}.${rawBody}`) ke dalam perhitungan HMAC.\n\n2. **Use Case (Mengapa Timestamp Harus Ikut Di-HMAC!)**: Andaikan HMAC hanya dihitung dari `rawBody` saja: seorang penyerang yang menyadap paket asli kemarin bisa **mengganti header** `x-webhook-timestamp` **menjadi detik sekarang** sambil mengirim `rawBody` + `signature` kemarin, lalu lolos melewati batas jendela 5 menit (*Replay Attack*)! Dengan menghitung `HMAC(secret, \"${timestamp}.${rawBody}\")`, menukar header waktu 1 digit saja langsung membuat signature gagal total (`401`).\n\n3. **Urutan Emas Wajib**: Baca `await request.text()` dulu ➔ verifikasi signature & timestamp ➔ barulah jalankan `JSON.parse(rawBody)` setelah terbukti sah.",
+              code: `// ❌ CELAH KEAMANAN: Menghitung HMAC hanya dari rawBody (timestamp header bisa ditukar attacker!)
+// ❌ KESALAHAN PARSING: JSON.stringify(await request.json()) merusak spasi asli byte pengirim!
 
-// ✅ BENAR: Baca string mentah byte-for-byte terlebih dahulu!
-const rawBody = await request.text();
-const expectedHex = crypto
+// ✅ STANDAR INDUSTRI (Stripe/Slack Pattern):
+const rawBody = await request.text(); // Baca mentah SEBELUM JSON.parse()!
+const signedPayload = \`\${timestampHeader}.\${rawBody}\`; // Ikat timestamp + rawBody!
+const expectedDigest = crypto
   .createHmac("sha256", secret)
-  .update(rawBody, "utf8")
-  .digest("hex");
-// Baru parse SETELAH signature terbukti cocok 100%!
-const parsed = JSON.parse(rawBody);`,
+  .update(signedPayload, "utf8")
+  .digest(); // Hasilkan tepat 32 byte biner!`,
               language: "typescript",
-              caption: "Menjaga keutuhan byte raw body sebelum parsing JSON pada verifikasi HMAC."
+              caption: "Mengikat header timestamp dengan rawBody mentah dan menghasilkan 32-byte digest sebelum parsing JSON."
             },
             {
-              label: "Pertahanan Berlapis: timingSafeEqual, RangeError Guard & Anti-Replay Timestamp",
-              text: "1. **Bahaya Operator** (`===`): Operator `===` di JavaScript langsung berhenti saat menemukan huruf pertama yang berbeda. Penyerang canggih dapat mengukur selisih waktu respons dalam hitungan mikrodetik untuk menebak hash byte demi byte (*Timing Side-Channel Attack*).\n\n2. **Jebakan** `RangeError` **pada** `crypto.timingSafeEqual`: Fungsi constant-time bawaan Node.js `crypto.timingSafeEqual(bufA, bufB)` melempar **exception fatal** `RangeError` (HTTP 500 Crash) jika panjang kedua Buffer berbeda! Wajib periksa `if (sigBuf.length !== expectedBuf.length) return false;` sebelum memanggilnya.\n\n3. **Jendela Anti-Replay Timestamp** (`x-webhook-timestamp`): Jika peretas menyadap paket asli lalu mengirim ulang paket yang sama keesokan harinya (*Replay Attack*), signature-nya tetap valid! Karena itu wajib tolak request yang umurnya lebih dari **300 detik (5 menit)** dari waktu server sekarang.",
+              label: "Pertahanan Berlapis: Validasi Regex Ketat, timingSafeEqual & Window 300s",
+              text: "1. **Definisi**: **Timing Attack** adalah serangan di mana peretas menebak kunci rahasia/hash sedikit demi sedikit dengan mengukur selisih waktu respons mikrodetik apabila kode memakai operator `===` (yang langsung berhenti pada karakter salah pertama). **Constant-Time Verification** (`crypto.timingSafeEqual`) memaksa CPU memeriksa seluruh byte dengan durasi waktu yang selalu seragam. Fungsi ini **akan melempar error crash** `RangeError` **(HTTP 500)** jika panjang kedua Buffer berbeda.\n\n2. **Use Case**: Melindungi `/api/webhooks/tasks` dari 3 jebakan sekaligus: (a) input timestamp cacat seperti `\"1766abc\"` yang masih lolos di `parseInt()` dicegah oleh regex `/^\\d+$/`; (b) input signature pendek seperti `\"deadbeef\"` atau karakter bukan hex yang bisa memicu `RangeError` 500 dicegah oleh regex `/^[0-9a-f]{64}$/i` sebelum mengonversinya ke `Buffer.from(..., \"hex\")` tepat 32 byte; (c) paket lama hasil sadapan > 300 detik (5 menit) ditolak `401`.\n\n3. **Aturan Format Tambahan**: Jika Anda mendukung awalan opsional `sha256=`, hapus prefiks tersebut lebih dulu sebelum memeriksa regex `/^[0-9a-f]{64}$/i` dan memanggil `timingSafeEqual(expected, Buffer.from(normalizedSig, \"hex\"))`.",
               code: `// src/lib/webhook-security.ts
 import crypto from "node:crypto";
 
@@ -12956,134 +12951,156 @@ export function verifyWebhookHmac(params: {
   toleranceSeconds?: number;
 }): { ok: boolean; reason?: string } {
   const { rawBody, signatureHeader, timestampHeader, secret, toleranceSeconds = 300 } = params;
-  if (!signatureHeader || !timestampHeader) {
-    return { ok: false, reason: "Missing signature or timestamp header" };
+  if (!timestampHeader || !signatureHeader || !/^\\d+$/.test(timestampHeader)) {
+    return { ok: false, reason: "Missing or non-numeric timestamp header" };
   }
 
-  const ts = Number.parseInt(timestampHeader, 10);
+  const normalizedSig = signatureHeader.replace(/^sha256=/i, "").trim();
+  if (!/^[0-9a-f]{64}$/i.test(normalizedSig)) {
+    return { ok: false, reason: "Invalid signature format (must be 64 hex chars)" };
+  }
+
+  const ts = Number(timestampHeader);
   const nowSec = Math.floor(Date.now() / 1000);
-  if (!Number.isFinite(ts) || Math.abs(nowSec - ts) > toleranceSeconds) {
-    return { ok: false, reason: "Timestamp expired (replay window exceeded)" };
+  if (Math.abs(nowSec - ts) > toleranceSeconds) {
+    return { ok: false, reason: "Timestamp expired (replay window > 300s)" };
   }
 
-  // Mendukung format hex murni maupun prefix opsional 'sha256='
-  const normalizedSig = signatureHeader.replace(/^sha256=/i, "").trim().toLowerCase();
-  const expectedHex = crypto.createHmac("sha256", secret).update(rawBody, "utf8").digest("hex");
+  // Wajib ikat timestamp bersama rawBody!
+  const expectedBuf = crypto
+    .createHmac("sha256", secret)
+    .update(\`\${timestampHeader}.\${rawBody}\`, "utf8")
+    .digest(); // 32 byte
+  const sigBuf = Buffer.from(normalizedSig, "hex"); // Terjamin 32 byte karena lolos regex 64-hex!
 
-  const sigBuf = Buffer.from(normalizedSig, "utf8");
-  const expectedBuf = Buffer.from(expectedHex, "utf8");
-
-  // WAJIB cek panjang buffer lebih dulu agar timingSafeEqual tidak melempar RangeError (500)!
-  if (sigBuf.length !== expectedBuf.length) {
-    return { ok: false, reason: "Signature length mismatch" };
-  }
-
-  const matched = crypto.timingSafeEqual(sigBuf, expectedBuf);
+  const matched = sigBuf.length === expectedBuf.length && crypto.timingSafeEqual(expectedBuf, sigBuf);
   return matched ? { ok: true } : { ok: false, reason: "Invalid HMAC signature" };
 }`,
               language: "typescript",
-              caption: "Utilitas verifikasi HMAC SHA-256 tahan Timing Attack, RangeError, dan Replay Attack."
+              caption: "Helper verifyWebhookHmac dengan regex ketat (/^\\d+$/ & 64-hex) serta 32-byte constant-time comparison."
             }
           ],
           comparisonTable: {
-            headers: ["Lapisan Pengamanan", "Apa yang Terjadi Jika Dihilangkan", "Implementasi Wajib di Modul 14"],
+            headers: ["Jenis Ancaman / Celah", "Penjelasan & Contoh Kasus", "Pertahanan Wajib di Modul 14"],
             rows: [
-              ["Raw Body (request.text())", "Hash gagal cocok walau pengirim resmi akibat perubahan spasi/key JSON", "Baca await request.text() sebelum JSON.parse()"],
-              ["Length Check sebelum timingSafeEqual", "Penyerang mengirim header 3 huruf dan memicu HTTP 500 RangeError crash", "if (sigBuf.length !== expectedBuf.length) return false"],
-              ["crypto.timingSafeEqual()", "Rentan Timing Side-Channel Attack akibat perbandingan string === berhenti dini", "Perbandingan konstan waktu pada seluruh panjang buffer"],
-              ["x-webhook-timestamp Window", "Paket asli hasil sadapan bisa dikirim ulang berkali-kali besok hari (Replay)", "Tolak jika |nowSec - timestamp| > 300 detik"]
+              ["Tampering (Modifikasi Isi)", "Payload JSON diubah spasi/nilainya di tengah jalan", "Verifikasi HMAC atas await request.text() mentah sebelum JSON.parse()"],
+              ["Timing Attack", "Menebak hash dari selisih waktu respons operator ===", "Gunakan crypto.timingSafeEqual(expectedBuf, sigBuf) 32-byte"],
+              ["Crash RangeError (HTTP 500)", "Penyerang mengirim header pendek ('abc') ke timingSafeEqual", "Validasi regex /^[0-9a-f]{64}$/i & sigBuf.length === expectedBuf.length ➔ 401"],
+              ["Replay & Tukar Header Waktu", "Paket sah lama dikirim ulang atau header x-webhook-timestamp diganti", "Validasi /^\\d+$/, batas ≤ 300 detik, dan ikat timestamp ke HMAC (${ts}.${rawBody})"]
+            ]
+          },
+          callout: {
+            type: "warning",
+            title: "Bukti Uji Kegagalan & Format Vendor Nyata",
+            text: "Ingat dua hal penting: (1) HMAC **bukan enkripsi** (hanya membuktikan keaslian & integritas); (2) Setiap layanan nyata (*Stripe*, *GitHub*, *Cloudinary*) memakai nama header & aturan payload sendiri—selalu baca dokumentasinya. Pada pengujian akhir nanti, buktikan bahwa mengirim signature cacat menghasilkan **HTTP 401**, bukan **HTTP 500** `RangeError`."
+          }
+        },
+        {
+          title: "Pilar 4: Idempotensi Transaksional ACID (RPC) & 7 Skenario Uji Penilaian",
+          badge: "Reliable Distributed Systems",
+          content: "**Definisi**: **At-Least-Once Delivery** adalah model pengiriman jaringan di mana pengirim menjamin pesan diusahakan sampai—dengan cara terus mengirim ulang (*retry*) jika balasan `2xx` gagal diterima—sehingga event yang sama berpotensi tiba lebih dari satu kali. **Idempotensi Transaksional ACID** adalah jaminan bahwa meski `eventId` yang sama dikirim berkali-kali, hasilnya di database tetap terjadi tepat satu kali, dan pencatatan `webhook_events` + mutasi bisnis disatukan dalam **satu transaksi PostgreSQL** (*All-or-Nothing*: sukses bersama atau *ROLLBACK* penuh).\n\n**Use Case Nyata**: Mencegah satu webhook membuat 3 tugas kembar saat koneksi lambat, menghentikan retry melalui status `needs_review` ketika tugas target ternyata sudah terarsip, serta me-*ROLLBACK* `webhook_events` dengan status HTTP `500` ketika target `taskId` tidak ditemukan agar retry di kemudian hari tetap bisa berhasil.",
+          subpoints: [
+            {
+              label: "At-Least-Once Delivery, Kontrak 2xx vs 500 & Status needs_review",
+              text: "1. **Definisi**: Dalam protokol Webhook, respons `2xx` (`200 OK`) berarti *\"pesan sudah saya terima dengan aman, BERHENTI mengirim ulang\"*—termasuk untuk hasil `processed`, `duplicate`, maupun `needs_review`. Sebaliknya, respons `500` memberi sinyal kepada pengirim bahwa terjadi kegagalan internal sementara dan **pengirim boleh melakukan** *retry*.\n\n2. **Use Case**: (a) Saat tugas berhasil dibuat/diperbarui ➔ balas `200 { status: \"processed\" }`; (b) Saat kiriman ulang `eventId` sama datang lagi ➔ balas `200 { status: \"duplicate\" }`; (c) Jika webhook sah mencoba memperbarui status tugas yang keburu diarsipkan oleh Cron (`is_archived = true`), jangan diam-diam mengubah data maupun melempar 500! Catat di log dan kembalikan `200 { status: \"needs_review\" }` agar pengirim berhenti melakukan retry sementara admin dapat meninjaunya.\n\n3. **Jangan Balas 400/500 pada Duplikat**: Mengembalikan error ketika `eventId` sudah pernah diproses justru memperparah badai retry dari pengirim.",
+              code: `// Kontrak Kode Status Webhook Receiver:
+// 1. Format / Signature HMAC / Timestamp tidak sah       ➔ 401 Unauthorized (ditolak)
+// 2. JSON rusak atau kontrak Zod tidak lengkap            ➔ 400 Bad Request  (payload salah)
+// 3. Target taskId tidak ditemukan / error DB (ROLLBACK!) ➔ 500 Server Error (boleh retry; event tidak tersimpan!)
+// 4. eventId BARU & mutasi berhasil                       ➔ 200 OK { result: "processed" }
+// 5. eventId SUDAH ADA (Retry Jaringan)                   ➔ 200 OK { result: "duplicate" }
+// 6. Webhook sah tetapi tugas target sudah is_archived    ➔ 200 OK { result: "needs_review" }`,
+              language: "typescript",
+              caption: "Pemetaan tegas kode HTTP: kapan harus menghentikan retry (200) vs mengizinkan retry (500)."
+            },
+            {
+              label: "1 Transaksi ACID via PostgreSQL RPC vs Bahaya 2 Request HTTP Terpisah",
+              text: "1. **Definisi**: **Single-Transaction ACID RPC** adalah membungkus proses penyisipan `INSERT INTO webhook_events` dan pembaruan `public.tasks` ke dalam **satu fungsi PL/pgSQL PostgreSQL** (`supabase.rpc(\"process_task_webhook\", ...)`). Sifat **ACID** menjamin eksekusi bersifat *All-or-Nothing* (tidak pernah selesai separuh jalan).\n\n2. **Use Case (Mengapa 2 Panggilan HTTP Terpisah Berbahaya!)**: Jika Anda memanggil PostgREST 2 kali terpisah (Panggilan 1: simpan `webhook_events`; Panggilan 2: ubah `tasks`), lalu panggilan ke-2 error karena `taskId` tidak ditemukan atau server Vercel mati mendadak, `event_id` tetap tersimpan permanen! Ketika retry datang lagi, sistem mengira itu `duplicate` dan **transaksi bisnis hilang selamanya**. Dengan menyatukannya dalam 1 fungsi PL/pgSQL, kegagalan (`RAISE EXCEPTION`) di langkah kedua otomatis membatalkan (*ROLLBACK*) penyisipan `webhook_events`.\n\n3. **Mekanisme Kunci Paralel** `23505`: Di dalam blok `BEGIN ... EXCEPTION WHEN unique_violation THEN RETURN jsonb_build_object('status', 'duplicate')` (PostgreSQL error `23505`), dua request yang masuk bersamaan di milidetik `t = 0ms` tetap terurut aman oleh kunci *primary/unique key* kernel PostgreSQL.",
+              code: `-- Di dalam migrasi <NN>_cron_and_webhooks.sql (1 Transaksi ACID Lengkap!)
+CREATE OR REPLACE FUNCTION public.process_task_webhook(
+  p_event_id TEXT, p_event_type TEXT, p_payload JSONB,
+  p_user_id UUID DEFAULT NULL, p_task_id UUID DEFAULT NULL,
+  p_title TEXT DEFAULT NULL, p_status TEXT DEFAULT 'todo', p_priority TEXT DEFAULT 'medium'
+) RETURNS JSONB LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
+DECLARE
+  v_task_id UUID;
+  v_is_archived BOOLEAN;
+BEGIN
+  -- 1. Kunci atomik; jika duplicate (kode 23505 unique_violation), langsung keluar aman!
+  BEGIN
+    INSERT INTO public.webhook_events (event_id, event_type, source, payload, status)
+    VALUES (p_event_id, p_event_type, 'external-webhook', p_payload, 'processed');
+  EXCEPTION WHEN unique_violation THEN
+    INSERT INTO public.automation_logs (job_type, job_name, status, affected_count, details)
+    VALUES ('webhook', p_event_type, 'deduplicated', 0, jsonb_build_object('eventId', p_event_id));
+    RETURN jsonb_build_object('status', 'duplicate', 'eventId', p_event_id);
+  END;
+
+  -- 2. Mutasi bisnis pada transaksi yang SAMA:
+  IF p_event_type = 'task.sync_status' THEN
+    SELECT id, is_archived INTO v_task_id, v_is_archived FROM public.tasks WHERE id = p_task_id;
+    IF v_task_id IS NULL THEN
+      RAISE EXCEPTION 'task tidak ditemukan'; -- OTOMATIS ROLLBACK insert webhook_events di atas!
+    END IF;
+    IF v_is_archived THEN
+      INSERT INTO public.automation_logs (job_type, job_name, status, affected_count, details)
+      VALUES ('webhook', p_event_type, 'needs_review', 0, jsonb_build_object('eventId', p_event_id, 'taskId', p_task_id));
+      RETURN jsonb_build_object('status', 'needs_review', 'eventId', p_event_id, 'taskId', p_task_id);
+    END IF;
+    UPDATE public.tasks SET status = p_status, updated_at = NOW() WHERE id = p_task_id;
+    RETURN jsonb_build_object('status', 'processed', 'eventId', p_event_id, 'taskId', p_task_id);
+  END IF;
+  -- (Cabang 'task.external_create': resolve project_id milik p_user_id jika perlu -> INSERT public.tasks)
+  RETURN jsonb_build_object('status', 'processed', 'eventId', p_event_id, 'taskId', v_task_id);
+END;
+$$;`,
+              language: "sql",
+              caption: "Fungsi PostgreSQL RPC dengan unique_violation (23505), needs_review (200), dan ROLLBACK exception (500)."
+            },
+            {
+              label: "7 Skenario Uji Wajib & Eksekusi Ringkas node --env-file=.env.local",
+              text: "1. **Definisi**: **Failure-Mode Verification (Uji Gagal Wajib)** adalah pengujian sistematis baik kasus sukses maupun kasus serangan/error untuk membuktikan pertahanan sistem menolak input salah (`401`), menangani pengulangan (`200 duplicate`), menangkap anomali (`200 needs_review`), dan me-rollback atomik saat target gagal (`500`).\n\n2. **Use Case**: Mahasiswa menguji ke-7 skenario tanpa perlu mendaftar layanan berbayar menggunakan satu skrip CLI `scripts/test-webhook.mjs` yang dijalankan lewat fitur bawaan Node.js modern `node --env-file=.env.local`.\n\n3. **Daftar 7 Skenario Penilaian**: (1) Kirim pertama valid ➔ `200 processed`; (2) Kirim ulang `eventId` sama ➔ `200 duplicate`; (3) Signature salah/pendek ➔ `401` (bukan 500); (4) Timestamp > 5 menit / header timestamp ditukar ➔ `401`; (5) Sync tugas yang sudah terarsip ➔ `200 needs_review`; (6) `taskId` tidak ada ➔ `500` & bukti baris **tidak tersimpan** di `webhook_events`; (7) Cron tanpa/salah `CRON_SECRET` ➔ `401`.",
+              code: `// Jalankan skrip uji dengan --env-file bawaan Node.js (>= 20.6):
+// node --env-file=.env.local scripts/test-webhook.mjs
+
+import { createHmac, randomUUID } from "node:crypto";
+
+const baseUrl = process.env.WEBHOOK_BASE_URL ?? "http://localhost:3000";
+const secret = process.env.WEBHOOK_SIGNING_SECRET;
+const sign = (ts, body) => createHmac("sha256", secret).update(\`\${ts}.\${body}\`).digest("hex");
+
+// Gunakan fetch ke \${baseUrl}/api/webhooks/tasks untuk menguji ke-7 skenario:
+// 1. Valid baru (200 processed)         4. Timestamp expired/ditukar (401)
+// 2. Replay eventId sama (200 duplicate) 5. Target archived (200 needs_review)
+// 3. Signature salah/pendek (401)        6. Target taskId fiktif (500 + ROLLBACK!)`,
+              language: "javascript",
+              caption: "Pemanfaatan node --env-file=.env.local dan 6 skenario webhook + 1 uji Cron sebagai bukti asesmen."
+            }
+          ],
+          comparisonTable: {
+            headers: ["Skenario Uji Wajib", "Endpoint Target", "Hasil yang Diharapkan & Status Database"],
+            rows: [
+              ["Kirim pertama, payload valid", "POST /api/webhooks/tasks", "200 processed (1 tugas baru + 1 baris webhook_events)"],
+              ["Kirim ulang eventId sama (Replay)", "POST /api/webhooks/tasks", "200 duplicate (tetap 1 tugas, tidak ganda)"],
+              ["Signature salah / bukan 64 hex", "POST /api/webhooks/tasks", "401 Unauthorized (bukan 500 RangeError)"],
+              ["Timestamp > 5 menit / header ditukar", "POST /api/webhooks/tasks", "401 Unauthorized (timestamp ikut terikat HMAC)"],
+              ["Webhook sync ke tugas is_archived = true", "POST /api/webhooks/tasks", "200 needs_review (berhenti retry, ditandai di log)"],
+              ["Webhook sync ke taskId tidak ada", "POST /api/webhooks/tasks", "500 Error (ROLLBACK: event TIDAK tersimpan di webhook_events)"],
+              ["Cron tanpa header / CRON_SECRET salah", "GET /api/cron/archive-tasks", "401 Unauthorized (database tidak disentuh)"]
             ]
           },
           callout: {
             type: "tip",
-            title: "Keterkaitan dengan Modul 10 (Cloudinary Webhook)",
-            text: "Pada Modul 10 Anda melihat SDK Cloudinary menyediakan `verifyNotificationSignature(...)`. Di Modul 14 ini Anda membangun langsung mesin kriptografi tersebut dari nol memakai modul bawaan Node.js `node:crypto`, sehingga mampu mengamankan Webhook apa pun tanpa terkunci pada satu vendor."
-          }
-        },
-        {
-          title: "Pilar 4: Idempotensi Transaksi, Network Retries & Pengujian End-to-End",
-          badge: "Reliable Distributed Systems",
-          content: "Dalam jaringan terdistribusi, pengirim webhook menerapkan garansi **At-Least-Once Delivery**: jika receiver lambat merespons (> 5 detik) atau koneksi ACK terputus sesaat setelah database selesai menulis, sistem pengirim akan **mengirim ulang event yang sama berulang kali**.\n\nTanpa mekanisme idempotensi tingkat database, satu peristiwa nyata akan menciptakan tugas kembar 2x hingga 5x lipat di dalam tabel `tasks`.",
-          subpoints: [
-            {
-              label: "At-Least-Once Delivery, Retries & Batas Waktu Respons < 5 Detik",
-              text: "1. **Mengapa Pengiriman Ganda Wajar Terjadi**: Pengirim menganggap pengiriman gagal bila tidak menerima HTTP `2xx` dalam ~5 detik, lalu menjadwalkan *Exponential Backoff Retry* (ulang di detik ke-5, 30, 120).\n\n2. **Definisi Idempotensi Matematis**: Operasi `f(x)` bersifat idempoten jika dipanggil 1 kali atau 10 kali untuk `eventId` yang sama, **hasil akhir keadaan database tetap persis sama** (hanya 1 mutasi tercipta).\n\n3. **Respons 200 OK untuk Deduplikasi**: Saat menerima `eventId` yang sudah tercatat pernah diproses, **jangan kembalikan error 400/500** (yang justru memicu pengirim terus mengulang retry!), melainkan kembalikan `200 OK { ok: true, deduplicated: true }` seketika.",
-              code: `// Siklus HTTP Response yang Diwajibkan pada Webhook Receiver:
-// 1. Signature / Timestamp tidak sah      ➔ 401 Unauthorized (berhenti)
-// 2. JSON / skema Zod rusak               ➔ 400 Bad Request
-// 3. eventId BARU & mutasi DB berhasil    ➔ 200 OK { ok: true, deduplicated: false }
-// 4. eventId SUDAH ADA (Retry Jaringan)   ➔ 200 OK { ok: true, deduplicated: true }`,
-              language: "typescript",
-              caption: "Kontrak kode status HTTP yang menghentikan retry badai sekaligus menjaga konsistensi data."
-            },
-            {
-              label: "Atomic Idempotency Lock di PostgreSQL (Error 23505 vs Race Condition)",
-              text: "1. **Bahaya Race Condition** (`SELECT` lalu `INSERT`): Jika dua retry tiba bersamaan di milidetik `t = 0ms`, kedua container Serverless dapat menjalankan `SELECT` pada saat yang sama, sama-sama melihat `eventId` belum ada, lalu mengeksekusi mutasi dua kali!\n\n2. **Kunci Atomik Konstrain** `UNIQUE` (`webhook_events`): Langsung lakukan `INSERT INTO public.webhook_events (event_id, ...)` **lebih dulu** sebelum memutasi tabel `tasks`. Jika event sudah pernah masuk atau sedang masuk bersamaan, kernel PostgreSQL langsung memblokir pendaftar kedua dengan kode error `23505` (`unique_violation`).\n\n3. **Pemulihan Kegagalan Transien**: Jika proses mutasi `tasks` gagal karena error database sementara setelah kunci dimasukkan, hapus sementara baris `event_id` tersebut di blok `catch` sehingga *retry* resmi berikutnya tetap dapat memproses ulang payload.",
-              code: `// Di dalam POST /api/webhooks/tasks:
-// 1. Kunci atomik lebih dulu via UNIQUE constraint (event_id)
-const { error: lockError } = await supabase
-  .from("webhook_events")
-  .insert({
-    event_id: parsed.data.eventId,
-    event_type: parsed.data.eventType,
-    source: "external-integration",
-    payload: parsed.data,
-    status: "processed",
-  });
-
-if (lockError?.code === "23505") {
-  // Sudah pernah diproses! Catat audit deduplikasi & kembalikan 200 OK secepatnya
-  await supabase.from("automation_logs").insert({
-    job_type: "webhook",
-    job_name: parsed.data.eventType,
-    status: "deduplicated",
-    affected_count: 0,
-    details: { eventId: parsed.data.eventId },
-  });
-  return NextResponse.json({ ok: true, deduplicated: true, eventId: parsed.data.eventId });
-}`,
-              language: "typescript",
-              caption: "Pencegahan Race Condition dan duplikasi data memanfaatkan PostgreSQL error code 23505."
-            },
-            {
-              label: "Pengujian Deterministik Lokal (Skrip HMAC / cURL) vs Produksi Vercel",
-              text: "1. **Keunggulan Opsi A (Zero External Paid Account)**: Mahasiswa tidak perlu membuat akun Stripe atau mendaftarkan kartu kredit untuk menguasai arsitektur webhook nyata. Karena protokol standar menggunakan `POST` + JSON + header `x-webhook-signature`, kita dapat mengujinya secara presisi memakai skrip Node.js penandatangan HMAC.\n\n2. **3 Kasus Uji Wajib**: Setiap implementasi webhook wajib lulus 3 skenario uji otomatis: (a) Signature dimanipulasi / tidak ada ➔ `401`; (b) Payload bersignature valid kali pertama ➔ `200 { deduplicated: false }` dan baris muncul di `/tasks`; (c) Replay payload identik dengan `eventId` sama ➔ `200 { deduplicated: true }` dan jumlah baris `/tasks` tidak bertambah.\n\n3. **Uji Produksi Vercel**: Skrip penandatangan yang sama cukup diarahkan ke URL Vercel live (`--url=https://<proyek-anda>.vercel.app`), sementara Cron diuji langsung lewat tombol **Run** di Vercel Dashboard ➔ Settings ➔ Cron Jobs.",
-              code: `// Contoh inti skrip pengujian lokal: scripts/test-webhook.mjs
-import crypto from "node:crypto";
-
-const secret = process.env.WEBHOOK_SIGNING_SECRET;
-const payload = JSON.stringify({
-  eventId: "evt_test_001",
-  eventType: "task.external_create",
-  data: { userId: "<UUID_USER_ANDA>", title: "Tugas dari Webhook Terverifikasi", priority: "high" }
-});
-const timestamp = String(Math.floor(Date.now() / 1000));
-const signature = crypto.createHmac("sha256", secret).update(payload, "utf8").digest("hex");
-
-// Kirim dua kali berturut-turut untuk memverifikasi Idempotency!`,
-              language: "javascript",
-              caption: "Simulasi penandatangan kriptografi HMAC SHA-256 lokal untuk menguji localhost dan Vercel."
-            }
-          ],
-          comparisonTable: {
-            headers: ["Pendekatan Deduplikasi", "Ketahanan Terhadap Concurrency Paralel", "Perilaku Saat Kegagalan Mutasi"],
-            rows: [
-              ["Tanpa Pencegahan Idempotensi", "Gagal: setiap retry langsung menambah duplikat", "Tugas kembar menumpuk di database"],
-              ["Cek SELECT lalu INSERT (Naive)", "Rentan Race Condition pada request paralel t=0ms", "Dua worker bisa lolos pengecekan bersamaan"],
-              ["Atomic UNIQUE Lock (Error 23505)", "Aman 100% dijamin langsung oleh lock kernel PostgreSQL", "Dapat rollback lock baris saat transient error agar retry aman"]
-            ]
-          },
-          callout: {
-            type: "info",
-            title: "Daftar Tugas Aktif vs Arsip Cron di UI",
-            text: "Pastikan kueri `/tasks` (dan `/tasks/kanban` bila ada) menyaring `.eq('is_archived', false)` untuk tampilan tugas aktif serta menyediakan tab/filter **Arsip Cron** agar mahasiswa bisa langsung menyaksikan efek nyata eksekusi Cron dan memulihkan tugas."
+            title: "Simetri dengan /tasks UI",
+            text: "Pastikan daftar utama `/tasks` hanya menampilkan tugas aktif (`.eq(\"is_archived\", false)`) dan menyediakan tab **Arsip Cron** serta tombol **Pulihkan Tugas** agar dampak Cron maupun Webhook terlihat jelas di antarmuka pengguna."
           }
         }
       ]
     },
     references: [
-      { title: "Vercel Cron Jobs Documentation", url: "https://vercel.com/docs/cron-jobs", source: "Vercel" },
-      { title: "Managing & Securing Vercel Cron Jobs (CRON_SECRET)", url: "https://vercel.com/docs/cron-jobs/manage-cron-jobs", source: "Vercel" },
+      { title: "Vercel Blog: How Cron Jobs Evolved into Vercel Schedules", url: "https://vercel.com/blog/cron-jobs", source: "Vercel" },
+      { title: "Vercel Cron Jobs & Schedules Documentation", url: "https://vercel.com/docs/cron-jobs", source: "Vercel" },
+      { title: "Managing Cron Jobs: Retries, Duration & Idempotency", url: "https://vercel.com/docs/cron-jobs/manage-cron-jobs", source: "Vercel" },
       { title: "Next.js 16 Dynamic connection() API Reference", url: "https://nextjs.org/docs/app/api-reference/functions/connection", source: "Next.js" },
       { title: "Node.js crypto.timingSafeEqual & HMAC Docs", url: "https://nodejs.org/api/crypto.html#cryptotimingsafeequala-b", source: "Node.js" },
       { title: "Supabase API Keys (Publishable & Secret Keys)", url: "https://supabase.com/docs/guides/api/api-keys", source: "Supabase" }
@@ -13102,420 +13119,415 @@ const signature = crypto.createHmac("sha256", secret).update(payload, "utf8").di
       steps: [
         {
           stepNumber: 1,
-          badge: "Langkah 1: Migrasi SQL & vercel.json",
+          badge: "Langkah 1: Cron Sederhana & Batch",
           actionType: "hybrid",
           targetPromptStep: 1,
-          instruction: "Buat migrasi adaptif <NN>_cron_and_webhooks.sql (is_archived, webhook_events UNIQUE, automation_logs) & gabungkan crons ke vercel.json sin1",
-          explanation: "Setelah AI Agent membuat file migrasi di urutan nomor setelah migrasi terakhir repo (mis. 10_cron_and_webhooks.sql), jalankan skrip tersebut di Supabase SQL Editor lalu buat CRON_SECRET & WEBHOOK_SIGNING_SECRET di .env.local."
+          instruction: "Siapkan migrasi kolom is_archived, vercel.json (menjaga sin1 + crons/schedules), & endpoint Cron sederhana ber-connection() + batch limit 100",
+          explanation: "Mulai bertahap dari fondasi database dan endpoint GET /api/cron/archive-tasks ber-batch (.limit(100)) serta idempoten (.eq('is_archived', false)), lalu jalankan SQL awalnya di Supabase."
         },
         {
           stepNumber: 2,
-          badge: "Langkah 2: Cron & Admin Secret Client",
+          badge: "Langkah 2: CRON_SECRET & Proxy",
           actionType: "hybrid",
           targetPromptStep: 2,
-          instruction: "Rakit src/utils/supabase/admin.ts (SUPABASE_SECRET_KEY), kecualikan /api/cron & /api/webhooks di src/proxy.ts, & bangun GET /api/cron/archive-tasks",
-          explanation: "Setelah AI Agent selesai merakit kode, uji di terminal memakai cURL tanpa header (harus 401) lalu dengan Bearer CRON_SECRET (harus 200 OK mengarsipkan tugas status 'done')."
+          instruction: "Amankan endpoint Cron memakai CRON_SECRET (Bearer guard + timingSafeEqual), Pengecualian Proxy di src/proxy.ts, & SUPABASE_SECRET_KEY",
+          explanation: "Tambahkan src/utils/supabase/admin.ts (server-only sb_secret_...), kecualikan /api/cron & /api/webhooks dari redirect /login, lalu uji cURL tanpa token (401) dan dengan CRON_SECRET (200)."
         },
         {
           stepNumber: 3,
-          badge: "Langkah 3: Webhook HMAC & Idempotency",
+          badge: "Langkah 3: Webhook HMAC + Timestamp",
           actionType: "prompt",
           targetPromptStep: 3,
-          instruction: "Bangun src/lib/webhook-security.ts (Raw Body + timingSafeEqual + Anti-Replay) & POST /api/webhooks/tasks dengan lock atomik 23505",
-          explanation: "AI Agent membuat utilitas verifikasi kriptografi tahan RangeError dan Route Handler webhook receiver yang memvalidasi payload dengan Zod serta melakukan deduplikasi atomik ke webhook_events."
+          instruction: "Bangun src/lib/webhook-security.ts (HMAC atas `${timestamp}.${rawBody}`, length check anti-RangeError, & toleransi 300s) serta POST /api/webhooks/tasks",
+          explanation: "Membaca await request.text() sebelum JSON.parse() dan mengikat timestamp ke dalam HMAC supaya penyerang tidak dapat menukar header x-webhook-timestamp."
         },
         {
           stepNumber: 4,
-          badge: "Langkah 4: UI Arsip & Skrip Uji HMAC",
+          badge: "Langkah 4: Idempotensi ACID RPC & UI",
           actionType: "hybrid",
           targetPromptStep: 4,
-          instruction: "Filter is_archived = false pada /tasks (+ tampilan tab Arsip Cron) serta jalankan skrip Node scripts/test-webhook.mjs untuk uji 401, 200, dan Replay",
-          explanation: "Jalankan skrip node scripts/test-webhook.mjs di terminal untuk memverifikasi 3 skenario deterministik sekaligus melihat tugas baru muncul langsung di antarmuka /tasks."
+          instruction: "Satukan webhook_events + mutasi tasks dalam 1 fungsi PostgreSQL RPC (process_task_webhook) & tambahkan tab Arsip Cron di /tasks",
+          explanation: "Jalankan SQL fungsi process_task_webhook(...) di Supabase sehingga kegagalan mutasi otomatis me-rollback lock event_id dalam 1 transaksi ACID, lalu pantau di UI /tasks."
         },
         {
           stepNumber: 5,
-          badge: "Langkah 5: Vercel Sync & Live Test",
+          badge: "Langkah 5: 7 Skenario Uji Wajib & Cloud",
           actionType: "manual",
           targetPromptStep: 5,
-          instruction: "Lolos Pre-Deploy Gate lokal, sinkronkan CRON_SECRET & WEBHOOK_SIGNING_SECRET ke Vercel Dashboard, deploy, & uji live endpoint",
-          explanation: "Pastikan CRON_SECRET, WEBHOOK_SIGNING_SECRET, dan SUPABASE_SECRET_KEY aktif di Vercel Production/Preview, lalu picu Cron lewat Vercel Dashboard dan tembak webhook live ke URL .vercel.app."
+          instruction: "Jalankan 7 Skenario Uji Wajib (cURL Cron 401/200 + 6 kasus Webhook: valid, replay duplicate, 401 signature cacat/pendek & timestamp, 200 needs_review, & 500 ACID rollback) via `node --env-file=.env.local scripts/test-webhook.mjs` lalu sinkronkan ke Vercel",
+          explanation: "Skrip scripts/test-webhook.mjs membuktikan penolakan 401, deduplikasi 200, state anomaly 200 needs_review, dan rollback atomik 500 (event_id batal masuk webhook_events) sebelum dan sesudah deploy ke Vercel."
         }
       ],
       aiPromptTemplate: {
         role: "Senior Serverless Systems Architect & Node.js Cryptography Engineer",
         prompt: `Bertindaklah sebagai Senior Serverless Systems Architect & Node.js Cryptography Engineer.
-Implementasikan sistem Otomasi Serverless Lengkap (Opsi A) pada proyek Next.js 16 'The Serverless Odyssey' (melanjutkan kode Modul 12 & 13 di workspace saat ini) secara menyeluruh dari satu instruksi ini:
+Implementasikan sistem Otomasi Serverless Lengkap (Opsi A) pada proyek Next.js 16 'The Serverless Odyssey' (melanjutkan Modul 12 & 13 di workspace) secara utuh dalam satu eksekusi:
 
-1. INSPEKSI PRE-KONDISI WORKSPACE (WAJIB DILAKUKAN PERTAMA):
-   - Periksa folder 'supabase/migrations/' untuk menentukan nomor migrasi terakhir dan buat file migrasi BARU di urutan berikutnya ('supabase/migrations/<NN>_cron_and_webhooks.sql', JANGAN me-rename file migrasi lama).
-   - Periksa skema 'public.tasks' (kolom status, priority, project_id nullable/NOT NULL) serta isi 'vercel.json' (pertahankan '"regions": ["sin1"]'!).
-   - Periksa 'src/proxy.ts' (dan helper session yang dipanggilnya) agar rute '/api/cron' dan '/api/webhooks' TIDAK di-redirect ke '/login'.
-   - Pastikan seluruh kode memakai 'SUPABASE_SECRET_KEY' ('sb_secret_...') dan 'NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY' (DILARANG memakai 'SUPABASE_SERVICE_ROLE_KEY' atau 'anon key').
+1. INSPEKSI PRE-KONDISI WORKSPACE (WAJIB!):
+   - Periksa paket 'server-only' di package.json (jika belum terinstal, jalankan 'npm install server-only').
+   - Periksa 'supabase/migrations/' untuk menentukan nomor migrasi terakhir dan buat file migrasi BARU di urutan berikutnya ('supabase/migrations/<NN>_cron_and_webhooks.sql', JANGAN me-rename file migrasi lama).
+   - Periksa skema 'public.tasks' & 'public.projects' (status, priority, apakah project_id nullable atau NOT NULL) serta isi 'vercel.json' (pertahankan '"regions": ["sin1"]'!).
+   - Periksa 'src/proxy.ts' agar '/api/cron' dan '/api/webhooks' mendapat Pengecualian Proxy (TIDAK di-redirect ke '/login').
+   - Wajib pakai 'SUPABASE_SECRET_KEY' ('sb_secret_...') dan 'NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY' (DILARANG memakai 'SUPABASE_SERVICE_ROLE_KEY' atau 'anon key').
 
-2. MIGRASI SQL & VERCEL.JSON HYBRID:
+2. MIGRASI SQL (KOLOM ARSIP, LOGS, WEBHOOK_EVENTS & FUNGSI RPC ACID) + VERCEL.JSON:
    - Di 'supabase/migrations/<NN>_cron_and_webhooks.sql' (idempoten):
-     * Tambah 'is_archived BOOLEAN NOT NULL DEFAULT false' & 'archived_at TIMESTAMPTZ' di 'public.tasks' beserta indeks komposit 'idx_tasks_cron_archive ON public.tasks(status, is_archived, updated_at)'.
-     * Buat tabel 'public.webhook_events (id UUID PK, event_id TEXT NOT NULL UNIQUE, event_type TEXT NOT NULL, source TEXT NOT NULL DEFAULT '\''external'\'', payload JSONB NOT NULL, status TEXT NOT NULL DEFAULT '\''processed'\'', processed_at TIMESTAMPTZ DEFAULT NOW())' dengan 'ENABLE ROW LEVEL SECURITY' (terkunci untuk client publik, diakses oleh server admin).
-     * Buat tabel 'public.automation_logs (id UUID PK, job_type TEXT, job_name TEXT, status TEXT, affected_count INTEGER DEFAULT 0, details JSONB DEFAULT '\''{}'\''::jsonb, executed_at TIMESTAMPTZ DEFAULT NOW())' dengan RLS aktif + policy SELECT untuk Admin via 'public.is_admin()' (jika fungsi ada).
-   - Gabungkan '"crons": [{ "path": "/api/cron/archive-tasks", "schedule": "0 17 * * *" }]' (00:00 WIB, valid Hobby 1x/hari) ke 'vercel.json' TANPA menghapus '"regions": ["sin1"]'.
-   - Perbarui '.env.example' menambahkan contoh variabel 'CRON_SECRET=' dan 'WEBHOOK_SIGNING_SECRET='.
+     * Tambah 'is_archived BOOLEAN NOT NULL DEFAULT false' & 'archived_at TIMESTAMPTZ' di 'public.tasks' + index 'idx_tasks_cron_archive ON public.tasks(status, is_archived, updated_at)'.
+     * Buat tabel 'public.webhook_events (id UUID PK, event_id TEXT NOT NULL UNIQUE, event_type TEXT NOT NULL, source TEXT DEFAULT '\''external'\'', payload JSONB NOT NULL, status TEXT DEFAULT '\''processed'\'', processed_at TIMESTAMPTZ DEFAULT NOW())' dengan RLS aktif tanpa policy publik.
+     * Buat tabel 'public.automation_logs (id UUID PK, job_type TEXT, job_name TEXT, status TEXT, affected_count INTEGER DEFAULT 0, details JSONB DEFAULT '\''{}'\''::jsonb, executed_at TIMESTAMPTZ DEFAULT NOW())' dengan RLS aktif + policy SELECT Admin via 'public.is_admin()' (jika ada).
+     * Buat fungsi PostgreSQL ACID 'public.process_task_webhook(...)' ('SECURITY DEFINER SET search_path = public') yang dalam SATU transaksi menyisipkan ke 'webhook_events' (tangkap 'unique_violation' 23505 -> return status 'duplicate'), lalu mengeksekusi mutasi 'tasks': untuk 'task.sync_status', jika 'taskId' tidak ada lakukan 'RAISE EXCEPTION' agar seluruh transaksi ikut ROLLBACK; jika tugas sudah 'is_archived = true', log & return status 'needs_review'; jika normal, mutasi dan return 'processed' ('task.external_create' otomatis resolve/auto-create project milik user jika 'project_id' NOT NULL). Batasi hak eksekusi hanya untuk backend admin.
+   - Pada 'vercel.json', PERTAHANKAN '"regions": ["sin1"]' dan tambahkan '"crons": [{ "path": "/api/cron/archive-tasks", "schedule": "0 17 * * *" }]'.
 
-3. SERVER ADMIN CLIENT, CRON JOB & WEBHOOK RECEIVER IDEMPOTEN:
-   - Buat 'src/utils/supabase/admin.ts': fungsi 'createAdminClient()' server-only memakai 'process.env.SUPABASE_SECRET_KEY!' dengan 'persistSession: false, autoRefreshToken: false'.
-   - Buat 'src/app/api/cron/archive-tasks/route.ts' (handler 'GET'): panggil 'await connection()' ('next/server'), tolak 500 jika '!process.env.CRON_SECRET', verifikasi header 'Authorization: Bearer ...' dengan perbandingan constant-time 'crypto.timingSafeEqual' (aman beda panjang buffer), dukung query param opsional '?olderThanHours=' (default 168 jam) untuk mengarsipkan 'tasks' ('status = done' & 'is_archived = false'), catat ke 'automation_logs', lalu kembalikan JSON '{ ok: true, archivedCount }'.
-   - Buat 'src/lib/webhook-security.ts': helper 'verifyWebhookHmac' menggunakan 'node:crypto' yang memeriksa jendela timestamp 'x-webhook-timestamp' (toleransi 300 detik anti-replay), menormalisasi hex signature 'x-webhook-signature', memvalidasi kesamaan panjang buffer sebelum 'crypto.timingSafeEqual' (zero RangeError crash), dan mengembalikan status hasil verifikasi.
-   - Buat 'src/app/api/webhooks/tasks/route.ts' (handler 'POST'): panggil 'await connection()', baca 'const rawBody = await request.text()' PERTAMA sebelum 'JSON.parse()', verifikasi 'WEBHOOK_SIGNING_SECRET' dengan 'verifyWebhookHmac', validasi payload memakai Zod ('eventId', 'eventType': '\''task.external_create'\'' | '\''task.sync_status'\'', 'data'), lakukan INSERT kunci atomik ke 'webhook_events' terlebih dahulu (jika error code === '\''23505'\'', log deduplikasi dan return 200 '{ ok: true, deduplicated: true }'), jalankan mutasi aman ke 'tasks' (otomatis resolve project milik user jika 'project_id' NOT NULL, dan hapus lock row di catch jika DB mutasi gagal agar retry tetap aman), lalu panggil 'revalidatePath("/tasks")' dan 'revalidatePath("/tasks/kanban")'.
+3. ADMIN SECRET CLIENT (server-only), CRON IDEMPOTEN BER-BATCH, & WEBHOOK HMAC TERIKAT TIMESTAMP:
+   - Buat 'src/utils/supabase/admin.ts': sertakan 'import "server-only";' di baris pertama, lalu ekspor 'createAdminClient()' memakai 'SUPABASE_SECRET_KEY' dengan 'persistSession: false, autoRefreshToken: false'.
+   - Buat 'src/app/api/cron/archive-tasks/route.ts' ('GET'): panggil 'await connection()', guard '!process.env.CRON_SECRET' -> 500, validasi 'Authorization: Bearer ...' via constant-time 'timingSafeEqual', ambil maksimal 100 kandidat ('.limit(100)' batching) dengan filter idempoten '.eq("is_archived", false)', update, dan catat ke 'automation_logs'.
+   - Buat 'src/lib/webhook-security.ts': 'verifyWebhookHmac' memvalidasi format regex '/^\\d+$/' untuk 'timestampHeader' (toleransi 300s) & '/^[0-9a-f]{64}$/i' untuk 'signatureHeader' (setelah hapus prefiks opsional 'sha256='), menghitung digest biner 32-byte 'createHmac("sha256", secret).update(\`\${timestampHeader}.\${rawBody}\`, "utf8").digest()', lalu membandingkannya memakai 'crypto.timingSafeEqual(expectedBuf, Buffer.from(normalizedSig, "hex"))' (zero RangeError!).
+   - Buat 'src/app/api/webhooks/tasks/route.ts' ('POST'): panggil 'await connection()', baca 'const rawBody = await request.text()' PERTAMA, verifikasi HMAC terikat timestamp -> 401, parse JSON -> 400 jika rusak, validasi Zod -> 400, panggil 'supabase.rpc("process_task_webhook", ...)' (jika RPC error / exception -> 500 supaya retry diizinkan; jika 'processed' panggil 'revalidatePath("/tasks")' & '/tasks/kanban' dan balas 200 '{ result: data }').
 
-4. UI ARSIP TUGAS & SKRIP PENGUJIAN LOKAL:
-   - Perbarui halaman '/tasks' (dan '/tasks/kanban' jika ada) agar menyaring '.eq("is_archived", false)' pada daftar tugas aktif, plus tambahkan filter/tab ringkas "Arsip Cron" dan tombol Server Action "Pulihkan Tugas" yang aman (tetap mengikuti RLS pemilik/admin).
-   - Buat 'scripts/test-webhook.mjs' (Node.js bawaan tanpa paket tambahan) yang menembak '/api/webhooks/tasks' untuk menguji: (1) signature palsu -> 401, (2) payload valid bertanda tangan HMAC -> 200 deduplicated:false, (3) replay payload eventId sama -> 200 deduplicated:true.
+4. UI ARSIP TUGAS & SKRIP 7 SKENARIO UJI WAJIB ('scripts/test-webhook.mjs'):
+   - Filter '.eq("is_archived", false)' pada tampilan aktif '/tasks' (& kanban bila ada) + tambah tab 'Arsip Cron' dan Server Action 'unarchiveTaskAction(taskId)'.
+   - Buat 'scripts/test-webhook.mjs' (dijalankan via 'node --env-file=.env.local scripts/test-webhook.mjs') menguji 6 kasus Webhook berurutan: (1) Valid pertama -> 200 'processed'; (2) Replay eventId sama -> 200 'duplicate'; (3) Signature salah/pendek -> 401 bukan 500; (4) Timestamp >300s & tukar header timestamp -> 401; (5) Sync target tugas terarsip -> 200 'needs_review'; (6) Sync target taskId fiktif -> 500 + cek query ke DB membuktikan eventId fiktif TIDAK tersimpan di 'webhook_events'!
 
 ATURAN EKSEKUSI TANPA KONFIRMASI:
-Tulis seluruh berkas dengan TypeScript ketat (0 tipe 'any'), patuhi konvensi Next.js 16, dan jalankan 'npx tsc --noEmit' serta 'npm run lint' di akhir!`,
-        tip: "Jangan pernah mengubah nama SUPABASE_SECRET_KEY ke service_role atau membuang regions: ['sin1'] di vercel.json. Uji selalu endpoint cron & webhook setelah mengeksekusi migrasi SQL.",
+Tulis seluruh berkas bebas tipe 'any', patuhi Next.js 16, dan jalankan 'npx tsc --noEmit' serta 'npm run lint'!`,
+        tip: "Jangan pernah memisahkan insert webhook_events dan mutasi tasks menjadi dua panggilan HTTP; satukan di fungsi PostgreSQL RPC agar kegagalan mutasi otomatis me-rollback seluruh transaksi.",
         outcome: {
           hasUiImpact: true,
-          summary: "Membangun migrasi SQL adaptif (<NN>_cron_and_webhooks.sql), konfigurasi vercel.json hybrid (sin1 + crons), Route Handler Cron terproteksi CRON_SECRET, Webhook Receiver HMAC SHA-256 + idempotensi 23505, filter Arsip Cron di /tasks, serta skrip uji Node.",
+          summary: "Membangun cron batch idempoten ber-CRON_SECRET, client admin `import \"server-only\"`, pengecualian `src/proxy.ts`, webhook HMAC 32-byte (`/^\\d+$/`, `/^[0-9a-f]{64}$/i`, `${timestamp}.${rawBody}`), RPC ACID 1-transaksi `process_task_webhook` (`processed` / `duplicate` / `needs_review` / `500 ROLLBACK`), UI Arsip `/tasks`, dan 7 Skenario Uji Wajib.",
           deliverables: [
-            { item: "supabase/migrations/<NN>_cron_and_webhooks.sql & vercel.json", description: "Kolom is_archived + indeks komposit, tabel webhook_events UNIQUE & automation_logs, serta crons harian 00:00 WIB." },
-            { item: "src/utils/supabase/admin.ts & src/app/api/cron/archive-tasks/route.ts", description: "Helper server-only SUPABASE_SECRET_KEY dan endpoint GET Cron terproteksi CRON_SECRET + await connection()." },
-            { item: "src/lib/webhook-security.ts & src/app/api/webhooks/tasks/route.ts", description: "Verifikasi raw body HMAC SHA-256 tahan RangeError & anti-replay, serta lock idempotensi atomik 23505." },
-            { item: "Filter Arsip /tasks & scripts/test-webhook.mjs", description: "Tab Arsip Cron + tombol pulihkan tugas di UI dan skrip CLI uji 3 skenario HMAC & replay." }
+            { item: "supabase/migrations/<NN>_cron_and_webhooks.sql & vercel.json", description: "Skema arsip, tabel webhook_events + automation_logs, fungsi ACID RPC process_task_webhook (termasuk needs_review & RAISE EXCEPTION 500 rollback), & sin1 + crons." },
+            { item: "src/utils/supabase/admin.ts & src/app/api/cron/archive-tasks/route.ts", description: "Helper `import \"server-only\"` SUPABASE_SECRET_KEY dan GET Cron idempoten (.limit(100)) ber-connection() & timingSafeEqual." },
+            { item: "src/lib/webhook-security.ts & src/app/api/webhooks/tasks/route.ts", description: "Validasi regex `/^\\d+$/` & `/^[0-9a-f]{64}$/i`, HMAC 32-byte biner atas `${timestamp}.${rawBody}` via timingSafeEqual (anti-RangeError & replay 300s), dan eksekusi supabase.rpc()." },
+            { item: "Filter Arsip /tasks & scripts/test-webhook.mjs", description: "Tab Arsip Cron + Pulihkan Tugas serta runner 6 kasus Webhook + cURL Cron (7 Skenario Uji Wajib) via `--env-file=.env.local`." }
           ],
-          whereToSee: "Uji Cron & Webhook di terminal lewat cURL dan `node scripts/test-webhook.mjs`, lalu pantau tugas baru dan tab Arsip Cron langsung di http://localhost:3000/tasks.",
-          uiDescription: "Daftar aktif /tasks hanya menampilkan tugas belum terarsip, sementara tab Arsip menampilkan tugas yang diarsipkan Cron dengan tombol pulihkan, dan tugas dari Webhook muncul instan setelah validasi HMAC."
+          whereToSee: "Uji seluruh 7 skenario (cURL Cron + `node --env-file=.env.local scripts/test-webhook.mjs`), cek bukti rollback di webhook_events, lalu pantau di http://localhost:3000/tasks.",
+          uiDescription: "Daftar aktif /tasks menyaring tugas terarsip; tab Arsip menampung hasil Cron dengan tombol Pulihkan; webhook valid memicu tepat 1 tugas meski di-replay, menandai needs_review untuk tugas arsip, dan me-rollback penuh pada 500."
         },
         steppedPrompts: [
           {
             stepNumber: 1,
-            title: "Tahap 1: Migrasi SQL Adaptif & Konfigurasi Hybrid vercel.json",
-            badge: "Tahap 1: Schema & Schedule",
-            description: "Memeriksa skema & nomor migrasi terakhir repo, merakit <NN>_cron_and_webhooks.sql (is_archived, webhook_events UNIQUE, automation_logs), serta menggabungkan crons ke vercel.json sambil menjaga regions: ['sin1'].",
-            targetFiles: ["supabase/migrations/<NN>_cron_and_webhooks.sql", "vercel.json", ".env.example"],
+            title: "Tahap 1: Skema Arsip, Jadwal vercel.json & Cron Sederhana (Batch + Idempoten)",
+            badge: "Tahap 1: Cron Sederhana",
+            description: "Menyiapkan migrasi kolom is_archived + automation_logs, menjaga sin1 sambil menambahkan jadwal di vercel.json (crons legacy + catatan Vercel Schedules), serta merakit GET /api/cron/archive-tasks dengan batch .limit(100) & kueri idempoten.",
+            targetFiles: ["supabase/migrations/<NN>_cron_and_webhooks.sql", "vercel.json", "src/app/api/cron/archive-tasks/route.ts"],
             manualAction: {
               required: true,
-              title: "Jalankan Migrasi di Supabase & Siapkan Secrets .env.local",
-              location: "Supabase Dashboard ➔ SQL Editor & Terminal Lokal",
-              description: "1) Setelah AI Agent selesai membuat file migrasi baru di supabase/migrations/, jalankan seluruh isinya di Supabase SQL Editor. 2) Generate 2 secret acak aman di terminal Anda, lalu tempelkan ke .env.local (dan pastikan SUPABASE_SECRET_KEY sudah terisi di .env.local):",
+              title: "Jalankan SQL Awal di Supabase & Uji Cron Lokal Pertama Kali",
+              location: "Supabase Dashboard ➔ SQL Editor & Browser/Terminal",
+              description: "Setelah AI Agent membuat file migrasi awal & endpoint Cron sederhana, jalankan SQL-nya di Supabase SQL Editor lalu siapkan 1 tugas berstatus 'done' di aplikasi Anda:",
               codeSnippet: {
-                code: `# 1. Jalankan di terminal untuk membuat 2 secret acak 32-byte hex:
-node -e "console.log('CRON_SECRET=' + require('crypto').randomBytes(32).toString('hex'))"
-node -e "console.log('WEBHOOK_SIGNING_SECRET=' + require('crypto').randomBytes(32).toString('hex'))"
-
-# 2. Verifikasi tabel & kolom di Supabase SQL Editor setelah migrasi:
+                code: `-- Verifikasi kolom arsip & tabel log terbentuk di Supabase SQL Editor:
 SELECT column_name, data_type FROM information_schema.columns
 WHERE table_schema = 'public' AND table_name = 'tasks' AND column_name IN ('is_archived', 'archived_at');
 
 SELECT tablename, rowsecurity FROM pg_tables
-WHERE schemaname = 'public' AND tablename IN ('webhook_events', 'automation_logs');`,
-                language: "bash"
+WHERE schemaname = 'public' AND tablename = 'automation_logs';`,
+                language: "sql"
               },
-              note: "⚠️ Jangan pernah me-rename file migrasi dari Modul 1–12. File baru wajib bernomor urut paling akhir (misal 10_cron_and_webhooks.sql)."
+              note: "Catatan: Di Tahap 1 ini fokus pada arsitektur Cron & Batching; pada Tahap 2 kita segera menutup aksesnya dengan CRON_SECRET, SUPABASE_SECRET_KEY, dan Pengecualian Proxy."
             },
-            prompt: `Bertindaklah sebagai Database Engineer & Vercel Configurator.
-Tugas Anda adalah menyiapkan fondasi skema database dan jadwal cron untuk Modul 14 secara aman:
+            prompt: `Bertindaklah sebagai Backend Engineer Next.js 16 & PostgreSQL Architect.
+Tugas Anda adalah membangun Tahap 1 (Cron Sederhana & Fondasi Jadwal) pada proyek Snowballing tanpa menabrak kode Modul 12–13:
 
-1. INSPEKSI PRE-KONDISI REPOSITORY (WAJIB!):
-   - Periksa isi folder 'supabase/migrations/', temukan nomor urut terbesar yang sudah ada (misal '07_*' atau '09_*'). JANGAN me-rename file lama!
-   - Periksa isi 'vercel.json' di root repo (dari Modul 13 sudah berisi '"regions": ["sin1"]').
-   - Periksa struktur 'public.tasks' dan 'public.is_admin()' pada migrasi sebelumnya.
+1. INSPEKSI PRE-KONDISI:
+   - Cek 'supabase/migrations/' untuk menentukan nomor urut berikutnya ('<NN>'). JANGAN me-rename migrasi lama.
+   - Cek 'vercel.json' di root repo (sudah punya '"regions": ["sin1"]' dari Modul 13).
 
-2. BUAT FILE MIGRASI IDEMPOTEN BARU: 'supabase/migrations/<NN>_cron_and_webhooks.sql'
-   (Ganti <NN> dengan nomor urut berikutnya setelah migrasi terbesar repo!)
-   - Tambahkan kolom arsip pada 'public.tasks':
+2. BUAT MIGRASI: 'supabase/migrations/<NN>_cron_and_webhooks.sql'
+   - Tambah kolom idempoten pada 'public.tasks':
      ALTER TABLE public.tasks
        ADD COLUMN IF NOT EXISTS is_archived BOOLEAN NOT NULL DEFAULT false,
        ADD COLUMN IF NOT EXISTS archived_at TIMESTAMPTZ;
      CREATE INDEX IF NOT EXISTS idx_tasks_cron_archive
        ON public.tasks(status, is_archived, updated_at);
-   - Buat tabel 'public.webhook_events':
+   - Buat tabel 'public.automation_logs' ('id UUID PK', 'job_type', 'job_name', 'status', 'affected_count', 'details JSONB', 'executed_at') + aktifkan RLS + policy SELECT untuk Admin ('public.is_admin()' jika fungsi ada).
+
+3. GABUNGKAN JADWAL KE 'vercel.json' (TANPA MENGHAPUS sin1):
+   - Pertahankan '"regions": ["sin1"]' dan tambahkan '"crons": [{ "path": "/api/cron/archive-tasks", "schedule": "0 17 * * *" }]' (17:00 UTC = 00:00 WIB, valid Hobby 1x/hari, berjalan kapan saja dalam jam UTC tersebut).
+
+4. BUAT CRON HANDLER AWAL: 'src/app/api/cron/archive-tasks/route.ts'
+   - Gunakan 'export async function GET(request: NextRequest)' dan panggil 'await connection()' dari 'next/server' agar runtime timestamp selalu segar.
+   - Dukung query '?olderThanHours=' (default 168 jam / 7 hari).
+   - Terapkan BATCHING ('.limit(100)') agar tidak menyentuh batas timeout Vercel Functions, dan IDEMPOTENSI (hanya pilih & update baris '.eq("status", "done").eq("is_archived", false)').
+   - Sementara di Tahap 1, siapkan kerangka update & return JSON '{ ok: true, archivedCount, cutoffIso }' (pengamanan token CRON_SECRET + SUPABASE_SECRET_KEY ditambahkan penuh di Tahap 2!).
+
+ATURAN EKSEKUSI TANPA KONFIRMASI:
+Buat ketiga berkas tersebut secara bersih dan idempoten sekarang!`,
+            checkpoint: "Kolom is_archived & tabel automation_logs aktif di Supabase; vercel.json memiliki regions sin1 + crons harian valid Hobby; route GET /api/cron/archive-tasks menerapkan connection(), .limit(100), dan .eq('is_archived', false).",
+            tip: "Cron tidak memperpanjang timeout Function—itulah sebabnya .limit(100) batching wajib dipasang sejak langkah pertama.",
+            outcome: {
+              hasUiImpact: false,
+              summary: "Membuat migrasi dasar arsip & automation_logs, memperbarui vercel.json (sin1 + crons), serta membangun Cron handler ber-batch dan idempoten.",
+              deliverables: [
+                { item: "supabase/migrations/<NN>_cron_and_webhooks.sql", description: "Kolom tasks.is_archived + archived_at, index idx_tasks_cron_archive, dan tabel automation_logs." },
+                { item: "vercel.json & src/app/api/cron/archive-tasks/route.ts", description: "Konfigurasi sin1 + crons serta handler GET ber-connection() + batch 100." }
+              ],
+              whereToSee: "Periksa kolom dan tabel baru di Supabase Table Editor sebelum melanjut ke Tahap 2 pengamanan.",
+              uiDescription: "Fondasi Cron siap diamankan pada Tahap 2."
+            }
+          },
+          {
+            stepNumber: 2,
+            title: "Tahap 2: Pengamanan CRON_SECRET, Pengecualian Proxy & Secret Key",
+            badge: "Tahap 2: CRON_SECRET & Proxy",
+            description: "Membuat createAdminClient (SUPABASE_SECRET_KEY), menambahkan Pengecualian Proxy /api/cron & /api/webhooks di src/proxy.ts, dan memasang validasi Bearer CRON_SECRET tahan bypass undefined + catat automation_logs.",
+            targetFiles: ["src/utils/supabase/admin.ts", "src/proxy.ts", "src/app/api/cron/archive-tasks/route.ts", ".env.example"],
+            manualAction: {
+              required: true,
+              title: "Generate CRON_SECRET & Uji Penolakan 401 vs Sukses 200 Cron",
+              location: "Terminal Workspace & .env.local",
+              description: "1) Generate CRON_SECRET dan WEBHOOK_SIGNING_SECRET ke .env.local (pastikan SUPABASE_SECRET_KEY juga terisi). 2) Jalankan 3 cURL di bawah—pastikan Uji 1 & 2 mengembalikan 401 (bukan 307 redirect login!) dan Uji 3 mengembalikan 200 OK (dan bila dipanggil ke-2 kalinya mengembalikan archivedCount: 0 karena idempoten!):",
+              codeSnippet: {
+                code: `# 1. Generate 2 secret acak 32-byte ke terminal, lalu salin ke .env.local:
+node -e "console.log('CRON_SECRET=' + require('crypto').randomBytes(32).toString('hex'))"
+node -e "console.log('WEBHOOK_SIGNING_SECRET=' + require('crypto').randomBytes(32).toString('hex'))"
+
+# 2. Uji Gagal Cron (wajib 401 Unauthorized, bukan 307 redirect /login):
+curl -i http://localhost:3000/api/cron/archive-tasks
+curl -i -H "Authorization: Bearer token_palsu_123" http://localhost:3000/api/cron/archive-tasks
+
+# 3. Uji Sukses & Uji Idempotensi Cron (panggil 2x berturut-turut):
+curl -i -H "Authorization: Bearer <CRON_SECRET_ANDA>" "http://localhost:3000/api/cron/archive-tasks?olderThanHours=0"
+curl -i -H "Authorization: Bearer <CRON_SECRET_ANDA>" "http://localhost:3000/api/cron/archive-tasks?olderThanHours=0"`,
+                language: "bash"
+              },
+              note: "Jika pemanggilan ke-2 Uji 3 mencetak archivedCount: 0 tanpa error, berarti sifat Idempotensi Cron Anda berhasil!"
+            },
+            prompt: `Bertindaklah sebagai Next.js 16 Security Engineer.
+Tugas Anda adalah mengamankan endpoint Cron dari Tahap 1 secara penuh:
+
+1. INSTAL 'server-only' & BUAT 'src/utils/supabase/admin.ts':
+   - Periksa 'package.json'; jika paket 'server-only' belum ada, instal via 'npm install server-only'.
+   - Tambahkan 'import "server-only";' di baris paling atas agar build Next.js langsung gagal jika file ini tak sengaja diimpor Client Component!
+   - Ekspor 'createAdminClient()' menggunakan '@supabase/supabase-js'.
+   - Baca 'process.env.NEXT_PUBLIC_SUPABASE_URL' dan 'process.env.SUPABASE_SECRET_KEY' (DILARANG keras memakai 'SUPABASE_SERVICE_ROLE_KEY' atau 'anon key').
+   - Set '{ auth: { persistSession: false, autoRefreshToken: false } }'.
+
+2. TERAPKAN PENGECUALIAN PROXY DI 'src/proxy.ts' (DAN HELPER SESINYA BILA ADA):
+   - Periksa 'src/proxy.ts' (serta helper seperti 'src/utils/supabase/proxy.ts' bila ada).
+   - Pastikan rute berawalan '/api/cron' dan '/api/webhooks' mendapat pengecualian ('NextResponse.next()') agar mesin scheduler dan webhook TIDAK diarahkan 307 ke '/login'.
+   - PERTAHANKAN proteksi redirect '/login' untuk halaman dashboard pengguna seperti '/tasks' dan '/tasks/kanban'.
+
+3. SEMPURNAKAN 'src/app/api/cron/archive-tasks/route.ts' & '.env.example':
+   - Guard env: cek 'if (!cronSecret) return NextResponse.json({ error: "CRON_SECRET not configured" }, { status: 500 });' sebelum membaca header (mencegah bypass 'Authorization: Bearer undefined'!).
+   - Verifikasi header 'authorization' memakai 'safeEqual' berbasis 'crypto.timingSafeEqual' yang mengecek kesamaan panjang Buffer terlebih dahulu; jika salah/kosong kembalikan 401.
+   - Jalankan batch update memakai 'createAdminClient()' (tetap '.limit(100)' & '.eq("is_archived", false)' agar idempoten bila dipanggil ganda), lalu catat hasilnya ke 'public.automation_logs'.
+   - Tambahkan placeholder 'SUPABASE_SECRET_KEY=', 'CRON_SECRET=', dan 'WEBHOOK_SIGNING_SECRET=' di '.env.example'.
+
+ATURAN EKSEKUSI TANPA KONFIRMASI:
+Sempurnakan seluruh berkas di atas tanpa tipe 'any'!`,
+            checkpoint: "cURL tanpa header & token salah membalas 401 (bukan 307), cURL dengan CRON_SECRET valid membalas 200 OK { archivedCount } lalu panggilan ke-2 membalas archivedCount: 0, dan log tercatat di automation_logs.",
+            tip: "Vercel tidak mengulang cron yang gagal, namun pemanggilan ganda tetap bisa terjadi—filter is_archived = false menjaga Cron selalu idempoten.",
+            outcome: {
+              hasUiImpact: false,
+              summary: "Mengamankan endpoint Cron dengan CRON_SECRET (constant-time + guard undefined), helper `import \"server-only\"` SUPABASE_SECRET_KEY, dan Pengecualian Proxy di src/proxy.ts.",
+              deliverables: [
+                { item: "src/utils/supabase/admin.ts & .env.example", description: "Admin client sb_secret_... berproteksi `import \"server-only\"` dengan persistSession: false & autoRefreshToken: false." },
+                { item: "src/proxy.ts & src/app/api/cron/archive-tasks/route.ts", description: "Pengecualian Proxy /api/cron & /api/webhooks serta validasi CRON_SECRET + logging automation_logs." }
+              ],
+              whereToSee: "Verifikasi lewat 4 perintah cURL di panel aksi manual dan cek baris log baru di Supabase Table Editor (automation_logs).",
+              uiDescription: "Endpoint Cron kini terkunci rapat dari akses publik namun berjalan mulus tanpa cookie browser."
+            }
+          },
+          {
+            stepNumber: 3,
+            title: "Tahap 3: Webhook Receiver dengan HMAC SHA-256 Mengikat Timestamp",
+            badge: "Tahap 3: Webhook & HMAC",
+            description: "Membangun utilitas kriptografi src/lib/webhook-security.ts (raw body await request.text(), validasi regex `/^\\d+$/` & `/^[0-9a-f]{64}$/i`, HMAC biner 32-byte atas `${timestamp}.${rawBody}` + timingSafeEqual, & toleransi 300s) serta kerangka POST /api/webhooks/tasks bervalidasi Zod.",
+            targetFiles: ["src/lib/webhook-security.ts", "src/app/api/webhooks/tasks/route.ts"],
+            manualAction: {
+              required: false,
+              title: "Dilanjutkan ke Idempotensi RPC di Tahap 4",
+              description: "Setelah lapisan kriptografi HMAC dan kontrak Zod siap di Tahap 3, di Tahap 4 kita membungkus penyimpanannya ke dalam 1 transaksi PostgreSQL ACID melalui fungsi RPC sebelum mengujinya secara menyeluruh di Tahap 5."
+            },
+            prompt: `Bertindaklah sebagai Node.js Cryptography & Security Engineer.
+Tugas Anda adalah membangun verifikasi Webhook Receiver Opsi A dengan regex ketat, timestamp binding, dan 32-byte binary timingSafeEqual:
+
+1. BUAT 'src/lib/webhook-security.ts':
+   - Ekspor 'verifyWebhookHmac({ rawBody, signatureHeader, timestampHeader, secret, toleranceSeconds = 300 })'.
+   - Validasi format timestamp menggunakan regex ketat '/^\\d+$/' (mencegah angka bercampur huruf seperti '1766abc' lolos di parseInt!) lalu pastikan 'Math.abs(Math.floor(Date.now() / 1000) - Number(timestampHeader)) <= toleranceSeconds' (jendela anti-replay 300s).
+   - Normalisasi 'signatureHeader' (hapus prefiks opsional 'sha256=' jika ada) lalu validasi format hex 64 karakter dengan regex '/^[0-9a-f]{64}$/i' (mencegah RangeError sebelum timingSafeEqual!).
+   - Hitung HMAC 32-byte biner atas gabungan timestamp + rawBody:
+     'const expectedBuf = crypto.createHmac("sha256", secret).update(\`\${timestampHeader}.\${rawBody}\`, "utf8").digest();'
+   - Konversi signature ke 32-byte Buffer ('const sigBuf = Buffer.from(normalizedSig, "hex")') dan cek 'sigBuf.length === expectedBuf.length && crypto.timingSafeEqual(expectedBuf, sigBuf)'.
+
+2. BUAT KERANGKA 'src/app/api/webhooks/tasks/route.ts':
+   - Ekspor 'export async function POST(request: NextRequest)' dan panggil 'await connection()' ('next/server').
+   - Baca 'const rawBody = await request.text()' di baris pertama SEBELUM 'JSON.parse()'.
+   - Guard '!process.env.WEBHOOK_SIGNING_SECRET' -> kembalikan 500.
+   - Panggil 'verifyWebhookHmac(...)'; jika '!check.ok' -> return 401 '{ ok: false, error: check.reason }'.
+   - Parse JSON aman (try/catch -> 400 jika invalid JSON) dan validasi dengan Zod:
+     * 'eventId': z.string().min(3)
+     * 'eventType': z.enum(["task.external_create", "task.sync_status"])
+     * 'data': memvalidasi { userId, title, status?, priority? } untuk create atau { taskId, status } untuk sync_status.
+   - (Logika eksekusi 1 transaksi PostgreSQL RPC ACID akan disambungkan pada Tahap 4).
+
+ATURAN EKSEKUSI TANPA KONFIRMASI:
+Tulis kedua file tersebut secara bersih dan bebas tipe 'any'!`,
+            checkpoint: "verifyWebhookHmac memvalidasi format timestamp (/^\\d+$/) dan hex 64 karakter (/^[0-9a-f]{64}$/i), menghitung digest biner 32-byte atas `${timestamp}.${rawBody}` untuk timingSafeEqual (anti-RangeError 500), serta POST /api/webhooks/tasks memanggil await connection() & request.text() sebelum JSON.parse().",
+            tip: "Mengikat timestamp ke dalam signedPayload (`${timestamp}.${rawBody}`) dan memeriksa panjang digest 32-byte via regex hex sebelum timingSafeEqual menutup dua celah sekaligus: manipulasi timestamp & crash RangeError.",
+            outcome: {
+              hasUiImpact: false,
+              summary: "Membangun utilitas verifyWebhookHmac tahan Timing Attack, crash RangeError 500, dan Replay Attack + validasi kontrak Zod di /api/webhooks/tasks.",
+              deliverables: [
+                { item: "src/lib/webhook-security.ts", description: "Validasi regex `/^\\d+$/` & `/^[0-9a-f]{64}$/i`, HMAC 32-byte biner atas `${timestamp}.${rawBody}`, timingSafeEqual, dan anti-replay 300s." },
+                { item: "src/app/api/webhooks/tasks/route.ts", description: "Route Handler POST pembaca raw body + gerbang Zod + autentikasi 401." }
+              ],
+              whereToSee: "Disambungkan ke PostgreSQL ACID RPC pada Tahap 4 lalu diuji semua kasus gagalnya pada Tahap 5.",
+              uiDescription: "Seluruh request bersignature cacat atau timestamp tertukar sudah tertahan bersih di pintu masuk HTTP 401."
+            }
+          },
+          {
+            stepNumber: 4,
+            title: "Tahap 4: Idempotensi Transaksional ACID (1 Fungsi RPC) & UI Arsip /tasks",
+            badge: "Tahap 4: ACID RPC & UI Archive",
+            description: "Menyatukan tabel webhook_events + mutasi public.tasks + automation_logs dalam 1 fungsi PostgreSQL ACID process_task_webhook(...) via supabase.rpc(), serta menambahkan tab Arsip Cron & tombol Pulihkan di /tasks.",
+            targetFiles: ["supabase/migrations/<NN>_cron_and_webhooks.sql", "src/app/api/webhooks/tasks/route.ts", "src/app/(dashboard)/tasks/page.tsx", "src/actions/tasks.ts"],
+            manualAction: {
+              required: true,
+              title: "Jalankan Pembaruan SQL (Tabel webhook_events & Fungsi RPC ACID) di Supabase",
+              location: "Supabase Dashboard ➔ SQL Editor",
+              description: "Setelah AI Agent melengkapi file migrasi <NN>_cron_and_webhooks.sql dengan tabel webhook_events dan fungsi ACID public.process_task_webhook(...), jalankan ulang skrip migrasi tersebut di Supabase SQL Editor lalu verifikasi keberadaan fungsi RPC-nya:",
+              codeSnippet: {
+                code: `-- Verifikasi tabel webhook_events & fungsi RPC ACID terpasang di public schema:
+SELECT proname, prosecdef FROM pg_proc
+WHERE pronamespace = 'public'::regnamespace AND proname = 'process_task_webhook';
+
+SELECT tablename, rowsecurity FROM pg_tables
+WHERE schemaname = 'public' AND tablename IN ('webhook_events', 'automation_logs');`,
+                language: "sql"
+              }
+            },
+            prompt: `Bertindaklah sebagai PostgreSQL Transactions Specialist & Next.js 16 Engineer.
+Tugas Anda adalah menyatukan idempotensi Webhook ke dalam SATU transaksi ACID PostgreSQL RPC dan memperbarui UI '/tasks':
+
+1. INSPEKSI SKEMA 'public.tasks' & 'public.projects':
+   - Periksa migrasi proyek sebelumnya untuk memastikan nilai valid enum/CHECK 'status' ('todo' | 'in_progress' | 'done') & 'priority' ('low' | 'medium' | 'high'), serta apakah kolom 'tasks.project_id' nullable atau NOT NULL (dan kolom pemilik di 'projects': 'user_id' atau 'profile_id').
+
+2. LENGKAPI FILE MIGRASI '<NN>_cron_and_webhooks.sql' (DARI TAHAP 1):
+   - Tambahkan tabel 'public.webhook_events' (idempoten):
      CREATE TABLE IF NOT EXISTS public.webhook_events (
        id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
        event_id TEXT NOT NULL UNIQUE,
        event_type TEXT NOT NULL,
        source TEXT NOT NULL DEFAULT 'external',
        payload JSONB NOT NULL,
-       status TEXT NOT NULL DEFAULT 'processed' CHECK (status IN ('processed', 'ignored', 'failed')),
+       status TEXT NOT NULL DEFAULT 'processed',
        processed_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
      );
      ALTER TABLE public.webhook_events ENABLE ROW LEVEL SECURITY;
-     (Jangan buat policy akses untuk anon/member biasa agar tabel ini hanya diakses server melalui SUPABASE_SECRET_KEY!)
-   - Buat tabel 'public.automation_logs':
-     CREATE TABLE IF NOT EXISTS public.automation_logs (
-       id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-       job_type TEXT NOT NULL CHECK (job_type IN ('cron', 'webhook')),
-       job_name TEXT NOT NULL,
-       status TEXT NOT NULL CHECK (status IN ('success', 'rejected', 'deduplicated', 'error')),
-       affected_count INTEGER NOT NULL DEFAULT 0,
-       details JSONB NOT NULL DEFAULT '{}'::jsonb,
-       executed_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
-     );
-     ALTER TABLE public.automation_logs ENABLE ROW LEVEL SECURITY;
-     Tambahkan policy SELECT idempoten (DROP POLICY IF EXISTS lalu CREATE POLICY) untuk Admin menggunakan 'public.is_admin()' jika fungsi tersebut ada.
+   - Buat SATU fungsi PostgreSQL PL/pgSQL ACID idempoten: 'public.process_task_webhook(...)' dengan 'SECURITY DEFINER SET search_path = public':
+     * Di dalam blok fungsi yang SAMA (1 transaksi ACID):
+       (a) Jalankan blok 'BEGIN INSERT INTO public.webhook_events (...) VALUES (...); EXCEPTION WHEN unique_violation THEN ... RETURN jsonb_build_object('\''status'\'', '\''duplicate'\'', ...); END;' (mencegah race condition & duplikasi!).
+       (b) Jika lolos, eksekusi mutasi bisnis ke 'public.tasks':
+           - Untuk 'task.sync_status': cari baris tugas berdasarkan 'p_task_id'. Jika TIDAK ditemukan ➔ jalankan 'RAISE EXCEPTION '\''task tidak ditemukan'\'';' agar seluruh transaksi (termasuk insert webhook_events!) otomatis di-ROLLBACK penuh dan server membalas HTTP 500 sehingga penyedia boleh retry! Jika ditemukan tetapi 'is_archived = true' ➔ catat status '\''needs_review'\'' di automation_logs & kembalikan JSONB '{ "status": "needs_review", ... }' (HTTP 200 menghentikan retry sambil menandai anomali). Jika aktif ➔ update status & kembalikan '{ "status": "processed", ... }'.
+           - Untuk 'task.external_create': jika 'tasks.project_id' wajib/NOT NULL di repo, resolve atau buat project default milik 'p_user_id', lalu insert ke 'tasks' dengan 'is_archived = false', catat di automation_logs, dan kembalikan '{ "status": "processed", ... }'.
+     * Batasi izin RPC ('REVOKE EXECUTE ON FUNCTION public.process_task_webhook(...) FROM PUBLIC, anon, authenticated; GRANT EXECUTE ON FUNCTION public.process_task_webhook(...) TO service_role;' — kompatibel dengan Secret Key server-only).
 
-3. GABUNGKAN CRON KE 'vercel.json' & PERBARUI '.env.example':
-   - Di 'vercel.json', PERTAHANKAN '"regions": ["sin1"]' dan tambahkan:
-     "crons": [{ "path": "/api/cron/archive-tasks", "schedule": "0 17 * * *" }]
-     (Jadwal 17:00 UTC = 00:00 WIB harian, lolos batas Vercel Hobby 1x/hari!).
-   - Di '.env.example', pastikan ada placeholder:
-     SUPABASE_SECRET_KEY=
-     CRON_SECRET=
-     WEBHOOK_SIGNING_SECRET=
+3. SAMBUNGKAN '/api/webhooks/tasks/route.ts' KE 'supabase.rpc("process_task_webhook", ...)':
+   - Ganti stub Tahap 3 agar langsung memanggil 'createAdminClient().rpc("process_task_webhook", ...)' dalam satu panggilan atomik.
+   - Jika 'rpcError' (termasuk exception 'task tidak ditemukan'), kembalikan HTTP 500 '{ ok: false, error: "Gagal diproses" }' (memberi kesempatan retry & webhook_events ikut ter-rollback!).
+   - Jika berhasil dan 'result.status === "processed"', panggil 'revalidatePath("/tasks")' dan 'revalidatePath("/tasks/kanban")', lalu kembalikan HTTP 200 '{ ok: true, result }'.
+
+4. PERBARUI HALAMAN '/tasks' & SERVER ACTIONS:
+   - Saring '.eq("is_archived", false)' pada daftar tugas aktif (serta kanban bila ada).
+   - Tambahkan tab/toggle ringkas ("Tugas Aktif" vs "Arsip Cron 📦") + Server Action 'unarchiveTaskAction(taskId)' ber-Defense-in-Depth ('auth.getUser()' + RLS '.select("id").maybeSingle()') beserta tombol "Pulihkan".
 
 ATURAN EKSEKUSI TANPA KONFIRMASI:
-Buat/perbarui berkas-berkas di atas sekarang secara rapi dan idempoten!`,
-            checkpoint: "Skrip migrasi baru tersimpan di urutan akhir & sukses dijalankan di Supabase SQL Editor; vercel.json memiliki BOTH 'regions': ['sin1'] DAN 'crons'; CRON_SECRET serta WEBHOOK_SIGNING_SECRET terisi di .env.local.",
-            tip: "Ekspresi '0 17 * * *' dievaluasi Vercel dalam UTC sehingga bertepatan dengan pukul 00:00 WIB (UTC+7).",
-            outcome: {
-              hasUiImpact: false,
-              summary: "Membuat migrasi SQL adaptif (<NN>_cron_and_webhooks.sql), menggabungkan crons ke vercel.json tanpa menghapus region sin1, dan menambahkan variabel contoh di .env.example.",
-              deliverables: [
-                { item: "supabase/migrations/<NN>_cron_and_webhooks.sql", description: "Kolom tasks.is_archived, index komposit cron, tabel webhook_events UNIQUE, serta automation_logs ber-RLS." },
-                { item: "vercel.json & .env.example", description: "Konfigurasi gabungan regions sin1 + crons harian 0 17 * * *." }
-              ],
-              whereToSee: "Periksa kolom baru dan 2 tabel baru langsung melalui Supabase Dashboard ➔ Table Editor.",
-              uiDescription: "Fondasi database dan jadwal Vercel Cron siap digunakan oleh Route Handler pada tahap berikutnya."
-            }
-          },
-          {
-            stepNumber: 2,
-            title: "Tahap 2: Admin Secret Client, Bypass Proxy & Cron Handler GET",
-            badge: "Tahap 2: Protected Cron API",
-            description: "Membuat utilitas createAdminClient (SUPABASE_SECRET_KEY), mengecualikan /api/cron & /api/webhooks dari redirect /login di src/proxy.ts, dan merakit GET /api/cron/archive-tasks.",
-            targetFiles: ["src/utils/supabase/admin.ts", "src/proxy.ts", "src/app/api/cron/archive-tasks/route.ts"],
-            manualAction: {
-              required: true,
-              title: "Uji Endpoint Cron via cURL di Terminal Lokal",
-              location: "Terminal Workspace (Pastikan npm run dev aktif)",
-              description: "Pastikan ada minimal 1 tugas berstatus 'done' di /tasks Anda, lalu jalankan 3 pengujian cURL berurutan ini di terminal (ganti <CRON_SECRET_ANDA> sesuai .env.local):",
-              codeSnippet: {
-                code: `# Uji 1: Request tanpa token -> WAJIB ditolak 401 Unauthorized
-curl -i http://localhost:3000/api/cron/archive-tasks
-
-# Uji 2: Request token salah -> WAJIB ditolak 401 Unauthorized
-curl -i -H "Authorization: Bearer token_palsu_123" http://localhost:3000/api/cron/archive-tasks
-
-# Uji 3: Request Bearer CRON_SECRET valid (?olderThanHours=0 untuk uji langsung tugas 'done'):
-curl -i -H "Authorization: Bearer <CRON_SECRET_ANDA>" "http://localhost:3000/api/cron/archive-tasks?olderThanHours=0"`,
-                language: "bash"
-              },
-              note: "Jika Uji 1 atau Uji 2 membalas status 307 Redirect ke /login, berarti src/proxy.ts masih mencegat rute /api/cron/*!"
-            },
-            prompt: `Bertindaklah sebagai Next.js 16 Security Engineer.
-Tugas Anda adalah membangun klien server-only Supabase dan endpoint Cron Job yang terproteksi penuh:
-
-1. BUAT 'src/utils/supabase/admin.ts' (SERVER-ONLY):
-   - Ekspor fungsi 'createAdminClient()' memakai '@supabase/supabase-js'.
-   - Baca 'process.env.NEXT_PUBLIC_SUPABASE_URL' dan 'process.env.SUPABASE_SECRET_KEY' (DILARANG memakai 'SUPABASE_SERVICE_ROLE_KEY' atau 'anon key').
-   - Lempar Error informatif jika env belum terisi.
-   - Konfigurasikan '{ auth: { persistSession: false, autoRefreshToken: false } }'.
-
-2. AUDIT & PERBARUI 'src/proxy.ts' (DAN HELPER SESINYA BILA ADA):
-   - Periksa 'src/proxy.ts' serta helper yang dipanggilnya (misal 'src/utils/supabase/proxy.ts' atau 'middleware.ts').
-   - Pastikan rute berawalan '/api/cron' dan '/api/webhooks' SELALU dilewatkan ('NextResponse.next()') tanpa diarahkan ke '/login' meskipun request datang tanpa cookie user!
-   - JANGAN melemahkan proteksi halaman '/tasks' dan '/tasks/kanban' yang harus tetap mengarahkan tamu ke '/login'.
-
-3. BUAT 'src/app/api/cron/archive-tasks/route.ts':
-   - Ekspor 'export async function GET(request: NextRequest)'.
-   - Panggil 'await connection()' dari 'next/server' pada baris awal handler agar Next.js 16 tidak men-static cache timestamp.
-   - Cek 'const cronSecret = process.env.CRON_SECRET;'. Jika kosong/undefined, kembalikan status 500 JSON '{ error: "CRON_SECRET not configured" }' (mencegah bypass 'Bearer undefined'!).
-   - Verifikasi header 'authorization' terhadap 'Bearer ' + cronSecret menggunakan helper constant-time berbasis 'crypto.timingSafeEqual' yang mengecek kesamaan panjang Buffer terlebih dahulu. Jika tidak cocok, kembalikan status 401.
-   - Baca query parameter opsional 'olderThanHours' (validasi angka >= 0, default 168 jam / 7 hari) agar mudah diuji di terminal.
-   - Gunakan 'createAdminClient()' untuk mengupdate 'public.tasks': set '{ is_archived: true, archived_at: new Date().toISOString() }' di mana 'status = "done"', 'is_archived = false', dan 'updated_at <= cutoffIso', serta '.select("id")'.
-   - Catat hasil eksekusi ke 'public.automation_logs' ('job_type: "cron"', 'job_name: "archive-tasks"', 'status: "success"', 'affected_count').
-   - Kembalikan HTTP 200 '{ ok: true, archivedCount, cutoffIso }'.
-
-ATURAN EKSEKUSI TANPA KONFIRMASI:
-Rakit ketiga bagian di atas sekarang tanpa tipe 'any'!`,
-            checkpoint: "cURL tanpa header & token salah mengembalikan 401 (bukan 307), cURL dengan CRON_SECRET valid (?olderThanHours=0) mengembalikan 200 OK { archivedCount >= 1 } dan menulis log ke automation_logs.",
-            tip: "Cek selalu '!cronSecret' sebelum membandingkan header; tanpa itu, string template `Bearer ${undefined}` secara berbahaya akan cocok dengan 'Bearer undefined'.",
-            outcome: {
-              hasUiImpact: false,
-              summary: "Membangun helper server-only SUPABASE_SECRET_KEY, membuka bypass /api/cron & /api/webhooks di src/proxy.ts, serta merakit GET /api/cron/archive-tasks.",
-              deliverables: [
-                { item: "src/utils/supabase/admin.ts", description: "Klien PostgreSQL server-only berbaju SUPABASE_SECRET_KEY dengan persistSession: false." },
-                { item: "src/proxy.ts & src/app/api/cron/archive-tasks/route.ts", description: "Bypass proxy server-to-server dan Route Handler GET ber-connection() + validasi CRON_SECRET constant-time." }
-              ],
-              whereToSee: "Uji melalui 3 perintah cURL pada panel aksi manual di atas dan pantau hasilnya di tabel automation_logs Supabase.",
-              uiDescription: "Belum mengubah UI /tasks (filter visual ditangani pada Tahap 4), namun tugas 'done' di DB berubah menjadi is_archived = true."
-            }
-          },
-          {
-            stepNumber: 3,
-            title: "Tahap 3: Verifikasi Kriptografi HMAC & Webhook Receiver Idempoten",
-            badge: "Tahap 3: HMAC & 23505 Lock",
-            description: "Membangun src/lib/webhook-security.ts (raw body HMAC SHA-256, guard panjang buffer sebelum timingSafeEqual, & jendela anti-replay 300s) serta POST /api/webhooks/tasks dengan atomic lock PostgreSQL 23505.",
-            targetFiles: ["src/lib/webhook-security.ts", "src/app/api/webhooks/tasks/route.ts"],
-            manualAction: {
-              required: false,
-              title: "Siap Diuji Setelah Tahap 4",
-              description: "Setelah AI Agent membuat utilitas kriptografi dan endpoint Webhook pada tahap ini, kita akan membangun UI filter arsip dan skrip uji deterministik pada Tahap 4."
-            },
-            prompt: `Bertindaklah sebagai Node.js Security & Distributed Systems Engineer.
-Tugas Anda adalah merakit Webhook Receiver Opsi A yang tahan manipulasi payload, serangan timing, replay attack, dan retry ganda:
-
-1. INSPEKSI SKEMA 'public.tasks' TERLEBIH DAHULU:
-   - Periksa definisi tabel 'public.tasks' & 'public.projects' di repo agar tahu nilai valid enum/CHECK kolom 'status' ('todo' | 'in_progress' | 'done') dan 'priority' ('low' | 'medium' | 'high'), serta apakah 'project_id' nullable atau NOT NULL.
-
-2. BUAT 'src/lib/webhook-security.ts':
-   - Ekspor fungsi 'verifyWebhookHmac({ rawBody, signatureHeader, timestampHeader, secret, toleranceSeconds = 300 })'.
-   - Validasi keberadaan 'signatureHeader', 'timestampHeader', dan 'secret'.
-   - Parse 'timestampHeader' menjadi integer Unix detik; tolak jika NaN atau 'Math.abs(Math.floor(Date.now() / 1000) - ts) > toleranceSeconds' (anti-replay 5 menit).
-   - Normalisasi signature (hapus prefix opsional 'sha256=' jika ada, lowercase hex).
-   - Hitung HMAC SHA-256 dari 'rawBody' string mentah memakai 'crypto.createHmac("sha256", secret).update(rawBody, "utf8").digest("hex")'.
-   - Konversi ke Buffer UTF-8; WAJIB cek 'if (sigBuf.length !== expectedBuf.length) return { ok: false, reason: "Signature length mismatch" }' SEBELUM memanggil 'crypto.timingSafeEqual(sigBuf, expectedBuf)' agar tidak pernah melempar RangeError 500!
-
-3. BUAT 'src/app/api/webhooks/tasks/route.ts':
-   - Ekspor 'export async function POST(request: NextRequest)'.
-   - Panggil 'await connection()' ('next/server').
-   - WAJIB baca 'const rawBody = await request.text()' PERTAMA kali sebelum parsing apa pun!
-   - Cek 'process.env.WEBHOOK_SIGNING_SECRET' (jika kosong -> 500).
-   - Panggil 'verifyWebhookHmac(...)'; jika gagal -> catat status 'rejected' singkat ke 'automation_logs' (opsional non-blocking) dan return 401 '{ ok: false, error: result.reason }'.
-   - Parse JSON di dalam 'try/catch' (jika JSON rusak -> 400).
-   - Validasi payload dengan Zod (instal 'zod' hanya jika belum ada di package.json, padahal sudah ada dari Modul 3):
-     * 'eventId': string min(3)
-     * 'eventType': union/enum 'task.external_create' | 'task.sync_status'
-     * 'data': untuk 'task.external_create' wajib punya 'userId' (uuid), 'title' (string min 3), opsional 'status' & 'priority'; untuk 'task.sync_status' wajib punya 'taskId' (uuid) dan 'status' ('todo' | 'in_progress' | 'done').
-   - ATOMIC IDEMPOTENCY LOCK (WAJIB SEBELUM MUTASI!):
-     * Gunakan 'createAdminClient()' untuk 'INSERT' ke 'public.webhook_events' ('event_id', 'event_type', 'source: "external-webhook"', 'payload', 'status: "processed"').
-     * Jika 'lockError?.code === "23505"': catat 'status: "deduplicated"' ke 'automation_logs' dan kembalikan HTTP 200 '{ ok: true, deduplicated: true, eventId }'!
-     * Jika lock berhasil didapat: jalankan mutasi ke 'public.tasks' (untuk 'task.external_create': jika skema 'tasks.project_id' NOT NULL/ada di repo, cari 1 project milik 'userId' atau auto-buat project default milik 'userId' lalu insert task dengan 'user_id: userId, is_archived: false'; untuk 'task.sync_status': update status & 'updated_at').
-     * PENTING (Rollback Lock on Transient Error): Jika mutasi tabel 'tasks' melempar error DB tak terduga (selain data tidak valid), hapus kembali baris 'event_id' tersebut dari 'webhook_events' agar retry berikutnya bisa mencoba ulang!
-   - Jika mutasi sukses, catat ke 'automation_logs' ('job_type: "webhook"', 'status: "success"', 'affected_count: 1'), panggil 'revalidatePath("/tasks")' & 'revalidatePath("/tasks/kanban")', lalu kembalikan 200 '{ ok: true, deduplicated: false, eventId, task }'.
-
-ATURAN EKSEKUSI TANPA KONFIRMASI:
-Tulis kedua file dengan bersih, 0 tipe 'any', dan patuhi penuh Next.js 16!`,
-            checkpoint: "Kode src/lib/webhook-security.ts & src/app/api/webhooks/tasks/route.ts lulus type-check tanpa RangeError, membaca rawBody sebelum JSON.parse, dan menangani error code 23505 sebagai deduplikasi 200 OK.",
-            tip: "Menempatkan INSERT ke webhook_events (UNIQUE) sebelum mutasi tasks menutup celah Race Condition jika 2 request paralel datang di milidetik yang sama.",
-            outcome: {
-              hasUiImpact: false,
-              summary: "Membangun utilitas kriptografi verifyWebhookHmac dan Route Handler POST /api/webhooks/tasks bervalidasi Zod serta lock idempotensi atomik PostgreSQL 23505.",
-              deliverables: [
-                { item: "src/lib/webhook-security.ts", description: "Verifikasi HMAC SHA-256 + validasi panjang Buffer sebelum timingSafeEqual + anti-replay timestamp 300s." },
-                { item: "src/app/api/webhooks/tasks/route.ts", description: "Endpoint POST pembaca rawBody, Zod validator, lock atomik 23505 webhook_events, & mutasi aman tasks." }
-              ],
-              whereToSee: "Siap diuji langsung pada Tahap 4 memakai skrip penandatangan HMAC Node.js dan dipantau di tabel tasks + webhook_events.",
-              uiDescription: "Setiap webhook sah akan langsung memperbarui data tasks dan men-trigger revalidatePath('/tasks')."
-            }
-          },
-          {
-            stepNumber: 4,
-            title: "Tahap 4: UI Arsip Cron di /tasks & Skrip Uji Deterministik Opsi A",
-            badge: "Tahap 4: UI Archive & CLI Test",
-            description: "Memperbarui halaman /tasks agar tugas is_archived = true tidak menumpuk di daftar aktif, menyediakan filter/tab Arsip + tombol Pulihkan Tugas, serta membuat scripts/test-webhook.mjs untuk menguji 3 skenario HMAC & Replay.",
-            targetFiles: ["src/app/(dashboard)/tasks/page.tsx", "src/actions/tasks.ts", "scripts/test-webhook.mjs"],
-            manualAction: {
-              required: true,
-              title: "Jalankan Skrip Uji Webhook Opsi A & Periksa UI /tasks",
-              location: "Terminal Workspace & Browser http://localhost:3000/tasks",
-              description: "1) Ambil 1 UUID user milik Anda dari Supabase Table Editor (tabel profiles). 2) Jalankan skrip uji Node di bawah untuk menguji 401 Tampered, 200 Create Pertama, dan 200 Deduplicated Replay. 3) Refresh http://localhost:3000/tasks dan cek tugas baru + tab Arsip Cron:",
-              codeSnippet: {
-                code: `# Jalankan uji webhook lokal (otomatis membaca .env.local jika ada atau kirim env):
-TEST_USER_ID="<UUID_USER_ANDA>" node scripts/test-webhook.mjs
-
-# Output terminal yang diharapkan:
-# [1] Tampered Signature  ➔ HTTP 401 (Ditolak aman ✅)
-# [2] Valid First Delivery ➔ HTTP 200 deduplicated: false (Tugas tercipta ✅)
-# [3] Identical Replay     ➔ HTTP 200 deduplicated: true  (Cegah duplikat ✅)`,
-                language: "bash"
-              }
-            },
-            prompt: `Bertindaklah sebagai Full-Stack Next.js 16 Engineer.
-Tugas Anda adalah menghubungkan hasil otomasi Cron & Webhook ke tampilan antarmuka '/tasks' dan menyediakan alat uji CLI deterministik Opsi A:
-
-1. PERBARUI QUERY & SERVER ACTION ARSIP DI '/tasks':
-   - Deteksi file halaman '/tasks' aktif ('src/app/(dashboard)/tasks/page.tsx' atau 'src/app/tasks/page.tsx') beserta Server Actions-nya ('src/actions/tasks.ts' dan kanban bila ada).
-   - Pastikan tampilan daftar tugas aktif & board Kanban hanya menampilkan baris dengan 'is_archived = false'.
-   - Tambahkan switch/tab ringkas di halaman '/tasks' ("Tugas Aktif" vs "Arsip Cron 📦" berdasarkan searchParams '?view=archived' atau filter client/server yang rapi) untuk menampilkan tugas yang sudah diarsipkan oleh Cron ('is_archived = true') dengan estetika premium Shadcn UI & Dark/Light Mode.
-   - Tambahkan Server Action 'unarchiveTaskAction(taskId)' di 'src/actions/tasks.ts' (patuhi Defense-in-Depth Modul 12: cek 'auth.getUser()', cek kepemilikan atau admin via RLS + '.select("id").maybeSingle()', set 'is_archived: false, archived_at: null', lalu 'revalidatePath("/tasks")') beserta tombol "Pulihkan" di kartu tugas terarsip.
-   - Pastikan pula landing page root 'src/app/page.tsx' tetap memiliki navigasi jelas menuju '/tasks'.
-
-2. BUAT SKRIP PENGUJIAN DETERMINISTIK: 'scripts/test-webhook.mjs'
-   - Gunakan modul bawaan Node.js saja ('node:crypto', 'node:fs', 'node:path', dan global 'fetch' — tanpa instalasi dependensi luar).
-   - Baca 'WEBHOOK_SIGNING_SECRET' dari 'process.env' atau fallback baca manual dari '.env.local' di root proyek agar mahasiswa langsung tinggal menjalankan perintah tanpa repot export env.
-   - Terima flag opsional '--url=...' (default 'http://localhost:3000') dan 'process.env.TEST_USER_ID' (wajib tampilkan pesan bantuan jelas jika TEST_USER_ID belum diisi).
-   - Kirim 3 skenario berurutan ke '<baseUrl>/api/webhooks/tasks':
-     * Skenario 1 (Tampered Signature): Payload JSON valid, namun 'x-webhook-signature' diubah menjadi 'tampered_0000' -> verifikasi status === 401.
-     * Skenario 2 (Valid Signed Delivery): Buat 'eventId = "evt_odyssey_" + Date.now()', hitung HMAC SHA-256 raw body, sertakan 'x-webhook-timestamp' terkini & 'x-webhook-signature', kirim POST event 'task.external_create' -> verifikasi status === 200 & 'deduplicated === false'.
-     * Skenario 3 (Exact Replay Attack / Retry): Kirim Ulang PERSIS payload JSON & 'eventId' yang sama dengan Skenario 2 memakai signature sah -> verifikasi status === 200 & 'deduplicated === true'!
-   - Cetak ringkasan status terformat rapi + instruksi cek UI '/tasks'.
-
-ATURAN EKSEKUSI TANPA KONFIRMASI:
-Kerjakan perubahan UI Arsip dan skrip test-webhook.mjs sekarang dengan Clean Code & 0 tipe 'any'!`,
-            checkpoint: "Perintah `TEST_USER_ID=<uuid> node scripts/test-webhook.mjs` mencetak 3 lulus (401, 200 baru, 200 deduplicated); tugas baru tampil tepat 1 baris di /tasks, dan tab Arsip Cron menampilkan tugas hasil Cron beserta tombol Pulihkan.",
-            tip: "Menjalankan 3 skenario dalam 1 skrip Node memberi bukti empiris lengkap bahwa signature, idempotency, dan UI bekerja sinkron.",
+Sempurnakan migrasi SQL RPC, Route Handler Webhook, serta UI Arsip /tasks sekarang tanpa tipe 'any'!`,
+            checkpoint: "Fungsi RPC process_task_webhook(SECURITY DEFINER) aktif di Supabase menyatukan webhook_events + tasks dalam 1 transaksi ACID; UI /tasks memisahkan Tugas Aktif vs Arsip Cron lengkap dengan tombol Pulihkan.",
+            tip: "Menyatukan lock dan mutasi di 1 fungsi PostgreSQL RPC meniadakan skenario kegagalan separuh jalan (*split-transaction*) di mana event dianggap duplikat walau tugas gagal dibuat.",
             outcome: {
               hasUiImpact: true,
-              summary: "Menambahkan filter tugas aktif (is_archived=false), tampilan tab Arsip Cron + tombol Pulihkan di /tasks, serta skrip pengujian deterministik scripts/test-webhook.mjs.",
+              summary: "Menyelesaikan idempotensi 1-transaksi ACID via PostgreSQL RPC `process_task_webhook` (`processed` / `duplicate` / `needs_review` / `500 ROLLBACK`) dan memperbarui UI `/tasks` untuk memisahkan tugas aktif serta Arsip Cron.",
               deliverables: [
-                { item: "Halaman /tasks & src/actions/tasks.ts", description: "Pemisahan tugas aktif vs Arsip Cron serta Server Action unarchiveTaskAction ber-RLS." },
-                { item: "scripts/test-webhook.mjs", description: "Runner uji otomatis untuk skenario Tampered 401, Valid First Delivery 200, dan Replay Deduplicated 200." }
+                { item: "supabase/migrations/<NN>_cron_and_webhooks.sql", description: "Tabel webhook_events UNIQUE dan fungsi ACID PL/pgSQL process_task_webhook beserta guard RAISE EXCEPTION (500 rollback) & status needs_review." },
+                { item: "src/app/api/webhooks/tasks/route.ts, /tasks UI & src/actions/tasks.ts", description: "Eksekusi RPC tunggal (HTTP 500 pada rpcError) serta tab Arsip Cron + unarchiveTaskAction." }
               ],
-              whereToSee: "Buka http://localhost:3000/tasks di browser setelah menjalankan skrip uji dan cURL Cron untuk melihat data terkelola secara visual.",
-              uiDescription: "Pengguna dapat berpindah antara tab Tugas Aktif dan Arsip Cron serta memulihkan tugas, sementara pengiriman webhook sah memunculkan tugas baru tepat sekali."
+              whereToSee: "Periksa fungsi RPC di Supabase Database ➔ Functions dan buka http://localhost:3000/tasks untuk melihat tab Arsip Cron.",
+              uiDescription: "Antarmuka /tasks bersih dari tugas arsip sekaligus siap menerima tugas webhook secara atomik dengan rollback penuh bila gagal."
             }
           },
           {
             stepNumber: 5,
-            title: "Tahap 5: Pre-Deploy Gate, Sinkronisasi Vercel Secrets & Uji Produksi",
-            badge: "Tahap 5: Cloud Verification",
-            description: "Memastikan codebase lolos Gerbang Lokal (tsc, eslint, build), menyinkronkan CRON_SECRET, WEBHOOK_SIGNING_SECRET, & SUPABASE_SECRET_KEY ke Vercel Dashboard, lalu memverifikasi Cron & Webhook di URL live.",
-            targetFiles: ["vercel.json", "scripts/test-webhook.mjs"],
+            title: "Tahap 5: 7 Skenario Uji Wajib (Penilaian) & Sinkronisasi Vercel Cloud",
+            badge: "Tahap 5: 7 Failure & ACID Tests",
+            description: "Membuat skrip scripts/test-webhook.mjs (dijalankan dengan `node --env-file=.env.local`) untuk membuktikan 6 skenario Webhook (200 valid, 200 duplicate, 401 sig cacat/pendek, 401 timestamp kadaluarsa/ditukar, 200 needs_review tugas terarsip, & 500 ACID rollback taskId fiktif) + cURL Cron 401/200, lulus Gerbang Build Lokal, lalu verifikasi di Vercel Production.",
+            targetFiles: ["scripts/test-webhook.mjs", "vercel.json"],
             manualAction: {
               required: true,
-              title: "Lolos Build Lokal, Tambah Env di Vercel & Uji Endpoint Production",
-              location: "Terminal Lokal & Vercel Dashboard (▲)",
-              description: "1) Pastikan tidak ada dev server berjalan lalu loloskan 3 gerbang lokal. 2) Di Vercel Dashboard ➔ Project ➔ Settings ➔ Environment Variables, pastikan 3 secret berikut ada pada scope Production & Preview: SUPABASE_SECRET_KEY, CRON_SECRET (samakan atau buat baru), dan WEBHOOK_SIGNING_SECRET. 3) Git push ke main, lalu uji langsung dari Vercel Dashboard & skrip CLI:",
+              title: "Jalankan 7 Skenario Uji Wajib (node --env-file=.env.local) & Verifikasi Vercel",
+              location: "Terminal Workspace & Vercel Dashboard (▲)",
+              description: "1) Ambil 1 UUID user Anda dari Supabase Table Editor (profiles) lalu jalankan scripts/test-webhook.mjs menggunakan fitur bawaan Node.js --env-file=.env.local. 2) Matikan dev server, luluskan tsc/lint/build. 3) Tambahkan env secrets ke Vercel Dashboard, git push, lalu ulangi uji ke URL .vercel.app:",
               codeSnippet: {
-                code: `# 1. Gerbang verifikasi lokal sebelum push (matikan 'npm run dev' lebih dulu!)
-npx tsc --noEmit
-npm run lint
-npm run build
+                code: `# 1. Jalankan 6 Skenario Webhook + Cek Cron di Lokal memakai --env-file=.env.local:
+TEST_USER_ID="<UUID_USER_ANDA>" node --env-file=.env.local scripts/test-webhook.mjs
+# Kriteria Lulus (Bukti Penilaian 7 Skenario):
+# [1] Valid Pertama Kali               ➔ HTTP 200 processed (1 tugas tercipta ✅)
+# [2] Kirim Ulang eventId Sama         ➔ HTTP 200 duplicate (tetap 1 tugas ✅)
+# [3] Signature Salah / Pendek         ➔ HTTP 401 (bukan 500 RangeError! ✅)
+# [4] Timestamp >5m & Header Ditukar   ➔ HTTP 401 (Anti-Replay & Binding ✅)
+# [5] Sync ke Tugas Terarsip           ➔ HTTP 200 needs_review (stop retry ✅)
+# [6] Sync ke taskId Tidak Ada         ➔ HTTP 500 (ROLLBACK: event tidak tersimpan ✅)
 
-# 2. Commit & Push ke GitHub (branch main / merge dari feature/cron-and-webhooks)
+# 2. Pre-Deploy Gate Lokal (matikan npm run dev lebih dulu!) & Push:
+npx tsc --noEmit && npm run lint && npm run build
 git push origin main
 
-# 3. Setelah Deploy Ready:
-# - Buka Vercel Dashboard -> Project -> Settings -> Cron Jobs -> klik tombol "Run"
-# - Atau uji Webhook langsung ke URL Production Vercel Anda:
+# 3. Verifikasi Live URL Vercel:
 TEST_USER_ID="<UUID_USER_ANDA>" WEBHOOK_SIGNING_SECRET="<SECRET_VERCEL>" \\
-  node scripts/test-webhook.mjs --url=https://<NAMA_PROYEK_ANDA>.vercel.app`,
+  node scripts/test-webhook.mjs --url=https://<NAMA_PROYEK>.vercel.app`,
                 language: "bash"
               },
-              note: "Setelah menekan 'Run' pada tab Cron Jobs di Vercel Dashboard, periksa Vercel ➔ Logs serta tabel automation_logs di Supabase untuk memastikan HTTP 200 tercatat."
+              note: "Setelah skenario [6] mengembalikan HTTP 500, cek tabel webhook_events di Supabase: event_id dari uji ke-6 TIDAK BOLEH ada di tabel—itu bukti otentik bahwa ACID ROLLBACK berfungsi."
             },
-            prompt: `Bertindaklah sebagai DevOps & Quality Verification Engineer.
-Jalankan pemeriksaan menyeluruh terhadap implementasi Modul 14 di workspace ini sebelum saya melakukan deploy ke Vercel:
-1. Periksa 'vercel.json' agar memiliki '"regions": ["sin1"]' DAN '"crons"' valid (maksimal 1x/hari untuk Hobby, contoh '"0 17 * * *"').
-2. Periksa seluruh file di 'src/' agar TIDAK ada lagi pemakaian 'SUPABASE_SERVICE_ROLE_KEY' maupun awalan 'NEXT_PUBLIC_' untuk secret server.
-3. Periksa 'src/proxy.ts' agar '/api/cron' dan '/api/webhooks' bebas redirect '/login'.
-4. Jalankan 'npx tsc --noEmit', 'npm run lint', dan 'npm run build' di terminal (pastikan tidak bentrok dengan dev server aktif), lalu perbaiki jika ada error sekecil apa pun.`,
-            checkpoint: "Build Next.js 16 lulus 0 error; Vercel Cron Jobs terdeteksi di Settings ➔ Cron Jobs dan berhasil dieksekusi (200 OK); pengujian Webhook ke URL .vercel.app mengembalikan 401/200/deduplicated sesuai kontrak.",
-            tip: "Selalu ingat: jika Anda mengubah atau menambah Environment Variable di Vercel Dashboard setelah deployment, lakukan Redeploy agar Serverless Function memuat nilai secret terbaru.",
+            prompt: `Bertindaklah sebagai QA Security & DevOps Engineer.
+Tugas Anda adalah membangun runner 7 Skenario Uji Wajib ('scripts/test-webhook.mjs') dan memvalidasi kesiapan deploy Modul 14:
+
+1. BUAT 'scripts/test-webhook.mjs' (Node.js >= 20 bawaan: node:crypto, fetch; jalankan via 'node --env-file=.env.local'):
+   - Baca 'WEBHOOK_SIGNING_SECRET', 'TEST_USER_ID', dan flag opsional '--url=...' (default 'http://localhost:3000').
+   - Buat helper signer resmi yang menandatangani \`\${ts}.\${rawBody}\` memakai HMAC SHA-256 hex.
+   - Jalankan dan verifikasi 6 skenario Webhook berurutan (ditambah instruksi verifikasi cURL Cron untuk genap 7 skenario penilaian):
+     * Test 1 (Valid Pertama Kali): buat 'eventId = "evt_odyssey_" + Date.now()', kirim 'task.external_create' -> wajib HTTP 200 & 'result.status === "processed"'.
+     * Test 2 (Kiriman Ganda / Replay): kirim ulang persis payload & eventId Test 1 dengan tanda tangan segar -> wajib HTTP 200 & 'result.status === "duplicate"'.
+     * Test 3 (Signature Salah / Pendek): kirim header 'x-webhook-signature: deadbeef' -> wajib HTTP 401 (tanpa crash 500 RangeError!).
+     * Test 4 (Timestamp Kedaluwarsa >300s & Header Timestamp Ditukar): uji keduanya -> keduanya wajib HTTP 401!
+     * Test 5 (Anomali State needs_review): kirim 'task.sync_status' ke 'taskId' yang sebelumnya di-arsipkan oleh Cron (opsional bila ID tugas arsip diberikan via env 'TEST_ARCHIVED_TASK_ID', jika tidak cukup cetak panduan) -> wajib HTTP 200 'needs_review'.
+     * Test 6 (Target taskId Fiktif -> ACID Rollback 500): kirim 'task.sync_status' ke UUID fiktif '99999999-9999-4999-8999-999999999999' -> wajib HTTP 500! (Dan tegaskan di log agar dicek bahwa eventId uji ini TIDAK tersimpan di webhook_events).
+   - Cetak laporan tabel lulus/gagal yang jelas.
+
+2. AUDIT CODEBASE & GERBANG LOKAL:
+   - Pastikan 'src/utils/supabase/admin.ts' memakai 'import "server-only"', 'vercel.json' menjaga '"regions": ["sin1"]' + jadwal valid Hobby, tidak ada 'SUPABASE_SERVICE_ROLE_KEY', dan '/api/cron' + '/api/webhooks' dikecualikan di 'src/proxy.ts'.
+   - Jalankan 'npx tsc --noEmit' dan 'npm run lint'.
+
+ATURAN EKSEKUSI TANPA KONFIRMASI:
+Rakit 'scripts/test-webhook.mjs' dan jalankan audit statis sekarang!`,
+            checkpoint: "Ke-6 uji di `node --env-file=.env.local scripts/test-webhook.mjs` (+ bukti webhook_events tidak menyimpan event rollback 500) dan uji 401/200 cURL Cron lulus 100%, tsc/lint/build lolos, serta verified di URL live Vercel.",
+            tip: "Membuktikan aplikasi menolak signature salah, panjang pendek, timestamp kadaluarsa, dan timestamp ditukar dengan status 401 jauh lebih bernilai daripada sekadar mengetes payload sukses.",
             outcome: {
               hasUiImpact: true,
-              summary: "Memvalidasi nol error TypeScript/ESLint/Next Build, menyinkronkan secrets ke Vercel Dashboard, dan membuktikan Cron serta Webhook berjalan penuh di infrastruktur cloud Production.",
+              summary: "Menyediakan alat asesmen 7 Skenario Uji Wajib (`node --env-file=.env.local scripts/test-webhook.mjs` + cURL Cron) serta memverifikasi kelulusan kriptografi, ACID rollback, dan produksi Vercel.",
               deliverables: [
-                { item: "Pre-Deploy Gate & Vercel Cron Registration", description: "Aplikasi lulus build lokal dan jadwal '/api/cron/archive-tasks' muncul resmi di Vercel Settings ➔ Cron Jobs." },
-                { item: "Live Production Verification", description: "Trigger Cron & skrip Webhook ke URL live .vercel.app tercatat sukses di automation_logs & tasks." }
+                { item: "scripts/test-webhook.mjs", description: "Runner 6 skenario Webhook: 200 processed, 200 duplicate, 401 sig salah/pendek, 401 timestamp kadaluarsa/ditukar, 200 needs_review, & 500 ACID rollback (tanpa baris yatim di webhook_events)." },
+                { item: "Cloud Production Proof", description: "Endpoint Cron & Webhook berjalan sinkron di Vercel sin1 dengan `server-only` & `SUPABASE_SECRET_KEY` serta terverifikasi di Supabase." }
               ],
-              whereToSee: "Vercel Dashboard ➔ Project ➔ Settings ➔ Cron Jobs, tab Logs, dan aplikasi live https://<proyek>.vercel.app/tasks.",
-              uiDescription: "Seluruh siklus backend asinkron dari Vercel Cron hingga Webhook Receiver berjalan otomatis dan terobservasi di cloud."
+              whereToSee: "Output terminal `node --env-file=.env.local scripts/test-webhook.mjs`, Vercel Dashboard Logs, dan http://localhost:3000/tasks.",
+              uiDescription: "Membuktikan seluruh rantai pertahanan kriptografi, ACID RPC 1-transaksi (termasuk rollback 500 & needs_review), dan antarmuka Arsip berfungsi end-to-end."
             }
           }
         ]
       }
     },
     mission: {
-      taskTitle: "Misi Minggu 14: Otomasi Cron Terjadwal & Webhook Kriptografis Idempoten",
-      taskDesc: "Lanjutkan repositori Snowballing Anda dengan memasang migrasi <NN>_cron_and_webhooks.sql, menggabungkan jadwal Vercel Cron ke vercel.json tanpa menghilangkan region sin1, membangun endpoint GET /api/cron/archive-tasks ber-CRON_SECRET + SUPABASE_SECRET_KEY, membangun POST /api/webhooks/tasks ber-HMAC SHA-256 + idempotensi 23505, serta memperbarui tampilan arsip di /tasks.",
+      taskTitle: "Misi Minggu 14: Otomasi Terjadwal Idempoten, Webhook Kriptografis & Uji Gagal",
+      taskDesc: "Lanjutkan repositori Snowballing Anda sesuai urutan praktek bertahap: bangun Cron sederhana ber-batch & idempoten, amankan dengan CRON_SECRET + Pengecualian Proxy + SUPABASE_SECRET_KEY, rakit Webhook HMAC yang mengikat timestamp (`${timestamp}.${rawBody}`), satukan idempotensi dalam 1 fungsi PostgreSQL RPC ACID (`process_task_webhook`), lalu buktikan lewat Uji Gagal Wajib.",
       definitionOfDone: [
-        "File migrasi adaptif <NN>_cron_and_webhooks.sql (is_archived, webhook_events UNIQUE, automation_logs) sukses dijalankan di Supabase tanpa menimpa migrasi Modul 1–12",
-        "vercel.json mempertahankan 'regions': ['sin1'] sekaligus mendaftarkan cron harian valid untuk Vercel Hobby (misal '0 17 * * *')",
-        "Endpoint GET /api/cron/archive-tasks dilewatkan oleh src/proxy.ts, memvalidasi Bearer CRON_SECRET (401 jika salah/kosong), memanggil await connection(), dan mengarsipkan tugas 'done' memakai SUPABASE_SECRET_KEY",
-        "Endpoint POST /api/webhooks/tasks membaca await request.text() mentah, memverifikasi HMAC SHA-256 + cek panjang buffer + jendela timestamp 300s, dan memproses Zod payload secara atomik ke webhook_events (23505 -> 200 deduplicated)",
-        "Halaman /tasks menyaring is_archived = false pada daftar aktif serta menyediakan tab/filter Arsip Cron beserta aksi Pulihkan Tugas",
-        "Pengujian CLI via cURL & scripts/test-webhook.mjs (401 tampered, 200 baru, 200 replay) maupun uji Vercel Dashboard Cron/Live URL lulus tanpa error"
+        "File migrasi adaptif <NN>_cron_and_webhooks.sql (tasks.is_archived, webhook_events UNIQUE, automation_logs, & fungsi ACID process_task_webhook) sukses dijalankan di Supabase tanpa menimpa migrasi Modul 1–12",
+        "vercel.json mempertahankan 'regions': ['sin1'] sekaligus mendaftarkan jadwal valid Hobby (1x/hari, kapan saja dalam jam UTC tersebut) pada crons/schedules",
+        "Endpoint GET /api/cron/archive-tasks dikecualikan dari redirect /login di src/proxy.ts, memvalidasi CRON_SECRET (401 jika kosong/salah), memproses per batch (.limit(100)), dan idempoten jika terpicu ulang",
+        "Endpoint POST /api/webhooks/tasks membaca await request.text() mentah, memvalidasi format regex (/^\\d+$/ & /^[0-9a-f]{64}$/i) + HMAC 32-byte atas `${timestamp}.${rawBody}` via timingSafeEqual, dan memanggil supabase.rpc('process_task_webhook') (1 transaksi ACID dengan status processed/duplicate/needs_review & 500 rollback)",
+        "Halaman /tasks menyaring is_archived = false pada daftar aktif serta menyediakan tab Arsip Cron beserta aksi Pulihkan Tugas",
+        "Seluruh 7 skenario Uji Wajib lulus via cURL & `node --env-file=.env.local scripts/test-webhook.mjs` (401 Cron, 401 signature cacat/timestamp, 200 processed, 200 duplicate, 200 needs_review, & 500 rollback dengan bukti eventId tidak tersimpan di webhook_events)"
       ],
       gitBranchTask: "git checkout -b feature/cron-and-webhooks"
     },
@@ -13525,101 +13537,101 @@ Jalankan pemeriksaan menyeluruh terhadap implementasi Modul 14 di workspace ini 
       questions: [
         {
           id: 1,
-          question: "Mengapa fungsi 'setInterval()' atau pustaka daemon seperti 'node-cron' gagal dijalankan di dalam Route Handler Next.js pada platform Serverless seperti Vercel? Jelaskan konsep batas waktu eksekusi (Execution Timeout), container freeze, serta batasan jadwal paket Vercel Hobby dan konversi waktu UTC ke WIB!",
-          rubric: "Mahasiswa wajib menjelaskan: 1) Sifat Stateless & Container Freeze: setelah Route Handler mengembalikan HTTP response, container serverless langsung dibekukan/scale-to-zero dan terkena hard Execution Timeout (mis. 10 detik di Hobby), sehingga timer di RAM ikut mati. 2) Solusi Vercel Cron: memindahkan jadwal keluar ke Vercel Cloud Scheduler yang membangunkan endpoint via HTTP GET singkat. 3) Aturan Hobby & UTC: Hobby membatasi maks. 1x eksekusi per hari per cron job (ekspresi per menit/jam ditolak saat build) dan Vercel selalu memakai zona UTC sehingga 00:00 WIB harus ditulis '0 17 * * *'.",
+          question: "Jelaskan mengapa batas waktu eksekusi Vercel Cron/Schedules sama persis dengan Vercel Functions (tidak diperpanjang oleh scheduler), bagaimana perilaku penjadwalan paket Hobby ('within the scheduled hour'), dan apa perbedaan utama Cron Jobs (legacy) dengan penggantinya yaitu Vercel Schedules!",
+          rubric: "Mahasiswa wajib menjelaskan: 1) Timeout Sama Dengan Function: Cron hanya menembak HTTP ke Vercel Function sehingga mewarisi batas durasi yang sama (hingga 300s Hobby / 800s Pro dengan Fluid Compute); pekerjaan massal wajib dipecah per batch (.limit) atau dipindah ke queue/workflow. 2) Aturan Hobby: maks. 1x/hari dan eksekusi terjadi kapan saja di dalam jam UTC yang dijadwalkan (within the scheduled hour, mis. 0 17 * * * antara 17:00–17:59 UTC / 00:00–00:59 WIB). 3) Cron Jobs (legacy GET di crons array) vs Vercel Schedules (modern schedules object, default POST/opsional requestMethod GET, mendukung timezone kustom, dashboard control, preview branches, & execution history).",
           keyConcepts: [
-            "Stateless & Ephemeral Container Freeze",
-            "Execution Timeout (504 Timeout)",
-            "External Scheduler HTTP GET Trigger",
-            "Vercel Hobby Limit (Max 1x/Day)",
-            "UTC to WIB Conversion (0 17 * * *)"
+            "Cron Inherits Function Timeout Limit",
+            "Batch Processing Requirement",
+            "Hobby Within Scheduled Hour Precision",
+            "Legacy Cron Jobs (GET) vs Vercel Schedules",
+            "UTC to WIB Scheduling Rules"
           ],
           weight: 15,
-          socraticHint: "Apa yang terjadi pada memori RAM container serverless begitu NextResponse.json() selesai dikirim ke klien? Dan jika dosen ingin cron jalan pukul 00:00 WIB (UTC+7), jam berapa yang harus ditulis di vercel.json?"
+          socraticHint: "Apakah menaruh rute di 'vercel.json' otomatis memberinya timeout tak terbatas? Dan jika jadwal ditulis '0 17 * * *' pada paket Hobby, apakah Vercel menjamin fungsi berjalan tepat pukul 00:00:00 WIB?"
         },
         {
           id: 2,
-          question: "Pada Modul 13 Anda menambahkan konfigurasi region di 'vercel.json', lalu di Modul 14 Anda mendaftarkan jadwal Cron. Mengapa menimpa 'vercel.json' hanya dengan array 'crons' berisiko menurunkan performa aplikasi secara drastis, dan mengapa endpoint Cron di Next.js 16 perlu memanggil 'await connection()'?",
-          rubric: "Mahasiswa wajib menjelaskan: 1) Merge Hybrid vercel.json: menghapus 'regions: [\"sin1\"]' membuat Vercel mengembalikan eksekusi fungsi ke default 'iad1' (US East), menimbulkan latensi lintas-benua (~700ms per query) ke Supabase Singapore; oleh karena itu 'regions' dan 'crons' wajib digabung. 2) Peran await connection(): pada Next.js 16, pemanggilan 'await connection()' dari 'next/server' memastikan Route Handler GET dieksekusi dinamis pada setiap request sehingga nilai 'new Date()' / cutoff tanggal tidak membeku dari waktu build.",
+          question: "Bagaimana mekanisme retry Vercel pada Cron/Schedules apabila eksekusi gagal atau timeout? Mengapa sifat 'best-effort delivery' membuat endpoint Cron WAJIB dirancang idempoten (sama halnya dengan Webhook), dan apa tujuan memanggil 'await connection()' serta menjaga 'regions: [\"sin1\"]' di vercel.json?",
+          rubric: "Mahasiswa wajib menjelaskan: 1) No Auto-Retry & Duplicate Invocation: Vercel TIDAK otomatis mengulang cron yang gagal/timeout, namun pengiriman ganda/overlapping tetap mungkin terjadi secara infrastruktur; oleh karena itu Cron wajib idempoten (mis. memfilter .eq('is_archived', false) agar pemanggilan ulang tidak memicu mutasi ganda). 2) await connection(): memaksa Next.js 16 Route Handler GET berjalan dinamis setiap pemanggilan agar cutoff new Date() tidak membeku saat build. 3) Keep sin1: menghindari regresi latensi lintas benua kembali ke iad1 US East.",
           keyConcepts: [
-            "Preserve regions sin1 Co-location",
-            "Cross-Region Latency Regression (iad1 vs sin1)",
-            "Hybrid vercel.json Configuration",
+            "No Automatic Cron Retries on Failure",
+            "Best-Effort Duplicate Invocation Risk",
+            "Idempotency Requirement for Cron Jobs",
             "Next.js 16 await connection()",
-            "Prevent Stale Build-Time Timestamp"
+            "Preserve regions sin1 in vercel.json"
           ],
           weight: 15,
-          socraticHint: "Ingat kembali jarak Jakarta/Singapura ke US East (iad1) dari Modul 13—apa efeknya jika 'regions' di vercel.json terhapus? Lalu pada Route Handler GET yang menghitung 'new Date()', mengapa Next.js 16 menyediakan 'await connection()'?"
+          socraticHint: "Jika Cron gagal error 500 pada pukul 00:05 WIB, apakah Vercel akan mencobanya lagi? Sebaliknya, mengapa dokumen Vercel tetap meminta endpoint Cron bersifat idempoten?"
         },
         {
           id: 3,
-          question: "Uraikan tiga hal wajib dalam mengamankan endpoint Cron '/api/cron/archive-tasks': (a) pengecekan eksistensi 'process.env.CRON_SECRET' sebelum header Authorization, (b) peran perbandingan constant-time pada token Bearer, serta (c) mengapa 'src/proxy.ts' tidak boleh me-redirect rute '/api/cron' dan '/api/webhooks' ke halaman '/login'!",
-          rubric: "Mahasiswa wajib menjelaskan: 1) Guard Env undefined: tanpa cek 'if (!cronSecret)', jika env lupa diisi maka string `Bearer ${undefined}` akan cocok dengan header palsu 'Authorization: Bearer undefined' dan membobol endpoint. 2) Constant-Time Bearer Verification: mencegah serangan timing saat mencocokkan token rahasia. 3) Bypass di src/proxy.ts: Vercel Scheduler dan pengirim Webhook adalah mesin server-to-server yang tidak punya cookie sesi login browser; jika proxy me-redirect mereka ke '/login' (307 Redirect), eksekusi otomasi selalu gagal sebelum mencapai Route Handler.",
+          question: "Jelaskan mengapa rute '/api/cron' dan '/api/webhooks' harus diberi 'Pengecualian Proxy' pada 'src/proxy.ts' alih-alih diarahkan ke '/login'—dan mengapa hal tersebut BUKAN berarti keamanannya ditiadakan! Sertakan pula alasan bahaya jika pengembang lupa memeriksa '!process.env.CRON_SECRET'.",
+          rubric: "Mahasiswa wajib menjelaskan: 1) Pengecualian Proxy: mesin penjadwal Vercel dan pengirim webhook tidak memiliki cookie sesi login browser; jika src/proxy.ts tidak mengecualikannya, request otomasi gagal kena 307 Redirect ke /login. Keamanannya TIDAK dilewati, melainkan dialihkan ke verifikasi token Bearer CRON_SECRET / HMAC SHA-256 di Route Handler. 2) Guard !CRON_SECRET: tanpa memeriksa kekosongan env terlebih dahulu, jika CRON_SECRET belum diset (undefined), header palsu 'Authorization: Bearer undefined' akan cocok dengan template string dan membobol endpoint.",
           keyConcepts: [
-            "Guard Missing CRON_SECRET (Bearer undefined Trap)",
-            "Authorization Bearer Secret Verification",
-            "Server-to-Server Request (No Browser Cookies)",
-            "src/proxy.ts Route Bypass (/api/cron & /api/webhooks)",
-            "Avoid 307 Login Redirect Loop"
+            "Pengecualian Proxy vs Bypass Tanpa Keamanan",
+            "Server-to-Server Authentication Transfer",
+            "Avoid 307 Redirect to /login",
+            "CRON_SECRET undefined Bypass Guard",
+            "Constant-Time Bearer Comparison"
           ],
           weight: 15,
-          socraticHint: "Apa hasil ekspresi JavaScript `` `Bearer ${undefined}` `` jika Anda lupa menambahkan CRON_SECRET di .env, lalu seorang penyerang mengirim header 'Authorization: Bearer undefined'? Dan apakah mesin scheduler Vercel punya cookie login browser?"
+          socraticHint: "Apakah mengecualikan `/api/cron` di `src/proxy.ts` membuat siapa saja boleh memanggilnya? Dan apa yang terjadi bila `process.env.CRON_SECRET` bernilai `undefined` lalu attacker mengirim `Bearer undefined`?"
         },
         {
           id: 4,
-          question: "Jika di Modul 12 kita mengunci ketat tabel 'tasks' memakai Row Level Security (RLS), mengapa endpoint Cron dan Webhook justru tidak dapat berjalan memakai 'NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY' dan harus menggunakan 'SUPABASE_SECRET_KEY' ('sb_secret_...')? Sebutkan aturan isolasi keamanan untuk menjaga kunci ini tetap aman.",
-          rubric: "Mahasiswa wajib menjelaskan: 1) auth.uid() bernilai NULL: karena Cron dan Webhook berjalan di latar belakang tanpa sesi cookie JWT pengguna, memakai Publishable Key membuat RLS Modul 12 menolak akses baca/tulis (0 rows affected). 2) Bypass Terkendali Server-Only: 'SUPABASE_SECRET_KEY' (sb_secret_...) menembus RLS agar pekerja sistem sah bisa mengarsipkan/menyinkronkan tugas lintas pengguna setelah lolos validasi CRON_SECRET/HMAC. 3) Aturan Isolasi: wajib diletakkan di modul server murni (mis. admin.ts) dengan 'persistSession: false', dilarang keras diberi awalan 'NEXT_PUBLIC_', dan tidak pernah diimpor di Client Component.",
+          question: "Dalam proyek dengan Row Level Security (RLS) ketat dari Modul 12, mengapa pekerja Cron & Webhook tidak dapat memakai 'NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY' dan wajib memakai 'SUPABASE_SECRET_KEY' ('sb_secret_...')? Jelaskan juga fungsi direktif `import \"server-only\"` dan dua aturan isolasi lain untuk melindungi kunci ini.",
+          rubric: "Mahasiswa wajib menjelaskan: 1) auth.uid() = NULL: tanpa cookie JWT sesi pengguna, Publishable Key tunduk pada RLS dan menghasilkan 0 baris. 2) SUPABASE_SECRET_KEY: menembus RLS secara sadar khusus untuk pekerjaan sistem lintas-user. 3) Aturan Isolasi & server-only: menambahkan `import 'server-only'` di admin.ts membuat Next.js menggagalkan build jika berkas tak sengaja diimpor Client Component; selain itu wajib mengatur auth: { persistSession: false, autoRefreshToken: false } dan dilarang keras memakai awalan NEXT_PUBLIC_.",
           keyConcepts: [
-            "auth.uid() NULL Without User Session",
-            "RLS Blocking Unauthenticated Cron/Webhook",
-            "SUPABASE_SECRET_KEY (sb_secret_) Controlled Bypass",
-            "persistSession: false Configuration",
-            "Strict Server-Only Isolation (No NEXT_PUBLIC_)"
+            "auth.uid() NULL Without User Cookies",
+            "RLS Isolation Blocking Cron/Webhook",
+            "SUPABASE_SECRET_KEY (sb_secret_) Server-Only",
+            "Build-Time Guard import 'server-only'",
+            "persistSession: false & No NEXT_PUBLIC_"
           ],
-          weight: 15,
-          socraticHint: "Ketika Vercel Cron menembak endpoint pada pukul 00:00 WIB, siapakah 'user yang sedang login' di Supabase? Jika PostgreSQL RLS mengevaluasi 'auth.uid() = user_id', apa hasilnya? Lalu apa bahayanya jika kunci sb_secret_ diberi awalan NEXT_PUBLIC_?"
+          weight: 14,
+          socraticHint: "Siapa pengguna aktif di cookie HTTP saat Vercel Cron memanggil endpoint pukul 00:00 WIB? Lalu apa bedanya sekadar menulis komentar '// SERVER ONLY' dibandingkan memasang `import 'server-only'` di Next.js?"
         },
         {
           id: 5,
-          question: "Dalam membangun Webhook Receiver, mengapa pengembang DILARANG memanggil 'await request.json()' terlebih dahulu lalu menjalankan 'JSON.stringify()' untuk menghitung tanda tangan HMAC SHA-256? Jelaskan mekanisme 'await request.text()' dan konsep 'Avalanche Effect' pada fungsi hash kriptografi!",
-          rubric: "Mahasiswa wajib menjelaskan: 1) Perubahan Byte Terselubung: mem-parse dengan 'request.json()' lalu men-stringify ulang dapat menghilangkan spasi, indentasi, baris baru, atau mengubah format unicode/urutan key asli yang dikirim pengirim. 2) Avalanche Effect: pada kriptografi HMAC SHA-256, perubahan 1 karakter spasi/byte saja mengubah seluruh digest 64-hex secara drastis sehingga tanda tangan pengirim sah pun ditolak 401. 3) Urutan Benar: wajib baca string mentah persis dari wire jaringan via 'await request.text()', verifikasi HMAC dulu, barulah mem-parse menjadi objek via 'JSON.parse(rawBody)'.",
+          question: "Mengapa verifikasi HMAC SHA-256 Webhook WAJIB membaca payload via 'await request.text()' dan menghitung HMAC atas gabungan string '${timestamp}.${rawBody}' alih-alih hanya 'rawBody' atau hasil 'JSON.stringify(await request.json())'? Jelaskan juga perbedaan mendasar antara HMAC dan enkripsi!",
+          rubric: "Mahasiswa wajib menjelaskan: 1) HMAC Bukan Enkripsi: payload webhook tetap terbaca polos (plain JSON); HMAC hanya membuktikan keaslian pengirim pemegang secret & integritas isi pesan. 2) Raw Body Integrity: JSON.stringify(request.json()) mengubah spasi/format/urutan byte sehingga memicu Avalanche Effect dan menggagalkan verifikasi hash sah. 3) Timestamp Binding (${timestamp}.${rawBody}): mengikat timestamp ke dalam HMAC memastikan modifikasi header x-webhook-timestamp 1 digit saja langsung membuat signature tidak cocok (401).",
           keyConcepts: [
-            "Raw Body Byte Integrity (await request.text())",
-            "Loss of Whitespace/Formatting in JSON.stringify",
+            "HMAC Authentication vs Encryption",
+            "Raw Body Byte Integrity (request.text())",
             "Cryptographic Avalanche Effect",
-            "Verify HMAC Before JSON.parse()",
-            "Consistent UTF-8 Digest Computation"
+            "Bind Timestamp into Signed Payload (${ts}.${rawBody})",
+            "Prevent Header Timestamp Manipulation"
           ],
           weight: 14,
-          socraticHint: "Jika pengirim menandatangani string JSON yang memiliki spasi dan enter (pretty-print), lalu server Anda mengubahnya jadi JSON satu baris rapat sebelum menghitung HMAC, apakah kedua teks tersebut memiliki urutan byte yang sama?"
+          socraticHint: "Jika seseorang menyadap payload webhook di jaringan, apakah HMAC menyembunyikan isi JSON tersebut agar tidak terbaca, atau membuktikan bahwa isinya tidak dipalsukan? Dan kenapa `timestamp` wajib digabung ke `rawBody` saat di-HMAC?"
         },
         {
           id: 6,
-          question: "Bandingkan keamanan operator perbandingan string '===' dengan 'crypto.timingSafeEqual()' saat memverifikasi signature webhook! Mengapa memanggil 'crypto.timingSafeEqual()' secara langsung tanpa mengecek panjang Buffer bisa menyebabkan server crash 500, dan bagaimana header 'x-webhook-timestamp' menggagalkan Replay Attack?",
-          rubric: "Mahasiswa wajib menjelaskan: 1) Timing Side-Channel Attack: operator '===' berhenti seketika pada karakter pertama yang salah sehingga memberi celah selisih waktu eksekusi mikrodetik untuk menebak hash; 'timingSafeEqual' memeriksa seluruh byte dalam waktu konstan. 2) RangeError Guard: 'timingSafeEqual(bufA, bufB)' melempar RangeError (HTTP 500 crash) jika 'bufA.length !== bufB.length', sehingga panjang kedua Buffer wajib diperiksa lebih dulu. 3) Anti-Replay Window: membatasi selisih waktu 'x-webhook-timestamp' maksimal 300 detik (5 menit) membuat paket sadapan lama tertolak meski signature kriptografisnya asli.",
+          question: "Jelaskan mengapa kita perlu memvalidasi format timestamp (`/^[0-9]+$/`) dan format signature hex 64 karakter (`/^[0-9a-f]{64}$/i`) sebelum memanggil `crypto.timingSafeEqual()`! Bagaimana urutan ini mencegah celah `parseInt`, *Timing Side-Channel Attack*, dan crash HTTP 500 `RangeError`?",
+          rubric: "Mahasiswa wajib menjelaskan: 1) Format Guard Regex: `/^\\d+$/` menolak timestamp bercampur huruf seperti `'1766abc'` yang diam-diam lolos di `parseInt()`; `/^[0-9a-f]{64}$/i` memastikan konversi `Buffer.from(sig, 'hex')` selalu tepat 32 byte sama dengan `.digest()`, sehingga tidak pernah memicu `RangeError` HTTP 500 di `timingSafeEqual`. 2) Timing Side-Channel Attack: `timingSafeEqual` membandingkan 32-byte biner dalam waktu konstan (tidak berhenti dini seperti `===`). 3) Bukti Uji Gagal: signature pendek/cacat menghasilkan `401` bersih.",
           keyConcepts: [
-            "Constant-Time Comparison vs Short-Circuit ===",
-            "Timing Side-Channel Attack Prevention",
-            "Buffer Length Check Before timingSafeEqual",
-            "Avoid RangeError 500 Crash",
-            "Timestamp Tolerance Window (Anti-Replay 300s)"
+            "Strict Regex /^\\d+$/ vs parseInt Pitfall",
+            "64-Hex Format Check Before 32-Byte timingSafeEqual",
+            "Constant-Time Verification vs Early-Exit ===",
+            "Prevent 500 RangeError Crash",
+            "Failure-Mode Verification (401 Proof)"
           ],
           weight: 13,
-          socraticHint: "Apa yang dilakukan Node.js jika Anda memasukkan Buffer sepanjang 4 byte dan Buffer sepanjang 64 byte ke dalam crypto.timingSafeEqual()? Dan apa yang terjadi jika peretas menangkap paket webhook valid hari ini lalu mengirim ulang paket yang persis sama seminggu lagi?"
+          socraticHint: "Apa nilai kembalian JavaScript `Number.parseInt('1766970000abc', 10)`? Dan apa yang terjadi jika Buffer 4 byte dibandingkan langsung dengan Buffer 32 byte di dalam `crypto.timingSafeEqual()`?"
         },
         {
           id: 7,
-          question: "Jelaskan mengapa jaringan pengiriman webhook menganut model 'At-Least-Once Delivery' dan dapat mengirim event yang sama berkali-kali. Mengapa pengecekan 'SELECT' lalu 'INSERT' rentan gagal mencegah duplikasi data, dan bagaimana pola Atomic Idempotency Lock di PostgreSQL (menangkap kode error '23505') menyelesaikan masalah ini?",
-          rubric: "Mahasiswa wajib menjelaskan: 1) At-Least-Once Retries: jika balasan HTTP 200 terlambat (>5s) atau ACK hilang di jaringan, pengirim mengulang (retry) event dengan eventId identik. 2) Race Condition SELECT-Then-INSERT: dua request retry yang tiba bersamaan pada milidetik t=0ms bisa sama-sama melihat baris kosong pada SELECT lalu mengeksekusi mutasi ganda. 3) Atomic Lock Error 23505: langsung menyisipkan event_id ke tabel 'webhook_events' ber-konstrain UNIQUE terlebih dahulu; kernel PostgreSQL menjamin hanya satu transaksi yang berhasil, sementara transaksi kedua menerima error '23505' (unique_violation) dan langsung membalas '200 OK { deduplicated: true }' (serta menghapus lock bila mutasi selanjutnya gagal transient).",
+          question: "Mengapa pencatatan ke tabel 'webhook_events' dan mutasi tabel bisnis ('tasks') wajib disatukan dalam satu transaksi ACID PostgreSQL via fungsi RPC, serta bagaimana cara fungsi tersebut membedakan respon 'duplicate' (200), 'needs_review' (200), dan 'target tidak ditemukan' (500 ROLLBACK)?",
+          rubric: "Mahasiswa wajib menjelaskan: 1) Bahaya Split-Transaction vs 1 Transaksi ACID RPC: jika dipisah dan mutasi gagal, webhook_events terlanjur menyimpan eventId sehingga retry dianggap duplikat dan data hilang; dengan 1 fungsi PL/pgSQL RPC, kegagalan (`RAISE EXCEPTION`) otomatis me-ROLLBACK webhook_events. 2) Pembedaan Respon: `unique_violation` (23505) mengembalikan `200 duplicate` (hentikan retry); tugas target sudah `is_archived = true` mengembalikan `200 needs_review` (hentikan retry & tandai anomali untuk admin); target `taskId` tidak ada melempar exception `500` (event tidak tersimpan di webhook_events sehingga penyedia diizinkan melakukan retry).",
           keyConcepts: [
-            "At-Least-Once Delivery & Network Retries",
-            "Idempotency Definition & 200 Deduplicated",
-            "SELECT-Then-INSERT Concurrency Race Condition",
-            "Atomic PostgreSQL UNIQUE Constraint (Error 23505)",
-            "Lock Cleanup on Transient DB Mutation Error"
+            "Single ACID Transaction via PostgreSQL RPC",
+            "Automatic ROLLBACK on 500 (Event Not Saved)",
+            "Status duplicate (23505) -> 200 Stop Retry",
+            "Status needs_review (Archived Anomaly) -> 200 Stop Retry",
+            "7-Scenario Failure Verification"
           ],
-          weight: 13,
-          socraticHint: "Jika dua request kembar masuk ke dua instance Serverless Vercel pada detik dan milidetik yang sama persis, apa yang dilihat oleh kueri SELECT masing-masing sebelum INSERT dijalankan? Mengapa constraint UNIQUE di PostgreSQL jauh lebih kuat?"
+          weight: 14,
+          socraticHint: "Bayangkan langkah 1 sudah menyimpan `evt_999` ke `webhook_events`, lalu sepersekian detik kemudian fungsi Node.js mati sebelum sempat menyisipkan tugas ke `tasks`. Apa yang terjadi saat pengirim webhook mengulang `evt_999` 10 detik kemudian?"
         }
       ]
     }

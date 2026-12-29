@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { CalendarClock, CheckCircle2, XCircle, Globe, AlertTriangle } from "lucide-react";
+import { CalendarClock, CheckCircle2, XCircle, Globe, AlertTriangle, Sparkles } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 
 interface CronPreset {
@@ -9,7 +9,8 @@ interface CronPreset {
   label: string;
   expression: string;
   meaningUtc: string;
-  meaningWib: string;
+  hobbyWindowUtc: string;
+  hobbyWindowWib: string;
   hobbyAllowed: boolean;
   reason: string;
 }
@@ -19,46 +20,51 @@ const PRESETS: CronPreset[] = [
     id: "midnight-wib",
     label: "Tengah Malam WIB",
     expression: "0 17 * * *",
-    meaningUtc: "Setiap hari pukul 17:00 UTC",
-    meaningWib: "Setiap hari pukul 00:00 WIB (UTC+7)",
+    meaningUtc: "Setiap hari jam 17 UTC",
+    hobbyWindowUtc: "Kapan saja di rentang 17:00 – 17:59 UTC",
+    hobbyWindowWib: "Kapan saja di rentang 00:00 – 00:59 WIB",
     hobbyAllowed: true,
-    reason: "Jalan 1x/hari (interval 24 jam) ➔ Diizinkan di Hobby & Pro.",
+    reason: "Maks. 1x/hari ➔ Diizinkan di Hobby (eksekusi terjadi kapan saja di dalam jam tersebut) & Pro (tepat menit :00).",
   },
   {
     id: "midnight-utc",
     label: "Tengah Malam UTC",
     expression: "0 0 * * *",
-    meaningUtc: "Setiap hari pukul 00:00 UTC",
-    meaningWib: "Setiap hari pukul 07:00 WIB (UTC+7)",
+    meaningUtc: "Setiap hari jam 00 UTC",
+    hobbyWindowUtc: "Kapan saja di rentang 00:00 – 00:59 UTC",
+    hobbyWindowWib: "Kapan saja di rentang 07:00 – 07:59 WIB",
     hobbyAllowed: true,
-    reason: "Jalan 1x/hari (interval 24 jam) ➔ Diizinkan di Hobby & Pro.",
+    reason: "Maks. 1x/hari ➔ Diizinkan di Hobby (presisi jam UTC) & Pro (tepat 07:00 WIB).",
   },
   {
     id: "weekly-monday",
     label: "Mingguan Senin",
     expression: "0 1 * * 1",
-    meaningUtc: "Tiap Senin pukul 01:00 UTC",
-    meaningWib: "Tiap Senin pukul 08:00 WIB (UTC+7)",
+    meaningUtc: "Tiap Senin jam 01 UTC",
+    hobbyWindowUtc: "Senin, kapan saja di rentang 01:00 – 01:59 UTC",
+    hobbyWindowWib: "Senin, kapan saja di rentang 08:00 – 08:59 WIB",
     hobbyAllowed: true,
-    reason: "Jalan 1x/minggu (kurang dari 1x/hari) ➔ Diizinkan di Hobby & Pro.",
+    reason: "Jalan 1x/minggu (< 1x/hari) ➔ Diizinkan di Hobby & Pro.",
   },
   {
     id: "every-5-min",
     label: "Tiap 5 Menit",
     expression: "*/5 * * * *",
     meaningUtc: "Setiap 5 menit sekali (288x/hari)",
-    meaningWib: "Setiap 5 menit sekali sepanjang hari WIB",
+    hobbyWindowUtc: "Ditolak saat deploy Hobby",
+    hobbyWindowWib: "Ditolak saat deploy Hobby",
     hobbyAllowed: false,
-    reason: "DITOLAK di Vercel Hobby! Build gagal dengan pesan: Hobby accounts are limited to daily cron jobs.",
+    reason: "DITOLAK di Hobby! Build gagal karena melampaui batas harian (wajib Pro/Enterprise).",
   },
   {
     id: "every-hour",
     label: "Tiap Jam",
     expression: "0 * * * *",
-    meaningUtc: "Setiap jam pada menit :00 (24x/hari)",
-    meaningWib: "Setiap 1 jam sekali di WIB",
+    meaningUtc: "Setiap jam (24x/hari)",
+    hobbyWindowUtc: "Ditolak saat deploy Hobby",
+    hobbyWindowWib: "Ditolak saat deploy Hobby",
     hobbyAllowed: false,
-    reason: "DITOLAK di Vercel Hobby! Terpicu >1x dalam sehari (wajib Upgrade Pro).",
+    reason: "DITOLAK di Hobby! Terpicu >1x dalam sehari (wajib Pro/Enterprise).",
   },
 ];
 
@@ -80,11 +86,11 @@ export function CronExpressionHobbyAnimator() {
               <CalendarClock className="w-4 h-4" />
             </span>
             <h4 className="font-bold text-sm sm:text-base">
-              Kalkulator 5-Field Cron, Konversi UTC ➔ WIB &amp; Batas Vercel Hobby
+              Kalkulator 5-Field UTC ➔ WIB, Presisi Jam Hobby &amp; Info Vercel Schedules
             </h4>
           </div>
           <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
-            Vercel selalu mengevaluasi cron dalam zona waktu <strong>UTC</strong> dan membatasi akun gratis (Hobby) maksimal <strong>1x/hari</strong> per cron job.
+            Pada Cron Jobs (<strong>legacy</strong>), jadwal selalu dievaluasi dalam <strong>UTC</strong>, dan pada Hobby eksekusi dapat terjadi <strong>kapan saja di dalam jam yang dijadwalkan</strong> (sedangkan fitur baru <strong>Vercel Schedules</strong> mendukung timezone kustom).
           </p>
         </div>
 
@@ -155,23 +161,23 @@ export function CronExpressionHobbyAnimator() {
         <div className="p-4 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-950/40 space-y-2">
           <div className="flex items-center gap-1.5 text-xs font-bold text-zinc-700 dark:text-zinc-300">
             <Globe className="w-3.5 h-3.5 text-cyan-500" />
-            <span>Konversi Waktu Eksekusi</span>
+            <span>Jendela Waktu Eksekusi ({plan === "hobby" ? "Hobby Within-Hour" : "Pro Exact Minute"})</span>
           </div>
           <div className="text-xs space-y-1">
             <div className="flex justify-between gap-2">
-              <span className="text-zinc-500">Waktu Vercel (UTC):</span>
-              <span className="font-mono font-bold">{active.meaningUtc}</span>
+              <span className="text-zinc-500">Target UTC:</span>
+              <span className="font-mono font-bold text-right">{plan === "hobby" ? active.hobbyWindowUtc : active.meaningUtc}</span>
             </div>
             <div className="flex justify-between gap-2">
-              <span className="text-zinc-500">Waktu Indonesia (WIB):</span>
-              <span className="font-mono font-bold text-indigo-600 dark:text-indigo-400">{active.meaningWib}</span>
+              <span className="text-zinc-500">Target WIB (UTC+7):</span>
+              <span className="font-mono font-bold text-indigo-600 dark:text-indigo-400 text-right">{active.hobbyWindowWib}</span>
             </div>
           </div>
           {plan === "hobby" && active.hobbyAllowed && (
-            <div className="text-[11px] text-amber-700 dark:text-amber-300 flex items-start gap-1.5 pt-1 border-t border-zinc-200 dark:border-zinc-800">
+            <div className="text-[11px] text-amber-700 dark:text-amber-300 flex items-start gap-1.5 pt-1.5 border-t border-zinc-200 dark:border-zinc-800">
               <AlertTriangle className="w-3.5 h-3.5 shrink-0 mt-0.5" />
               <span>
-                Akun Hobby memiliki toleransi jendela antrean hingga <strong>±59 menit</strong> (mis. 00:00 bisa dieksekusi di rentang 00:00–00:59).
+                Akun Hobby mengeksekusi <strong>kapan saja di dalam jam tersebut</strong> (misal 17:00 s.d. 17:59 UTC), dan Vercel <strong>tidak otomatis mengulang</strong> cron yang gagal.
               </span>
             </div>
           )}
@@ -204,9 +210,15 @@ export function CronExpressionHobbyAnimator() {
           </div>
           <p className="text-xs leading-relaxed text-zinc-700 dark:text-zinc-300">
             {plan === "pro"
-              ? "Pada paket Pro, seluruh ekspresi per menit (*/5) hingga per hari diizinkan dengan eksekusi presisi tinggi."
+              ? "Pada paket Pro, seluruh ekspresi per menit hingga per hari diizinkan dan dipicu tepat pada menit yang dijadwalkan."
               : active.reason}
           </p>
+          <div className="text-[11px] text-indigo-700 dark:text-indigo-300 flex items-start gap-1.5 pt-1.5 border-t border-zinc-200/70 dark:border-zinc-800">
+            <Sparkles className="w-3.5 h-3.5 shrink-0 mt-0.5" />
+            <span>
+              <strong>Info Terbaru:</strong> Untuk proyek produksi baru, Vercel memperkenalkan <strong>Vercel Schedules</strong> pengganti Cron Jobs (legacy) dengan dukungan timezone langsung per jadwal &amp; kontrol pause/trigger di dashboard.
+            </span>
+          </div>
         </div>
       </div>
     </div>

@@ -1,11 +1,13 @@
 "use client";
 
 import { useState } from "react";
-import { FileJson, CheckCircle2, AlertTriangle, Globe2, Clock } from "lucide-react";
+import { FileJson, CheckCircle2, AlertTriangle, Globe2, ArrowRightLeft } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 
+type ConfigMode = "overwrite" | "legacy_crons" | "vercel_schedules";
+
 export function VercelJsonCronMergeAnimator() {
-  const [strategy, setStrategy] = useState<"overwrite" | "merge">("merge");
+  const [strategy, setStrategy] = useState<ConfigMode>("legacy_crons");
 
   return (
     <div className="rounded-2xl border border-indigo-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/90 p-5 space-y-5 text-zinc-900 dark:text-zinc-100 shadow-sm">
@@ -16,19 +18,19 @@ export function VercelJsonCronMergeAnimator() {
               <FileJson className="w-4 h-4" />
             </span>
             <h4 className="font-bold text-sm sm:text-base">
-              Konsistensi Snowballing: Menggabungkan crons ke vercel.json (Menjaga sin1)
+              Konfigurasi vercel.json: Menjaga sin1 + Legacy crons vs Modern Vercel schedules
             </h4>
           </div>
           <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
-            Pada Modul 13 Anda memasang <code>&quot;regions&quot;: [&quot;sin1&quot;]</code>. Jangan menimpa berkas <code>vercel.json</code> hingga region Singapore hilang!
+            Pertahankan <code>&quot;regions&quot;: [&quot;sin1&quot;]</code> dari Modul 13, dan bandingkan sintaks <code>crons</code> (legacy <code>GET</code>) versus <code>schedules</code> (standar baru Vercel).
           </p>
         </div>
 
-        <div className="inline-flex rounded-lg border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 p-0.5 text-xs shrink-0">
+        <div className="inline-flex flex-wrap rounded-lg border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 p-0.5 text-xs shrink-0">
           <button
             type="button"
             onClick={() => setStrategy("overwrite")}
-            className={`px-3 py-1 rounded-md font-bold cursor-pointer transition-colors ${
+            className={`px-2.5 py-1 rounded-md font-bold cursor-pointer transition-colors ${
               strategy === "overwrite" ? "bg-rose-600 text-white" : "text-zinc-600 dark:text-zinc-400"
             }`}
           >
@@ -36,12 +38,21 @@ export function VercelJsonCronMergeAnimator() {
           </button>
           <button
             type="button"
-            onClick={() => setStrategy("merge")}
-            className={`px-3 py-1 rounded-md font-bold cursor-pointer transition-colors ${
-              strategy === "merge" ? "bg-emerald-600 text-white" : "text-zinc-600 dark:text-zinc-400"
+            onClick={() => setStrategy("legacy_crons")}
+            className={`px-2.5 py-1 rounded-md font-bold cursor-pointer transition-colors ${
+              strategy === "legacy_crons" ? "bg-indigo-600 text-white" : "text-zinc-600 dark:text-zinc-400"
             }`}
           >
-            ✅ Merge Hybrid (sin1 + crons)
+            📌 Merge crons (Legacy)
+          </button>
+          <button
+            type="button"
+            onClick={() => setStrategy("vercel_schedules")}
+            className={`px-2.5 py-1 rounded-md font-bold cursor-pointer transition-colors ${
+              strategy === "vercel_schedules" ? "bg-emerald-600 text-white" : "text-zinc-600 dark:text-zinc-400"
+            }`}
+          >
+            🚀 Merge schedules (Baru)
           </button>
         </div>
       </div>
@@ -53,10 +64,18 @@ export function VercelJsonCronMergeAnimator() {
             <Badge
               variant="outline"
               className={`text-[10px] font-mono ${
-                strategy === "merge" ? "border-emerald-500 text-emerald-400" : "border-rose-500 text-rose-400"
+                strategy === "overwrite"
+                  ? "border-rose-500 text-rose-400"
+                  : strategy === "legacy_crons"
+                  ? "border-indigo-500 text-indigo-300"
+                  : "border-emerald-500 text-emerald-400"
               }`}
             >
-              {strategy === "merge" ? "Co-Located sin1 + Cron" : "Regresi Region iad1"}
+              {strategy === "overwrite"
+                ? "Regresi Region iad1"
+                : strategy === "legacy_crons"
+                ? "sin1 + Legacy crons (GET)"
+                : "sin1 + Modern schedules"}
             </Badge>
           </div>
           {strategy === "overwrite" ? (
@@ -70,8 +89,8 @@ export function VercelJsonCronMergeAnimator() {
     }
   ]
 }`}</pre>
-          ) : (
-            <pre className="leading-relaxed text-emerald-300 whitespace-pre-wrap">{`{
+          ) : strategy === "legacy_crons" ? (
+            <pre className="leading-relaxed text-cyan-300 whitespace-pre-wrap">{`{
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "regions": ["sin1"],
   "crons": [
@@ -81,50 +100,64 @@ export function VercelJsonCronMergeAnimator() {
     }
   ]
 }`}</pre>
+          ) : (
+            <pre className="leading-relaxed text-emerald-300 whitespace-pre-wrap">{`{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "regions": ["sin1"],
+  "schedules": {
+    "archive-done-tasks": {
+      "path": "/api/cron/archive-tasks",
+      "schedule": "0 17 * * *",
+      "requestMethod": "GET"
+    }
+  }
+}`}</pre>
           )}
         </div>
 
         <div className="md:col-span-5 flex flex-col justify-between gap-3">
           <div
             className={`p-4 rounded-xl border space-y-2.5 flex-1 ${
-              strategy === "merge"
-                ? "bg-emerald-50/70 dark:bg-emerald-950/30 border-emerald-300 dark:border-emerald-800"
-                : "bg-rose-50/70 dark:bg-rose-950/30 border-rose-300 dark:border-rose-800"
+              strategy === "overwrite"
+                ? "bg-rose-50/70 dark:bg-rose-950/30 border-rose-300 dark:border-rose-800"
+                : "bg-emerald-50/70 dark:bg-emerald-950/30 border-emerald-300 dark:border-emerald-800"
             }`}
           >
             <div className="flex items-center gap-2 text-xs font-bold">
-              {strategy === "merge" ? (
-                <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-              ) : (
+              {strategy === "overwrite" ? (
                 <AlertTriangle className="w-4 h-4 text-rose-600" />
+              ) : (
+                <CheckCircle2 className="w-4 h-4 text-emerald-600" />
               )}
-              <span>Dampak di Produksi Vercel</span>
+              <span>Dampak Konfigurasi di Vercel</span>
             </div>
 
             <div className="space-y-2 text-xs">
               <div className="flex items-center justify-between p-2 rounded-lg bg-white/80 dark:bg-zinc-900/70 border border-zinc-200/70 dark:border-zinc-800">
                 <span className="flex items-center gap-1.5 text-zinc-600 dark:text-zinc-400">
-                  <Globe2 className="w-3.5 h-3.5" /> Region Function:
+                  <Globe2 className="w-3.5 h-3.5" /> Region:
                 </span>
-                <span className={`font-mono font-bold ${strategy === "merge" ? "text-emerald-600 dark:text-emerald-400" : "text-rose-600 dark:text-rose-400"}`}>
-                  {strategy === "merge" ? "sin1 (Singapore)" : "iad1 (Default US East)"}
+                <span className={`font-mono font-bold ${strategy === "overwrite" ? "text-rose-600 dark:text-rose-400" : "text-emerald-600 dark:text-emerald-400"}`}>
+                  {strategy === "overwrite" ? "iad1 (~720ms)" : "sin1 (~18ms)"}
                 </span>
               </div>
 
               <div className="flex items-center justify-between p-2 rounded-lg bg-white/80 dark:bg-zinc-900/70 border border-zinc-200/70 dark:border-zinc-800">
                 <span className="flex items-center gap-1.5 text-zinc-600 dark:text-zinc-400">
-                  <Clock className="w-3.5 h-3.5" /> Latensi ke Supabase:
+                  <ArrowRightLeft className="w-3.5 h-3.5" /> Metode HTTP:
                 </span>
-                <span className={`font-mono font-bold ${strategy === "merge" ? "text-emerald-600 dark:text-emerald-400" : "text-rose-600 dark:text-rose-400"}`}>
-                  {strategy === "merge" ? "~18ms (Co-located)" : "~720ms (Lintas Benua)"}
+                <span className="font-mono font-bold text-indigo-600 dark:text-indigo-400">
+                  {strategy === "vercel_schedules" ? "POST default (atau GET)" : "Selalu GET"}
                 </span>
               </div>
             </div>
 
             <p className="text-[11px] leading-relaxed text-zinc-600 dark:text-zinc-300">
-              {strategy === "merge"
-                ? "Seluruh rute Next.js tetap cepat di Singapore, sementara Scheduler Vercel rutin menembak GET /api/cron/archive-tasks pukul 00:00 WIB."
-                : "Cron memang terdaftar, namun seluruh aplikasi Anda mengalami kemunduran performa karena kehilangan region sin1."}
+              {strategy === "overwrite"
+                ? "Region Singapore hilang sehingga query Supabase melambat drastis."
+                : strategy === "legacy_crons"
+                ? "Sintaks crons (legacy) tetap didukung penuh dan ringan untuk dipelajari, sambil tetap menjaga sin1."
+                : "Vercel Schedules mendukung pause/trigger dashboard, preview branches, timezone kustom, dan execution history. Karena default Schedules adalah POST, tambahkan requestMethod: GET jika handler Anda GET."}
             </p>
           </div>
         </div>

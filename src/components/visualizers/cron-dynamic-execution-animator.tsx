@@ -10,9 +10,9 @@ export function CronDynamicExecutionAnimator() {
 
   const buildTimestamp = "2026-12-01T00:00:00.000Z";
   const runtimeTimestamps = [
-    "2026-12-15T17:00:01.120Z",
-    "2026-12-16T17:00:01.408Z",
-    "2026-12-17T17:00:00.912Z",
+    "2026-12-29T17:00:01.120Z",
+    "2026-12-30T17:00:01.408Z",
+    "2026-12-31T17:00:00.912Z",
   ];
   const currentRuntimeTs = runtimeTimestamps[(runCount - 1) % runtimeTimestamps.length];
 
@@ -25,11 +25,11 @@ export function CronDynamicExecutionAnimator() {
               <Cpu className="w-4 h-4" />
             </span>
             <h4 className="font-bold text-sm sm:text-base">
-              Next.js 16 Dynamic Cron Handler: await connection() vs Prerender Jam Beku
+              Handler Cron Dinamis &amp; Idempoten: await connection() + Batch Limit
             </h4>
           </div>
           <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
-            Pada Next.js 16, Route Handler <code>GET</code> tanpa pembacaan request dinamis berisiko di-cache saat build. Memanggil <code>await connection()</code> menjamin waktu <code>new Date()</code> selalu aktual.
+            Pada Next.js 16, memanggil <code>await connection()</code> menjamin <code>new Date()</code> selalu aktual, sementara <code>.limit(100)</code> dan filter <code>is_archived = false</code> menjaga durasi &amp; idempotensi Cron.
           </p>
         </div>
 
@@ -39,7 +39,7 @@ export function CronDynamicExecutionAnimator() {
             hasConnection ? "border-emerald-500 text-emerald-700 dark:text-emerald-300" : "border-rose-500 text-rose-700 dark:text-rose-300"
           }`}
         >
-          {hasConnection ? "ƒ (Dynamic Route Handler)" : "○ (Static Prerender Trap)"}
+          {hasConnection ? "ƒ (Dynamic + Batch 100)" : "○ (Static Prerender Trap)"}
         </Badge>
       </div>
 
@@ -61,7 +61,7 @@ export function CronDynamicExecutionAnimator() {
               hasConnection ? "bg-emerald-600 text-white" : "text-zinc-600 dark:text-zinc-400"
             }`}
           >
-            ✅ Dengan await connection()
+            ✅ connection() + Batch Idempoten
           </button>
         </div>
 
@@ -83,9 +83,10 @@ export function CronDynamicExecutionAnimator() {
           <pre className="leading-relaxed whitespace-pre-wrap">{`import { connection } from "next/server";
 
 export async function GET(request: NextRequest) {
-${hasConnection ? "  await connection(); // Pastikan runtime segar!" : "  // ⚠️ Tidak memanggil connection()!"}
-  const cutoff = new Date(Date.now() - 7 * 86400_000);
-  // Query batch arsip + catat ke automation_logs
+${hasConnection ? "  await connection(); // Runtime segar setiap invocation!" : "  // ⚠️ Tidak memanggil connection()!"}
+  const cutoff = new Date(Date.now() - 168 * 3600_000).toISOString();
+  // Ambil max 100 ID (Batching agar tidak menyentuh Function timeout)
+  // lalu UPDATE ... WHERE id IN (...) AND is_archived = false (Idempoten!)
 }`}</pre>
         </div>
 
@@ -117,8 +118,8 @@ ${hasConnection ? "  await connection(); // Pastikan runtime segar!" : "  // ⚠
 
           <p className="text-xs leading-relaxed text-zinc-700 dark:text-zinc-300">
             {hasConnection
-              ? "Setiap kali Vercel Scheduler memanggil endpoint, cutoff 7 hari dihitung ulang secara akurat saat eksekusi dan dicatat ke tabel automation_logs."
-              : "Jika fungsi tidak membaca header/connection dinamis secara eksplisit, nilai tanggal berisiko membeku pada tanggal saat next build dijalankan (01 Desember)!"}
+              ? "Cutoff dihitung akurat per eksekusi, dibatasi per 100 baris agar tahan batas timeout Function, dan aman jika terpicu dua kali karena syarat is_archived = false."
+              : "Tanpa await connection() atau pembacaan request dinamis, tanggal cutoff berisiko membeku pada tanggal saat next build dijalankan!"}
           </p>
         </div>
       </div>

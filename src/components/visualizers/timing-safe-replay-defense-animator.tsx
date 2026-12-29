@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Shield, AlertOctagon, Clock, CheckCircle2, Lock } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 
-type DefenseTest = "valid" | "short_crash" | "short_guarded" | "replay_expired";
+type DefenseTest = "valid" | "short_crash" | "short_guarded" | "replay_expired" | "timestamp_swapped";
 
 export function TimingSafeReplayDefenseAnimator() {
   const [testCase, setTestCase] = useState<DefenseTest>("valid");
@@ -24,47 +24,58 @@ export function TimingSafeReplayDefenseAnimator() {
   > = {
     valid: {
       label: "Valid & Segar (< 300s)",
-      sigHeader: "4f9c2a... (64 hex chars = 64 bytes)",
+      sigHeader: "64 hex valid -> Buffer.from(sig, 'hex') [32 byte]",
       tsAgeSeconds: 4,
       useLengthGuard: true,
       httpStatus: "200 OK • Terverifikasi",
       outcomeColor: "emerald",
       detail:
-        "Panjang buffer identik (64 byte == 64 byte), timingSafeEqual() membandingkan seluruh byte dalam waktu konstan (tahan Timing Attack), dan usia timestamp baru 4 detik (< batas 300s).",
-      timingCompareNote: "timingSafeEqual() selalu membutuhkan waktu konstan ~120ns untuk semua posisi bit salah.",
+        "Format timestamp lolos regex /^\\d+$/ & usia 4s (≤ 300s), format signature lolos regex /^[0-9a-f]{64}$/i (tepat 32 byte biner), lalu timingSafeEqual() membandingkan HMAC atas `${ts}.${rawBody}` dalam waktu konstan.",
+      timingCompareNote: "Membandingkan 32-byte digest biner dalam waktu konstan menutup Timing Side-Channel Attack.",
     },
     short_crash: {
-      label: "Panjang Beda Tanpa Guard (CRASH 500!)",
-      sigHeader: '"abc" (3 bytes ≠ 64 bytes)',
+      label: "Format Bebas Tanpa Guard (500!)",
+      sigHeader: '"abc" (panjang buffer beda ≠ 32 byte)',
       tsAgeSeconds: 2,
       useLengthGuard: false,
       httpStatus: "500 RangeError CRASH!",
       outcomeColor: "rose",
       detail:
-        "BAHAYA! Tanpa mengecek sigBuf.length === expectedBuf.length terlebih dahulu, Node.js crypto.timingSafeEqual() melempar RangeError: Input buffers must have the same byte length dan memicu 500 Internal Server Error!",
-      timingCompareNote: "Banyak kode tutorial lalai di bagian ini hingga server mudah di-DoS dengan header 3 huruf.",
+        "BAHAYA! Tanpa validasi format /^[0-9a-f]{64}$/i dan cek panjang buffer terlebih dahulu, Node.js crypto.timingSafeEqual() melempar RangeError dan membuat endpoint crash HTTP 500!",
+      timingCompareNote: "Selalu uji skenario signature pendek/bukan hex pada Uji Gagal Wajib agar tidak meledak 500.",
     },
     short_guarded: {
-      label: "Panjang Beda Dengan Length Guard",
-      sigHeader: '"abc" (3 bytes ≠ 64 bytes)',
+      label: "Format Guard (/^[0-9a-f]{64}$/i)",
+      sigHeader: '"abc" atau "1766abc" ➔ Ditolak Regex',
       tsAgeSeconds: 2,
       useLengthGuard: true,
       httpStatus: "401 Unauthorized (Aman)",
       outcomeColor: "amber",
       detail:
-        "Karena kita mengecek if (sigBuf.length !== expectedBuf.length) lebih dulu, header cacat ditolak elegan dengan 401 sebelum menyentuh timingSafeEqual().",
-      timingCompareNote: "Server terhindar dari RangeError dan tetap stabil di produksi.",
+        "Validasi awal !/^\\d+$/.test(ts) || !/^[0-9a-f]{64}$/i.test(sig) menolak input pendek, karakter non-hex, maupun trik parseInt('1766abc') dengan HTTP 401 sebelum menyentuh timingSafeEqual().",
+      timingCompareNote: "Buffer.from(sig, 'hex') dijamin selalu tepat 32 byte sama seperti expected digest().",
     },
     replay_expired: {
-      label: "Replay Attack (Timestamp 18 Menit Lalu)",
-      sigHeader: "4f9c2a... (Signature Valid Dari Lalu!)",
+      label: "Timestamp Kadaluarsa (> 300s)",
+      sigHeader: "Signature Valid dari 18 Menit Lalu",
       tsAgeSeconds: 1080,
       useLengthGuard: true,
-      httpStatus: "401 Replay Expired",
+      httpStatus: "401 Timestamp Expired",
       outcomeColor: "rose",
       detail:
-        "Meskipun peretas menyadap paket asli bersignature 100% VALID milik kemarin lalu mengirimnya ulang (Replay Attack), validasi Math.abs(now - timestamp) > 300 langsung memblokirnya!",
-      timingCompareNote: "Gabungan HMAC + Timestamp Window menutup celah sadap & kirim ulang paket.",
+        "Penyerang mengirim ulang paket sadapan berumur 1.080 detik (> batas 300s). Validasi Math.abs(Date.now() / 1000 - Number(ts)) > 300 langsung memblokir dengan HTTP 401.",
+      timingCompareNote: "Membatasi umur request mencegah replay paket sadapan lama.",
+    },
+    timestamp_swapped: {
+      label: "Header Timestamp Diganti (401)",
+      sigHeader: "HMAC lama ≠ HMAC(`${tsBaru}.${rawBody}`)",
+      tsAgeSeconds: 1,
+      useLengthGuard: true,
+      httpStatus: "401 Signature Mismatch",
+      outcomeColor: "rose",
+      detail:
+        "Penyerang mengganti header x-webhook-timestamp ke detik sekarang agar lolos cek 300s. Karena timestamp ikut di-HMAC (`${ts}.${rawBody}`), hash hitungan server tidak cocok dan ditolak 401!",
+      timingCompareNote: "Catatan: penyedia nyata punya format header sendiri (Stripe/GitHub/Cloudinary); ikuti dokumentasinya.",
     },
   };
 
@@ -79,11 +90,11 @@ export function TimingSafeReplayDefenseAnimator() {
               <Shield className="w-4 h-4" />
             </span>
             <h4 className="font-bold text-sm sm:text-base">
-              Pertahanan Kriptografi: timingSafeEqual + Length Guard + Anti-Replay Timestamp
+              Pertahanan Kriptografi: Regex Format + 32-Byte timingSafeEqual + Anti-Replay 300s
             </h4>
           </div>
           <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
-            Uji 4 skenario verifikasi untuk memahami jebakan crash <code>RangeError</code>, bahaya operator <code>===</code>, dan serangan kirim-ulang (Replay Attack).
+            Uji 5 kasus penentu kelulusan verifikasi Webhook: valid, trap <code>RangeError</code>, format guard <code>/^\\d+$/</code> &amp; 64-hex, timestamp kadaluarsa, hingga penukaran header timestamp.
           </p>
         </div>
 
@@ -102,7 +113,7 @@ export function TimingSafeReplayDefenseAnimator() {
       </div>
 
       {/* Scenario Selector */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2">
         {(Object.keys(scenarios) as DefenseTest[]).map((key) => (
           <button
             key={key}
@@ -123,11 +134,11 @@ export function TimingSafeReplayDefenseAnimator() {
       <div className="grid grid-cols-1 md:grid-cols-12 gap-4">
         <div className="md:col-span-5 rounded-xl bg-zinc-950 text-zinc-100 p-4 font-mono text-[11px] space-y-2 border border-zinc-800">
           <div className="text-[10px] text-zinc-400 border-b border-zinc-800 pb-1.5">Alur Pengecekan Keamanan</div>
-          <div>1. x-webhook-signature: <span className="text-cyan-300">{active.sigHeader}</span></div>
+          <div>1. Format &amp; Buffer: <span className="text-cyan-300">{active.sigHeader}</span></div>
           <div>
-            2. Length Check:{" "}
+            2. Regex / Length Guard:{" "}
             <span className={active.useLengthGuard ? "text-emerald-400" : "text-rose-400 font-bold"}>
-              {active.useLengthGuard ? "AKTIF (sigBuf.length === expectedBuf.length)" : "DIMATIKAN ❌"}
+              {active.useLengthGuard ? "AKTIF (/^\\d+$/ & /^[0-9a-f]{64}$/i)" : "DIMATIKAN ❌"}
             </span>
           </div>
           <div className="flex items-center gap-1.5">

@@ -141,9 +141,9 @@ export const WARMUP_PROMPTS: Record<number, WarmupPromptItem> = {
     formatType: "bug_detective",
     formatBadge: "Detektif Bug 🕵️‍♂️",
     themeTitle: "Misteri Tugas Duplikat 3x & Timer Mati di Serverless",
-    greeting: "Halo! Modul 14 membedah otomatisasi latar belakang: Vercel Cron Jobs, Kriptografi Webhook HMAC, dan Idempotensi.",
+    greeting: "Halo! Modul 14 membedah otomatisasi latar belakang: Vercel Schedules/Cron, Kriptografi Webhook HMAC mengikat timestamp, dan Idempotensi Transaksional ACID.",
     initialQuestion: "Bayangkan dua kasus nyata ini: (1) Kamu pasang `setInterval()` di API Next.js untuk membersihkan tugas tiap jam, eh tidak pernah jalan di Vercel; (2) Saat layanan eksternal kirim webhook ke endpoint-mu, kok satu event membuat 3 tugas kembar sekaligus? Menurut nalurimu, kenapa dua hal itu terjadi dan gimana cara menjaganya tetap aman?",
-    contextKeywords: ["serverless timeout", "vercel cron", "cron_secret", "webhook", "hmac", "idempotency"],
+    contextKeywords: ["vercel schedules", "cron idempotency", "cron_secret", "webhook", "hmac timestamp", "acid rpc"],
   },
   15: {
     moduleId: 15,

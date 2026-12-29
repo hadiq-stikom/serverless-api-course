@@ -133,7 +133,7 @@ export function SecretKeyRlsBypassAnimator() {
           <>
             <Unlock className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
             <div>
-              <strong>Aturan Ketat SUPABASE_SECRET_KEY:</strong> Kunci berawalan <code>sb_secret_...</code> menembus seluruh RLS lintas pengguna, sehingga wajib diinstansiasi hanya di berkas server murni dengan opsi <code>persistSession: false</code> dan <strong>HARAM diberi awalan NEXT_PUBLIC_</strong>.
+              <strong>Aturan Ketat SUPABASE_SECRET_KEY:</strong> Kunci berawalan <code>sb_secret_...</code> menembus seluruh RLS lintas pengguna, sehingga wajib diinstansiasi hanya di berkas server murni dengan <code>import &quot;server-only&quot;</code>, opsi <code>persistSession: false</code>, dan <strong>HARAM diberi awalan NEXT_PUBLIC_</strong>.
             </div>
           </>
         )}
