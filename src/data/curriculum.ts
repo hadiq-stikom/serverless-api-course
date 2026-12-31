@@ -12923,7 +12923,7 @@ x-webhook-signature: <64 hex HMAC-SHA256 atas string "1766970000.<rawBody>">
             },
             {
               label: "Raw Body Byte Integrity & Wajib Mengikat Timestamp dalam HMAC",
-              text: "1. **Definisi**: **Raw Body Byte Integrity** adalah membaca isi pesan HTTP persis seperti teks mentah dari jaringan (`await request.text()`) **sebelum** mengubahnya menjadi objek JavaScript (`JSON.parse()`), karena satu spasi atau baris baru yang hilang akan mengubah total hasil hash kriptografi (**Efek Longsoran** / *Avalanche Effect*). **Timestamp Binding** adalah menggabungkan timestamp dan raw body (`${timestamp}.${rawBody}`) ke dalam perhitungan HMAC.\n\n2. **Use Case (Mengapa Timestamp Harus Ikut Di-HMAC!)**: Andaikan HMAC hanya dihitung dari `rawBody` saja: seorang penyerang yang menyadap paket asli kemarin bisa **mengganti header** `x-webhook-timestamp` **menjadi detik sekarang** sambil mengirim `rawBody` + `signature` kemarin, lalu lolos melewati batas jendela 5 menit (*Replay Attack*)! Dengan menghitung `HMAC(secret, \"${timestamp}.${rawBody}\")`, menukar header waktu 1 digit saja langsung membuat signature gagal total (`401`).\n\n3. **Urutan Emas Wajib**: Baca `await request.text()` dulu ➔ verifikasi signature & timestamp ➔ barulah jalankan `JSON.parse(rawBody)` setelah terbukti sah.",
+              text: "1. **Definisi**: **Raw Body Byte Integrity** adalah membaca isi pesan HTTP persis seperti teks mentah dari jaringan (`await request.text()`) **sebelum** mengubahnya menjadi objek JavaScript (`JSON.parse()`), karena satu spasi atau baris baru yang hilang akan mengubah total hasil hash kriptografi (**Efek Longsoran** / *Avalanche Effect*). **Timestamp Binding** adalah menggabungkan timestamp dan raw body (`${timestamp}.${rawBody}`) ke dalam perhitungan HMAC.\n\n2. **Use Case (Mengapa Timestamp Harus Ikut Di-HMAC!)**: Andaikan HMAC hanya dihitung dari `rawBody` saja: seorang penyerang yang menyadap paket asli kemarin bisa **mengganti header** `x-webhook-timestamp` **menjadi detik sekarang** sambil mengirim `rawBody` + `signature` kemarin, lalu lolos melewati batas jendela 5 menit (*Replay Attack*)! Dengan menghitung `HMAC(secret, `${timestamp}.${rawBody}`)`, menukar header waktu 1 digit saja langsung membuat signature gagal total (`401`).\n\n3. **Urutan Emas Wajib**: Baca `await request.text()` dulu ➔ verifikasi signature & timestamp ➔ barulah jalankan `JSON.parse(rawBody)` setelah terbukti sah.",
               code: `// ❌ CELAH KEAMANAN: Menghitung HMAC hanya dari rawBody (timestamp header bisa ditukar attacker!)
 // ❌ KESALAHAN PARSING: JSON.stringify(await request.json()) merusak spasi asli byte pengirim!
 
@@ -13163,12 +13163,13 @@ const sign = (ts, body) => createHmac("sha256", secret).update(\`\${ts}.\${body}
         prompt: `Bertindaklah sebagai Senior Serverless Systems Architect & Node.js Cryptography Engineer.
 Implementasikan sistem Otomasi Serverless Lengkap (Opsi A) pada proyek Next.js 16 'The Serverless Odyssey' (melanjutkan Modul 12 & 13 di workspace) secara utuh dalam satu eksekusi:
 
-1. INSPEKSI PRE-KONDISI WORKSPACE (WAJIB!):
-   - Periksa paket 'server-only' di package.json (jika belum terinstal, jalankan 'npm install server-only').
+1. INSPEKSI PRE-KONDISI & ATURAN ANTI-PAUSE (WAJIB!):
+   - Periksa paket 'server-only' di package.json; jika belum terinstal, JALANKAN sendiri 'npm install server-only' di terminal sekarang (JANGAN berhenti hanya untuk menyuruh user menginstal manual!).
    - Periksa 'supabase/migrations/' untuk menentukan nomor migrasi terakhir dan buat file migrasi BARU di urutan berikutnya ('supabase/migrations/<NN>_cron_and_webhooks.sql', JANGAN me-rename file migrasi lama).
    - Periksa skema 'public.tasks' & 'public.projects' (status, priority, apakah project_id nullable atau NOT NULL) serta isi 'vercel.json' (pertahankan '"regions": ["sin1"]'!).
    - Periksa 'src/proxy.ts' agar '/api/cron' dan '/api/webhooks' mendapat Pengecualian Proxy (TIDAK di-redirect ke '/login').
-   - Wajib pakai 'SUPABASE_SECRET_KEY' ('sb_secret_...') dan 'NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY' (DILARANG memakai 'SUPABASE_SERVICE_ROLE_KEY' atau 'anon key').
+   - STANDAR ENV RESMI: Wajib memakai 'NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY', 'SUPABASE_SECRET_KEY' ('sb_secret_...'), 'CRON_SECRET', dan 'WEBHOOK_SIGNING_SECRET' (DILARANG keras memakai 'SUPABASE_SERVICE_ROLE_KEY', 'anon key', atau menebak nama 'WEBHOOK_SECRET'!).
+   - DILARANG BERHENTI KARENA '.env.local' BELUM LENGKAP: Kode server membaca 'process.env.*' saat runtime, bukan saat file ditulis. Tetap kerjakan dan selesaikan SELURUH berkas kode, migrasi SQL, dan '.env.example' hingga lulus 'tsc' & 'lint' terlebih dahulu—lalu cantumkan panduan pengisian '.env.local' hanya di laporan akhir!
 
 2. MIGRASI SQL (KOLOM ARSIP, LOGS, WEBHOOK_EVENTS & FUNGSI RPC ACID) + VERCEL.JSON:
    - Di 'supabase/migrations/<NN>_cron_and_webhooks.sql' (idempoten):
@@ -13179,17 +13180,18 @@ Implementasikan sistem Otomasi Serverless Lengkap (Opsi A) pada proyek Next.js 1
    - Pada 'vercel.json', PERTAHANKAN '"regions": ["sin1"]' dan tambahkan '"crons": [{ "path": "/api/cron/archive-tasks", "schedule": "0 17 * * *" }]'.
 
 3. ADMIN SECRET CLIENT (server-only), CRON IDEMPOTEN BER-BATCH, & WEBHOOK HMAC TERIKAT TIMESTAMP:
-   - Buat 'src/utils/supabase/admin.ts': sertakan 'import "server-only";' di baris pertama, lalu ekspor 'createAdminClient()' memakai 'SUPABASE_SECRET_KEY' dengan 'persistSession: false, autoRefreshToken: false'.
+   - Buat 'src/utils/supabase/admin.ts': sertakan 'import "server-only";' di baris pertama, lalu ekspor 'createAdminClient()' memakai 'process.env.SUPABASE_SECRET_KEY' dengan 'persistSession: false, autoRefreshToken: false'.
    - Buat 'src/app/api/cron/archive-tasks/route.ts' ('GET'): panggil 'await connection()', guard '!process.env.CRON_SECRET' -> 500, validasi 'Authorization: Bearer ...' via constant-time 'timingSafeEqual', ambil maksimal 100 kandidat ('.limit(100)' batching) dengan filter idempoten '.eq("is_archived", false)', update, dan catat ke 'automation_logs'.
    - Buat 'src/lib/webhook-security.ts': 'verifyWebhookHmac' memvalidasi format regex '/^\\d+$/' untuk 'timestampHeader' (toleransi 300s) & '/^[0-9a-f]{64}$/i' untuk 'signatureHeader' (setelah hapus prefiks opsional 'sha256='), menghitung digest biner 32-byte 'createHmac("sha256", secret).update(\`\${timestampHeader}.\${rawBody}\`, "utf8").digest()', lalu membandingkannya memakai 'crypto.timingSafeEqual(expectedBuf, Buffer.from(normalizedSig, "hex"))' (zero RangeError!).
-   - Buat 'src/app/api/webhooks/tasks/route.ts' ('POST'): panggil 'await connection()', baca 'const rawBody = await request.text()' PERTAMA, verifikasi HMAC terikat timestamp -> 401, parse JSON -> 400 jika rusak, validasi Zod -> 400, panggil 'supabase.rpc("process_task_webhook", ...)' (jika RPC error / exception -> 500 supaya retry diizinkan; jika 'processed' panggil 'revalidatePath("/tasks")' & '/tasks/kanban' dan balas 200 '{ result: data }').
+   - Buat 'src/app/api/webhooks/tasks/route.ts' ('POST'): panggil 'await connection()', baca 'const rawBody = await request.text()' PERTAMA, guard '!process.env.WEBHOOK_SIGNING_SECRET' -> 500 (WAJIB pakai nama env 'WEBHOOK_SIGNING_SECRET', JANGAN 'WEBHOOK_SECRET'!), verifikasi HMAC terikat timestamp -> 401, parse JSON -> 400 jika rusak, validasi Zod -> 400, panggil 'supabase.rpc("process_task_webhook", ...)' (jika RPC error / exception -> 500 supaya retry diizinkan; jika 'processed' panggil 'revalidatePath("/tasks")' & '/tasks/kanban' dan balas 200 '{ result: data }').
 
-4. UI ARSIP TUGAS & SKRIP 7 SKENARIO UJI WAJIB ('scripts/test-webhook.mjs'):
+4. UI ARSIP TUGAS, .ENV.EXAMPLE & SKRIP 7 SKENARIO UJI WAJIB ('scripts/test-webhook.mjs'):
    - Filter '.eq("is_archived", false)' pada tampilan aktif '/tasks' (& kanban bila ada) + tambah tab 'Arsip Cron' dan Server Action 'unarchiveTaskAction(taskId)'.
-   - Buat 'scripts/test-webhook.mjs' (dijalankan via 'node --env-file=.env.local scripts/test-webhook.mjs') menguji 6 kasus Webhook berurutan: (1) Valid pertama -> 200 'processed'; (2) Replay eventId sama -> 200 'duplicate'; (3) Signature salah/pendek -> 401 bukan 500; (4) Timestamp >300s & tukar header timestamp -> 401; (5) Sync target tugas terarsip -> 200 'needs_review'; (6) Sync target taskId fiktif -> 500 + cek query ke DB membuktikan eventId fiktif TIDAK tersimpan di 'webhook_events'!
+   - Tambahkan placeholder 'SUPABASE_SECRET_KEY=', 'CRON_SECRET=', dan 'WEBHOOK_SIGNING_SECRET=' ke '.env.example' (JANGAN menimpa '.env.local').
+   - Buat 'scripts/test-webhook.mjs' (dijalankan via 'node --env-file=.env.local scripts/test-webhook.mjs', membaca 'process.env.WEBHOOK_SIGNING_SECRET') menguji 6 kasus Webhook berurutan: (1) Valid pertama -> 200 'processed'; (2) Replay eventId sama -> 200 'duplicate'; (3) Signature salah/pendek -> 401 bukan 500; (4) Timestamp >300s & tukar header timestamp -> 401; (5) Sync target tugas terarsip -> 200 'needs_review'; (6) Sync target taskId fiktif -> 500 + cek query ke DB membuktikan eventId fiktif TIDAK tersimpan di 'webhook_events'!
 
 ATURAN EKSEKUSI TANPA KONFIRMASI:
-Tulis seluruh berkas bebas tipe 'any', patuhi Next.js 16, dan jalankan 'npx tsc --noEmit' serta 'npm run lint'!`,
+Langsung jalankan 'npm install server-only', tulis seluruh berkas bebas tipe 'any', patuhi Next.js 16, dan jalankan 'npx tsc --noEmit' serta 'npm run lint' tanpa menunggu '.env.local' diisi! Pada ringkasan akhir, arahkan user menyalin 'SUPABASE_SECRET_KEY' ('sb_secret_...') dari Supabase Dashboard ➔ Project Settings ➔ API Keys ➔ Secret keys (BUKAN tab Legacy 'API > service_role key'), serta men-generate 'CRON_SECRET' & 'WEBHOOK_SIGNING_SECRET' dengan perintah 'node -e "console.log(require('\''crypto'\'').randomBytes(32).toString('\''hex'\''))"' lalu menjalankan migrasi SQL.`,
         tip: "Jangan pernah memisahkan insert webhook_events dan mutasi tasks menjadi dua panggilan HTTP; satukan di fungsi PostgreSQL RPC agar kegagalan mutasi otomatis me-rollback seluruh transaksi.",
         outcome: {
           hasUiImpact: true,
@@ -13274,9 +13276,9 @@ Buat ketiga berkas tersebut secara bersih dan idempoten sekarang!`,
             targetFiles: ["src/utils/supabase/admin.ts", "src/proxy.ts", "src/app/api/cron/archive-tasks/route.ts", ".env.example"],
             manualAction: {
               required: true,
-              title: "Generate CRON_SECRET & Uji Penolakan 401 vs Sukses 200 Cron",
-              location: "Terminal Workspace & .env.local",
-              description: "1) Generate CRON_SECRET dan WEBHOOK_SIGNING_SECRET ke .env.local (pastikan SUPABASE_SECRET_KEY juga terisi). 2) Jalankan 3 cURL di bawah—pastikan Uji 1 & 2 mengembalikan 401 (bukan 307 redirect login!) dan Uji 3 mengembalikan 200 OK (dan bila dipanggil ke-2 kalinya mengembalikan archivedCount: 0 karena idempoten!):",
+              title: "Generate CRON_SECRET & WEBHOOK_SIGNING_SECRET + Uji Cron 401 vs 200",
+              location: "Terminal Workspace, .env.local & Supabase Dashboard",
+              description: "1) Ambil SUPABASE_SECRET_KEY (sb_secret_...) dari Supabase Dashboard ➔ Project Settings ➔ API Keys ➔ Secret keys (BUKAN tab Legacy 'API > service_role key'!), lalu generate CRON_SECRET dan WEBHOOK_SIGNING_SECRET ke .env.local. 2) Jalankan cURL di bawah—pastikan Uji 1 & 2 mengembalikan 401 (bukan 307 redirect login!) dan Uji 3 mengembalikan 200 OK (panggilan ke-2 mengembalikan archivedCount: 0 karena idempoten!):",
               codeSnippet: {
                 code: `# 1. Generate 2 secret acak 32-byte ke terminal, lalu salin ke .env.local:
 node -e "console.log('CRON_SECRET=' + require('crypto').randomBytes(32).toString('hex'))"
@@ -13294,10 +13296,10 @@ curl -i -H "Authorization: Bearer <CRON_SECRET_ANDA>" "http://localhost:3000/api
               note: "Jika pemanggilan ke-2 Uji 3 mencetak archivedCount: 0 tanpa error, berarti sifat Idempotensi Cron Anda berhasil!"
             },
             prompt: `Bertindaklah sebagai Next.js 16 Security Engineer.
-Tugas Anda adalah mengamankan endpoint Cron dari Tahap 1 secara penuh:
+Tugas Anda adalah mengamankan endpoint Cron dari Tahap 1 secara penuh (JANGAN menghentikan eksekusi hanya karena '.env.local' belum berisi secret—selesaikan semua file kode & '.env.example' sampai tuntas lebih dulu!):
 
 1. INSTAL 'server-only' & BUAT 'src/utils/supabase/admin.ts':
-   - Periksa 'package.json'; jika paket 'server-only' belum ada, instal via 'npm install server-only'.
+   - Periksa 'package.json'; jika paket 'server-only' belum ada, JALANKAN langsung 'npm install server-only' di terminal (jangan menyuruh user menginstal manual).
    - Tambahkan 'import "server-only";' di baris paling atas agar build Next.js langsung gagal jika file ini tak sengaja diimpor Client Component!
    - Ekspor 'createAdminClient()' menggunakan '@supabase/supabase-js'.
    - Baca 'process.env.NEXT_PUBLIC_SUPABASE_URL' dan 'process.env.SUPABASE_SECRET_KEY' (DILARANG keras memakai 'SUPABASE_SERVICE_ROLE_KEY' atau 'anon key').
@@ -13312,10 +13314,10 @@ Tugas Anda adalah mengamankan endpoint Cron dari Tahap 1 secara penuh:
    - Guard env: cek 'if (!cronSecret) return NextResponse.json({ error: "CRON_SECRET not configured" }, { status: 500 });' sebelum membaca header (mencegah bypass 'Authorization: Bearer undefined'!).
    - Verifikasi header 'authorization' memakai 'safeEqual' berbasis 'crypto.timingSafeEqual' yang mengecek kesamaan panjang Buffer terlebih dahulu; jika salah/kosong kembalikan 401.
    - Jalankan batch update memakai 'createAdminClient()' (tetap '.limit(100)' & '.eq("is_archived", false)' agar idempoten bila dipanggil ganda), lalu catat hasilnya ke 'public.automation_logs'.
-   - Tambahkan placeholder 'SUPABASE_SECRET_KEY=', 'CRON_SECRET=', dan 'WEBHOOK_SIGNING_SECRET=' di '.env.example'.
+   - Tambahkan placeholder 'SUPABASE_SECRET_KEY=', 'CRON_SECRET=', dan 'WEBHOOK_SIGNING_SECRET=' di '.env.example' (WAJIB pakai nama 'WEBHOOK_SIGNING_SECRET', JANGAN 'WEBHOOK_SECRET', dan JANGAN menimpa '.env.local').
 
 ATURAN EKSEKUSI TANPA KONFIRMASI:
-Sempurnakan seluruh berkas di atas tanpa tipe 'any'!`,
+Sempurnakan seluruh berkas di atas tanpa tipe 'any' tanpa menunggu '.env.local' diisi! Pada ringkasan akhir, cantumkan panduan agar user mengambil 'SUPABASE_SECRET_KEY' ('sb_secret_...') dari Supabase Dashboard ➔ Project Settings ➔ API Keys ➔ Secret keys (BUKAN Legacy 'API > service_role key') dan men-generate 'CRON_SECRET' + 'WEBHOOK_SIGNING_SECRET' dengan 'node -e'.`,
             checkpoint: "cURL tanpa header & token salah membalas 401 (bukan 307), cURL dengan CRON_SECRET valid membalas 200 OK { archivedCount } lalu panggilan ke-2 membalas archivedCount: 0, dan log tercatat di automation_logs.",
             tip: "Vercel tidak mengulang cron yang gagal, namun pemanggilan ganda tetap bisa terjadi—filter is_archived = false menjaga Cron selalu idempoten.",
             outcome: {
@@ -13354,7 +13356,7 @@ Tugas Anda adalah membangun verifikasi Webhook Receiver Opsi A dengan regex keta
 2. BUAT KERANGKA 'src/app/api/webhooks/tasks/route.ts':
    - Ekspor 'export async function POST(request: NextRequest)' dan panggil 'await connection()' ('next/server').
    - Baca 'const rawBody = await request.text()' di baris pertama SEBELUM 'JSON.parse()'.
-   - Guard '!process.env.WEBHOOK_SIGNING_SECRET' -> kembalikan 500.
+   - Guard '!process.env.WEBHOOK_SIGNING_SECRET' -> kembalikan 500 (WAJIB memakai nama env 'WEBHOOK_SIGNING_SECRET', JANGAN 'WEBHOOK_SECRET'; jangan tunda penulisan kode meski env belum terisi).
    - Panggil 'verifyWebhookHmac(...)'; jika '!check.ok' -> return 401 '{ ok: false, error: check.reason }'.
    - Parse JSON aman (try/catch -> 400 jika invalid JSON) dan validasi dengan Zod:
      * 'eventId': z.string().min(3)
@@ -13485,7 +13487,7 @@ TEST_USER_ID="<UUID_USER_ANDA>" WEBHOOK_SIGNING_SECRET="<SECRET_VERCEL>" \\
 Tugas Anda adalah membangun runner 7 Skenario Uji Wajib ('scripts/test-webhook.mjs') dan memvalidasi kesiapan deploy Modul 14:
 
 1. BUAT 'scripts/test-webhook.mjs' (Node.js >= 20 bawaan: node:crypto, fetch; jalankan via 'node --env-file=.env.local'):
-   - Baca 'WEBHOOK_SIGNING_SECRET', 'TEST_USER_ID', dan flag opsional '--url=...' (default 'http://localhost:3000').
+   - Baca 'WEBHOOK_SIGNING_SECRET' (WAJIB 'WEBHOOK_SIGNING_SECRET', JANGAN 'WEBHOOK_SECRET'), 'TEST_USER_ID', dan flag opsional '--url=...' (default 'http://localhost:3000'). Jangan hentikan pembuatan file ini jika env belum aktif di shell.
    - Buat helper signer resmi yang menandatangani \`\${ts}.\${rawBody}\` memakai HMAC SHA-256 hex.
    - Jalankan dan verifikasi 6 skenario Webhook berurutan (ditambah instruksi verifikasi cURL Cron untuk genap 7 skenario penilaian):
      * Test 1 (Valid Pertama Kali): buat 'eventId = "evt_odyssey_" + Date.now()', kirim 'task.external_create' -> wajib HTTP 200 & 'result.status === "processed"'.
